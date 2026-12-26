@@ -1,0 +1,266 @@
+{
+  "stack": {
+    "frameworks": [
+      "Express"
+    ],
+    "data_access": [
+      "pg"
+    ],
+    "unsupported": [],
+    "supported": true
+  },
+  "endpoints": [
+    {
+      "method": "GET",
+      "path": "/health",
+      "handler": {
+        "file": "routes/health.js",
+        "start_line": 2,
+        "end_line": 2
+      },
+      "queries": []
+    },
+    {
+      "method": "GET",
+      "path": "/todos",
+      "handler": {
+        "file": "routes/todos.js",
+        "start_line": 8,
+        "end_line": 11
+      },
+      "queries": [
+        {
+          "library": "pg",
+          "model": "todos",
+          "operation": "select",
+          "args": [],
+          "filters": [],
+          "sorts": [
+            "created_at"
+          ],
+          "sql": "SELECT * FROM todos ORDER BY created_at DESC",
+          "code_ref": {
+            "file": "routes/todos.js",
+            "start_line": 9,
+            "end_line": 9
+          },
+          "loop": null
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/todos/{id}",
+      "handler": {
+        "file": "controllers/todos.js",
+        "start_line": 5,
+        "end_line": 8
+      },
+      "queries": [
+        {
+          "library": "pg",
+          "model": "todos",
+          "operation": "select",
+          "args": [],
+          "filters": [
+            "id"
+          ],
+          "sorts": [],
+          "sql": "SELECT * FROM todos WHERE id = $1",
+          "code_ref": {
+            "file": "controllers/todos.js",
+            "start_line": 6,
+            "end_line": 6
+          },
+          "loop": null
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/todos/user/{userId}",
+      "handler": {
+        "file": "controllers/todos.js",
+        "start_line": 10,
+        "end_line": 14
+      },
+      "queries": [
+        {
+          "library": "pg",
+          "model": "todos",
+          "operation": "select",
+          "args": [],
+          "filters": [
+            "user_id"
+          ],
+          "sorts": [
+            "created_at"
+          ],
+          "sql": "SELECT * FROM todos WHERE user_id = $1 ORDER BY created_at DESC",
+          "code_ref": {
+            "file": "controllers/todos.js",
+            "start_line": 12,
+            "end_line": 12
+          },
+          "loop": null
+        }
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/todos/{id}",
+      "handler": {
+        "file": "routes/todos.js",
+        "start_line": 14,
+        "end_line": 17
+      },
+      "queries": [
+        {
+          "library": "pg",
+          "model": "todos",
+          "operation": "delete",
+          "args": [],
+          "filters": [
+            "id"
+          ],
+          "sorts": [],
+          "sql": "DELETE FROM todos WHERE id = $1",
+          "code_ref": {
+            "file": "routes/todos.js",
+            "start_line": 15,
+            "end_line": 15
+          },
+          "loop": null
+        }
+      ]
+    }
+  ],
+  "database": {
+    "tables": [
+      {
+        "name": "users",
+        "model": "users",
+        "columns": [
+          {
+            "field": "id",
+            "name": "id",
+            "type": "serial",
+            "nullable": false
+          },
+          {
+            "field": "email",
+            "name": "email",
+            "type": "varchar(255)",
+            "nullable": false
+          }
+        ],
+        "primary_key": [
+          "id"
+        ],
+        "indexes": [
+          {
+            "columns": [
+              "email"
+            ],
+            "unique": true
+          }
+        ],
+        "foreign_keys": []
+      },
+      {
+        "name": "todos",
+        "model": "todos",
+        "columns": [
+          {
+            "field": "id",
+            "name": "id",
+            "type": "bigserial",
+            "nullable": false
+          },
+          {
+            "field": "user_id",
+            "name": "user_id",
+            "type": "integer",
+            "nullable": true
+          },
+          {
+            "field": "title",
+            "name": "title",
+            "type": "text",
+            "nullable": false
+          },
+          {
+            "field": "done",
+            "name": "done",
+            "type": "boolean",
+            "nullable": true
+          },
+          {
+            "field": "created_at",
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "nullable": true
+          },
+          {
+            "field": "priority",
+            "name": "priority",
+            "type": "smallint",
+            "nullable": false
+          }
+        ],
+        "primary_key": [
+          "id"
+        ],
+        "indexes": [
+          {
+            "columns": [
+              "user_id",
+              "title"
+            ],
+            "unique": true
+          },
+          {
+            "columns": [
+              "created_at"
+            ],
+            "unique": false
+          }
+        ],
+        "foreign_keys": [
+          {
+            "columns": [
+              "user_id"
+            ],
+            "references_table": "users",
+            "references_columns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Audit",
+        "model": "Audit",
+        "columns": [
+          {
+            "field": "id",
+            "name": "id",
+            "type": "serial",
+            "nullable": false
+          },
+          {
+            "field": "todoId",
+            "name": "todoId",
+            "type": "integer",
+            "nullable": false
+          }
+        ],
+        "primary_key": [
+          "id"
+        ],
+        "indexes": [],
+        "foreign_keys": []
+      }
+    ]
+  }
+}

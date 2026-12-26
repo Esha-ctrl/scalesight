@@ -1,0 +1,783 @@
+{
+  "sizes": [
+    1000,
+    100000,
+    1000000
+  ],
+  "skipped": [
+    "POST /api/v1/users/{id}/posts: changes data and the manifest gives no request for it"
+  ],
+  "traces": [
+    {
+      "endpoint": "GET /healthz",
+      "data_size": 1000,
+      "url": "/healthz",
+      "status": 200,
+      "latency_ms": 18.02389998920262,
+      "payload_bytes": 2,
+      "connections_opened": 0,
+      "queries": [],
+      "plans": []
+    },
+    {
+      "endpoint": "GET /api/v1/posts",
+      "data_size": 1000,
+      "url": "/api/v1/posts",
+      "status": 200,
+      "latency_ms": 5.281600169837475,
+      "payload_bytes": 3171,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "select \"id\", \"author_id\", \"slug\", \"body\", \"created_at\" from \"posts\" limit $1",
+          "calls": 1,
+          "total_ms": 0.022351,
+          "rows": 20
+        }
+      ],
+      "plans": [
+        {
+          "query": "select \"id\", \"author_id\", \"slug\", \"body\", \"created_at\" from \"posts\" limit $1",
+          "duration_ms": 0.022,
+          "shared_hit_blocks": 2,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Limit",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 20.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Seq Scan",
+              "relation": "posts",
+              "index": null,
+              "filter": null,
+              "actual_rows": 20.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "GET /api/v1/posts/{slug}",
+      "data_size": 1000,
+      "url": "/api/v1/posts/slug-0",
+      "status": 200,
+      "latency_ms": 5.294299917295575,
+      "payload_bytes": 317,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "select \"posts\".\"id\", \"posts\".\"author_id\", \"posts\".\"slug\", \"posts\".\"body\", \"posts\".\"created_at\", \"posts_author\".\"data\" as \"author\" from \"posts\" \"posts\" left join lateral (select json_build_array(\"posts_author\".\"id\", \"posts_author\".\"email\", \"posts_author\".\"display_name\") as \"data\" from (select * from \"users\" \"posts_author\" where \"posts_author\".\"id\" = \"posts\".\"author_id\" limit $1) \"posts_author\") \"posts_author\" on $4 where \"posts\".\"slug\" = $2 limit $3",
+          "calls": 1,
+          "total_ms": 0.042601,
+          "rows": 1
+        }
+      ],
+      "plans": [
+        {
+          "query": "select \"posts\".\"id\", \"posts\".\"author_id\", \"posts\".\"slug\", \"posts\".\"body\", \"posts\".\"created_at\", \"posts_author\".\"data\" as \"author\" from \"posts\" \"posts\" left join lateral (select json_build_array(\"posts_author\".\"id\", \"posts_author\".\"email\", \"posts_author\".\"display_name\") as \"data\" from (select * from \"users\" \"posts_author\" where \"posts_author\".\"id\" = \"posts\".\"author_id\" limit $1) \"posts_author\") \"posts_author\" on true where \"posts\".\"slug\" = $2 limit $3",
+          "duration_ms": 0.043,
+          "shared_hit_blocks": 6,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Limit",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Nested Loop",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Index Scan",
+              "relation": "posts",
+              "index": "posts_slug_idx",
+              "filter": "(slug = 'slug-0'::text)",
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Subquery Scan",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Limit",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Index Scan",
+              "relation": "users",
+              "index": "users_pkey",
+              "filter": "(id = posts.author_id)",
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "GET /api/v1/users",
+      "data_size": 1000,
+      "url": "/api/v1/users",
+      "status": 200,
+      "latency_ms": 8.140499936416745,
+      "payload_bytes": 116875,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "select \"id\", \"email\", \"display_name\" from \"users\"",
+          "calls": 1,
+          "total_ms": 0.397636,
+          "rows": 1000
+        }
+      ],
+      "plans": [
+        {
+          "query": "select \"id\", \"email\", \"display_name\" from \"users\"",
+          "duration_ms": 0.398,
+          "shared_hit_blocks": 24,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Seq Scan",
+              "relation": "users",
+              "index": null,
+              "filter": null,
+              "actual_rows": 1000.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "GET /api/v1/users/{id}",
+      "data_size": 1000,
+      "url": "/api/v1/users/1",
+      "status": 401,
+      "latency_ms": 4.197800066322088,
+      "payload_bytes": 0,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "select \"token\", \"user_id\" from \"sessions\" where \"sessions\".\"token\" = $1",
+          "calls": 1,
+          "total_ms": 0.002266,
+          "rows": 0
+        }
+      ],
+      "plans": [
+        {
+          "query": "select \"token\", \"user_id\" from \"sessions\" where \"sessions\".\"token\" = $1",
+          "duration_ms": 0.002,
+          "shared_hit_blocks": 0,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Result",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 0.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "GET /api/v1/users/{id}/posts",
+      "data_size": 1000,
+      "url": "/api/v1/users/1/posts",
+      "status": 200,
+      "latency_ms": 5.138800013810396,
+      "payload_bytes": 2,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "select \"id\", \"author_id\", \"slug\", \"body\", \"created_at\" from \"posts\" where \"posts\".\"author_id\" = $1 order by \"posts\".\"created_at\"",
+          "calls": 1,
+          "total_ms": 0.12557200000000002,
+          "rows": 0
+        }
+      ],
+      "plans": [
+        {
+          "query": "select \"id\", \"author_id\", \"slug\", \"body\", \"created_at\" from \"posts\" where \"posts\".\"author_id\" = $1 order by \"posts\".\"created_at\"",
+          "duration_ms": 0.126,
+          "shared_hit_blocks": 20,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Sort",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 0.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Seq Scan",
+              "relation": "posts",
+              "index": null,
+              "filter": "(author_id = 1)",
+              "actual_rows": 0.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 1000.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "GET /healthz",
+      "data_size": 100000,
+      "url": "/healthz",
+      "status": 200,
+      "latency_ms": 25.620099855586886,
+      "payload_bytes": 2,
+      "connections_opened": 0,
+      "queries": [],
+      "plans": []
+    },
+    {
+      "endpoint": "GET /api/v1/posts",
+      "data_size": 100000,
+      "url": "/api/v1/posts",
+      "status": 200,
+      "latency_ms": 22.975499974563718,
+      "payload_bytes": 3270,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "select \"id\", \"author_id\", \"slug\", \"body\", \"created_at\" from \"posts\" limit $1",
+          "calls": 1,
+          "total_ms": 0.017744000000000003,
+          "rows": 20
+        }
+      ],
+      "plans": [
+        {
+          "query": "select \"id\", \"author_id\", \"slug\", \"body\", \"created_at\" from \"posts\" limit $1",
+          "duration_ms": 0.018,
+          "shared_hit_blocks": 2,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Limit",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 20.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Seq Scan",
+              "relation": "posts",
+              "index": null,
+              "filter": null,
+              "actual_rows": 20.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "GET /api/v1/posts/{slug}",
+      "data_size": 100000,
+      "url": "/api/v1/posts/slug-0",
+      "status": 200,
+      "latency_ms": 5.2282998804003,
+      "payload_bytes": 321,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "select \"posts\".\"id\", \"posts\".\"author_id\", \"posts\".\"slug\", \"posts\".\"body\", \"posts\".\"created_at\", \"posts_author\".\"data\" as \"author\" from \"posts\" \"posts\" left join lateral (select json_build_array(\"posts_author\".\"id\", \"posts_author\".\"email\", \"posts_author\".\"display_name\") as \"data\" from (select * from \"users\" \"posts_author\" where \"posts_author\".\"id\" = \"posts\".\"author_id\" limit $1) \"posts_author\") \"posts_author\" on $4 where \"posts\".\"slug\" = $2 limit $3",
+          "calls": 1,
+          "total_ms": 0.06412999999999999,
+          "rows": 1
+        }
+      ],
+      "plans": [
+        {
+          "query": "select \"posts\".\"id\", \"posts\".\"author_id\", \"posts\".\"slug\", \"posts\".\"body\", \"posts\".\"created_at\", \"posts_author\".\"data\" as \"author\" from \"posts\" \"posts\" left join lateral (select json_build_array(\"posts_author\".\"id\", \"posts_author\".\"email\", \"posts_author\".\"display_name\") as \"data\" from (select * from \"users\" \"posts_author\" where \"posts_author\".\"id\" = \"posts\".\"author_id\" limit $1) \"posts_author\") \"posts_author\" on true where \"posts\".\"slug\" = $2 limit $3",
+          "duration_ms": 0.064,
+          "shared_hit_blocks": 7,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Limit",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Nested Loop",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Index Scan",
+              "relation": "posts",
+              "index": "posts_slug_idx",
+              "filter": "(slug = 'slug-0'::text)",
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Subquery Scan",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Limit",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Index Scan",
+              "relation": "users",
+              "index": "users_pkey",
+              "filter": "(id = posts.author_id)",
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "GET /api/v1/users",
+      "data_size": 100000,
+      "url": "/api/v1/users",
+      "status": 200,
+      "latency_ms": 260.0664000492543,
+      "payload_bytes": 11949054,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "select \"id\", \"email\", \"display_name\" from \"users\"",
+          "calls": 1,
+          "total_ms": 27.519144999999998,
+          "rows": 100000
+        }
+      ],
+      "plans": [
+        {
+          "query": "select \"id\", \"email\", \"display_name\" from \"users\"",
+          "duration_ms": 27.519,
+          "shared_hit_blocks": 1473,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Seq Scan",
+              "relation": "users",
+              "index": null,
+              "filter": null,
+              "actual_rows": 100000.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "GET /api/v1/users/{id}",
+      "data_size": 100000,
+      "url": "/api/v1/users/1",
+      "status": 401,
+      "latency_ms": 17.668599961325526,
+      "payload_bytes": 0,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "select \"token\", \"user_id\" from \"sessions\" where \"sessions\".\"token\" = $1",
+          "calls": 1,
+          "total_ms": 0.002349,
+          "rows": 0
+        }
+      ],
+      "plans": [
+        {
+          "query": "select \"token\", \"user_id\" from \"sessions\" where \"sessions\".\"token\" = $1",
+          "duration_ms": 0.002,
+          "shared_hit_blocks": 0,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Result",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 0.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "GET /api/v1/users/{id}/posts",
+      "data_size": 100000,
+      "url": "/api/v1/users/1/posts",
+      "status": 200,
+      "latency_ms": 8.701600134372711,
+      "payload_bytes": 349,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "select \"id\", \"author_id\", \"slug\", \"body\", \"created_at\" from \"posts\" where \"posts\".\"author_id\" = $1 order by \"posts\".\"created_at\"",
+          "calls": 1,
+          "total_ms": 4.213445,
+          "rows": 2
+        }
+      ],
+      "plans": [
+        {
+          "query": "select \"id\", \"author_id\", \"slug\", \"body\", \"created_at\" from \"posts\" where \"posts\".\"author_id\" = $1 order by \"posts\".\"created_at\"",
+          "duration_ms": 4.213,
+          "shared_hit_blocks": 1610,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Sort",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 2.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Seq Scan",
+              "relation": "posts",
+              "index": null,
+              "filter": "(author_id = 1)",
+              "actual_rows": 2.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 99998.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "GET /healthz",
+      "data_size": 1000000,
+      "url": "/healthz",
+      "status": 200,
+      "latency_ms": 7.936500012874603,
+      "payload_bytes": 2,
+      "connections_opened": 0,
+      "queries": [],
+      "plans": []
+    },
+    {
+      "endpoint": "GET /api/v1/posts",
+      "data_size": 1000000,
+      "url": "/api/v1/posts",
+      "status": 200,
+      "latency_ms": 8.324199821799994,
+      "payload_bytes": 3231,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "select \"id\", \"author_id\", \"slug\", \"body\", \"created_at\" from \"posts\" limit $1",
+          "calls": 1,
+          "total_ms": 0.035852,
+          "rows": 20
+        }
+      ],
+      "plans": [
+        {
+          "query": "select \"id\", \"author_id\", \"slug\", \"body\", \"created_at\" from \"posts\" limit $1",
+          "duration_ms": 0.036,
+          "shared_hit_blocks": 2,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Limit",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 20.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Seq Scan",
+              "relation": "posts",
+              "index": null,
+              "filter": null,
+              "actual_rows": 20.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "GET /api/v1/posts/{slug}",
+      "data_size": 1000000,
+      "url": "/api/v1/posts/slug-0",
+      "status": 200,
+      "latency_ms": 8.511200081557035,
+      "payload_bytes": 350,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "select \"posts\".\"id\", \"posts\".\"author_id\", \"posts\".\"slug\", \"posts\".\"body\", \"posts\".\"created_at\", \"posts_author\".\"data\" as \"author\" from \"posts\" \"posts\" left join lateral (select json_build_array(\"posts_author\".\"id\", \"posts_author\".\"email\", \"posts_author\".\"display_name\") as \"data\" from (select * from \"users\" \"posts_author\" where \"posts_author\".\"id\" = \"posts\".\"author_id\" limit $1) \"posts_author\") \"posts_author\" on $4 where \"posts\".\"slug\" = $2 limit $3",
+          "calls": 1,
+          "total_ms": 0.088799,
+          "rows": 1
+        }
+      ],
+      "plans": [
+        {
+          "query": "select \"posts\".\"id\", \"posts\".\"author_id\", \"posts\".\"slug\", \"posts\".\"body\", \"posts\".\"created_at\", \"posts_author\".\"data\" as \"author\" from \"posts\" \"posts\" left join lateral (select json_build_array(\"posts_author\".\"id\", \"posts_author\".\"email\", \"posts_author\".\"display_name\") as \"data\" from (select * from \"users\" \"posts_author\" where \"posts_author\".\"id\" = \"posts\".\"author_id\" limit $1) \"posts_author\") \"posts_author\" on true where \"posts\".\"slug\" = $2 limit $3",
+          "duration_ms": 0.089,
+          "shared_hit_blocks": 8,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Limit",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Nested Loop",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Index Scan",
+              "relation": "posts",
+              "index": "posts_slug_idx",
+              "filter": "(slug = 'slug-0'::text)",
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Subquery Scan",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Limit",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Index Scan",
+              "relation": "users",
+              "index": "users_pkey",
+              "filter": "(id = posts.author_id)",
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "GET /api/v1/users",
+      "data_size": 1000000,
+      "url": "/api/v1/users",
+      "status": 200,
+      "latency_ms": 8226.812700042501,
+      "payload_bytes": 121536453,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "select \"id\", \"email\", \"display_name\" from \"users\"",
+          "calls": 1,
+          "total_ms": 3158.270329,
+          "rows": 1000000
+        }
+      ],
+      "plans": [
+        {
+          "query": "select \"id\", \"email\", \"display_name\" from \"users\"",
+          "duration_ms": 3158.27,
+          "shared_hit_blocks": 12504,
+          "shared_read_blocks": 1951,
+          "nodes": [
+            {
+              "node_type": "Seq Scan",
+              "relation": "users",
+              "index": null,
+              "filter": null,
+              "actual_rows": 1000000.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "GET /api/v1/users/{id}",
+      "data_size": 1000000,
+      "url": "/api/v1/users/1",
+      "status": 401,
+      "latency_ms": 29.600600013509393,
+      "payload_bytes": 0,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "select \"token\", \"user_id\" from \"sessions\" where \"sessions\".\"token\" = $1",
+          "calls": 1,
+          "total_ms": 0.004542,
+          "rows": 0
+        }
+      ],
+      "plans": [
+        {
+          "query": "select \"token\", \"user_id\" from \"sessions\" where \"sessions\".\"token\" = $1",
+          "duration_ms": 0.005,
+          "shared_hit_blocks": 0,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Result",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 0.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "GET /api/v1/users/{id}/posts",
+      "data_size": 1000000,
+      "url": "/api/v1/users/1/posts",
+      "status": 200,
+      "latency_ms": 378.4171000588685,
+      "payload_bytes": 308,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "select \"id\", \"author_id\", \"slug\", \"body\", \"created_at\" from \"posts\" where \"posts\".\"author_id\" = $1 order by \"posts\".\"created_at\"",
+          "calls": 1,
+          "total_ms": 368.271783,
+          "rows": 2
+        }
+      ],
+      "plans": [
+        {
+          "query": "select \"id\", \"author_id\", \"slug\", \"body\", \"created_at\" from \"posts\" where \"posts\".\"author_id\" = $1 order by \"posts\".\"created_at\"",
+          "duration_ms": 368.272,
+          "shared_hit_blocks": 180,
+          "shared_read_blocks": 15651,
+          "nodes": [
+            {
+              "node_type": "Sort",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 2.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Gather",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 2.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Seq Scan",
+              "relation": "posts",
+              "index": null,
+              "filter": "(author_id = 1)",
+              "actual_rows": 0.67,
+              "loops": 3.0,
+              "rows_removed_by_filter": 333333.0
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,405 @@
+{
+  "sizes": [
+    1000,
+    100000,
+    1000000
+  ],
+  "skipped": [
+    "DELETE /todos/{id}: changes data and the manifest gives no request for it"
+  ],
+  "traces": [
+    {
+      "endpoint": "GET /health",
+      "data_size": 1000,
+      "url": "/health",
+      "status": 200,
+      "latency_ms": 8.937600068747997,
+      "payload_bytes": 2,
+      "connections_opened": 0,
+      "queries": [],
+      "plans": []
+    },
+    {
+      "endpoint": "GET /todos",
+      "data_size": 1000,
+      "url": "/todos",
+      "status": 200,
+      "latency_ms": 45.73110002093017,
+      "payload_bytes": 115818,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "SELECT * FROM todos ORDER BY created_at DESC",
+          "calls": 1,
+          "total_ms": 2.56604,
+          "rows": 1000
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT * FROM todos ORDER BY created_at DESC",
+          "duration_ms": 2.566,
+          "shared_hit_blocks": 9,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Sort",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 1000.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Seq Scan",
+              "relation": "todos",
+              "index": null,
+              "filter": null,
+              "actual_rows": 1000.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "GET /todos/{id}",
+      "data_size": 1000,
+      "url": "/todos/1",
+      "status": 200,
+      "latency_ms": 11.200000066310167,
+      "payload_bytes": 108,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "SELECT * FROM todos WHERE id = $1",
+          "calls": 1,
+          "total_ms": 0.047762,
+          "rows": 1
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT * FROM todos WHERE id = $1",
+          "duration_ms": 0.048,
+          "shared_hit_blocks": 3,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Index Scan",
+              "relation": "todos",
+              "index": "todos_pkey",
+              "filter": "(id = '1'::bigint)",
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "GET /todos/user/{userId}",
+      "data_size": 1000,
+      "url": "/todos/user/1",
+      "status": 200,
+      "latency_ms": 10.872599901631474,
+      "payload_bytes": 110,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "SELECT * FROM todos WHERE user_id = $1 ORDER BY created_at DESC",
+          "calls": 1,
+          "total_ms": 0.045067,
+          "rows": 1
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT * FROM todos WHERE user_id = $1 ORDER BY created_at DESC",
+          "duration_ms": 0.045,
+          "shared_hit_blocks": 3,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Sort",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Index Scan",
+              "relation": "todos",
+              "index": "todos_user_id_title_key",
+              "filter": "(user_id = 1)",
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "GET /health",
+      "data_size": 100000,
+      "url": "/health",
+      "status": 200,
+      "latency_ms": 29.764199862256646,
+      "payload_bytes": 2,
+      "connections_opened": 0,
+      "queries": [],
+      "plans": []
+    },
+    {
+      "endpoint": "GET /todos",
+      "data_size": 100000,
+      "url": "/todos",
+      "status": 200,
+      "latency_ms": 1069.069700082764,
+      "payload_bytes": 12179632,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "SELECT * FROM todos ORDER BY created_at DESC",
+          "calls": 1,
+          "total_ms": 216.332612,
+          "rows": 100000
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT * FROM todos ORDER BY created_at DESC",
+          "duration_ms": 216.333,
+          "shared_hit_blocks": 100225,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Index Scan",
+              "relation": "todos",
+              "index": "todos_created_idx",
+              "filter": null,
+              "actual_rows": 100000.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "GET /todos/{id}",
+      "data_size": 100000,
+      "url": "/todos/1",
+      "status": 200,
+      "latency_ms": 31.544200144708157,
+      "payload_bytes": 108,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "SELECT * FROM todos WHERE id = $1",
+          "calls": 1,
+          "total_ms": 0.039446999999999996,
+          "rows": 1
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT * FROM todos WHERE id = $1",
+          "duration_ms": 0.039,
+          "shared_hit_blocks": 3,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Index Scan",
+              "relation": "todos",
+              "index": "todos_pkey",
+              "filter": "(id = '1'::bigint)",
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "GET /todos/user/{userId}",
+      "data_size": 100000,
+      "url": "/todos/user/1",
+      "status": 200,
+      "latency_ms": 7.2472000028938055,
+      "payload_bytes": 110,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "SELECT * FROM todos WHERE user_id = $1 ORDER BY created_at DESC",
+          "calls": 1,
+          "total_ms": 0.058285000000000003,
+          "rows": 1
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT * FROM todos WHERE user_id = $1 ORDER BY created_at DESC",
+          "duration_ms": 0.058,
+          "shared_hit_blocks": 3,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Sort",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Index Scan",
+              "relation": "todos",
+              "index": "todos_user_id_title_key",
+              "filter": "(user_id = 1)",
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "GET /health",
+      "data_size": 1000000,
+      "url": "/health",
+      "status": 200,
+      "latency_ms": 7.231499999761581,
+      "payload_bytes": 2,
+      "connections_opened": 0,
+      "queries": [],
+      "plans": []
+    },
+    {
+      "endpoint": "GET /todos",
+      "data_size": 1000000,
+      "url": "/todos",
+      "status": 200,
+      "latency_ms": 15121.781799942255,
+      "payload_bytes": 124796104,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "SELECT * FROM todos ORDER BY created_at DESC",
+          "calls": 1,
+          "total_ms": 8665.63242,
+          "rows": 1000000
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT * FROM todos ORDER BY created_at DESC",
+          "duration_ms": 8665.632,
+          "shared_hit_blocks": 1003652,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Index Scan",
+              "relation": "todos",
+              "index": "todos_created_idx",
+              "filter": null,
+              "actual_rows": 1000000.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "GET /todos/{id}",
+      "data_size": 1000000,
+      "url": "/todos/1",
+      "status": 200,
+      "latency_ms": 9.186299983412027,
+      "payload_bytes": 108,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "SELECT * FROM todos WHERE id = $1",
+          "calls": 1,
+          "total_ms": 0.054986,
+          "rows": 1
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT * FROM todos WHERE id = $1",
+          "duration_ms": 0.055,
+          "shared_hit_blocks": 4,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Index Scan",
+              "relation": "todos",
+              "index": "todos_pkey",
+              "filter": "(id = '1'::bigint)",
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "GET /todos/user/{userId}",
+      "data_size": 1000000,
+      "url": "/todos/user/1",
+      "status": 200,
+      "latency_ms": 30.324999941512942,
+      "payload_bytes": 110,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "SELECT * FROM todos WHERE user_id = $1 ORDER BY created_at DESC",
+          "calls": 1,
+          "total_ms": 0.084487,
+          "rows": 1
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT * FROM todos WHERE user_id = $1 ORDER BY created_at DESC",
+          "duration_ms": 0.084,
+          "shared_hit_blocks": 4,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Sort",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Index Scan",
+              "relation": "todos",
+              "index": "todos_user_id_title_key",
+              "filter": "(user_id = 1)",
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

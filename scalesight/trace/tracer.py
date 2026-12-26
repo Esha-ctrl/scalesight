@@ -51,7 +51,10 @@ def trace_app(
 
 def trace_once(run: Run, endpoint: str, size: int, method: str, path: str, body: dict | None) -> Trace:
     url = run.base_url + path
+    restarts = run.app_restarts()
     _send(method, url, body)  # warm-up: first calls pay for compilation and connection setup
+    if run.app_restarts() != restarts:
+        run.wait_for_app()  # the warm-up crashed the app; measure the next call, not its restart
     run.psql("SELECT pg_stat_statements_reset()", database=STATS_DATABASE)
     marker, since = uuid.uuid4().hex, time.time() - 2
     run.psql(f"DO $$BEGIN RAISE LOG 'scalesight-start {marker}'; END$$")
@@ -75,6 +78,7 @@ def trace_once(run: Run, endpoint: str, size: int, method: str, path: str, body:
         ),
         queries=[TracedQuery(**q) for q in json.loads(run.psql(STATEMENTS, database=STATS_DATABASE))],
         plans=parse_plans(log, config.DB_USER),
+        app_restarts=run.app_restarts() - restarts,
     )
 
 

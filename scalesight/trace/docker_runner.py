@@ -168,6 +168,7 @@ class Run:
         self.run_id = f"{app_dir.name}-{datetime.now():%Y%m%d-%H%M%S}"
         self.labels = labels(self.run_id)
         self.db: Container | None = None
+        self.app: Container | None = None
         self.base_url = ""
 
     def __enter__(self) -> "Run":
@@ -269,7 +270,13 @@ class Run:
         proxy.reload()
         host_port = proxy.attrs["NetworkSettings"]["Ports"][f"{PROXY_PORT}/tcp"][0]["HostPort"]
         self.base_url = f"http://127.0.0.1:{host_port}"
-        self._wait_for_app(app)
+        self.app = app
+        self.wait_for_app()
+
+    def app_restarts(self) -> int:
+        """How often Docker has restarted the app so far (it restarts after a crash or a memory kill)."""
+        self.app.reload()
+        return self.app.attrs["RestartCount"]
 
     def psql(self, sql: str, database: str = config.DB_NAME, user: str = config.DB_ADMIN) -> str:
         """Run SQL in the database container and return its unaligned output."""
@@ -353,7 +360,8 @@ class Run:
                 raise RuntimeError(f"migration failed:\n{output}")
             print("\n".join(f"  {line}" for line in output.strip().splitlines()[-15:]), flush=True)
 
-    def _wait_for_app(self, app: Container) -> None:
+    def wait_for_app(self) -> None:
+        app = self.app
         deadline = time.monotonic() + config.READY_TIMEOUT_S
         while time.monotonic() < deadline:
             app.reload()

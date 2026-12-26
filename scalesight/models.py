@@ -121,3 +121,4 @@ class Trace(BaseModel):
     connections_opened: int
     queries: list[TracedQuery]
     plans: list[Plan]
+    app_restarts: int  # during the warm-up and timed calls: crashes or memory kills

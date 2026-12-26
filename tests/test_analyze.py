@@ -226,7 +226,7 @@ def test_grouped_aggregate_is_a_list():
 # Trace evidence
 
 
-def trace(endpoint="GET /items", size=1_000, payload=1_000, queries=(), plans=(), status=200):
+def trace(endpoint="GET /items", size=1_000, payload=1_000, queries=(), plans=(), status=200, restarts=0):
     return Trace(
         endpoint=endpoint,
         data_size=size,
@@ -237,6 +237,7 @@ def trace(endpoint="GET /items", size=1_000, payload=1_000, queries=(), plans=()
         connections_opened=0,
         queries=list(queries),
         plans=list(plans),
+        app_restarts=restarts,
     )
 
 
@@ -306,6 +307,19 @@ def test_payload_growing_with_the_table_confirms_unbounded_query():
         "confirmed",
         {1_000: 50_000, 100_000: 5_000_000},
     )
+
+
+def test_no_answer_at_the_largest_size_is_a_failure_not_an_empty_response():
+    finding = code_finding(UnboundedQuery(), app_with(prisma()))
+    traces = [
+        trace(size=1_000, payload=50_000),
+        trace(size=100_000, payload=5_000_000),
+        trace(size=1_000_000, payload=0, status=0, restarts=1),
+    ]
+    measured = UnboundedQuery().with_trace(finding, traces)
+    assert measured.confidence == "confirmed"
+    assert measured.evidence["trace"]["failed_at_sizes"] == [1_000_000]
+    assert 1_000_000 not in measured.evidence["trace"]["payload_bytes"]
 
 
 def test_flat_payload_and_failed_requests_do_not_confirm():

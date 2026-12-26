@@ -73,7 +73,17 @@ def unique_match(table: Table, columns: list[str]) -> bool:
 def traced(finding: Finding, traces: list[Trace]) -> list[Trace]:
     """This finding's endpoint traces that got a successful answer, smallest data size first."""
     return sorted(
-        (t for t in traces if t.endpoint == finding.endpoint and t.status < 400), key=lambda t: t.data_size
+        (t for t in traces if t.endpoint == finding.endpoint and 0 < t.status < 400),
+        key=lambda t: t.data_size,
+    )
+
+
+def failed_sizes(finding: Finding, traces: list[Trace]) -> list[int]:
+    """Data sizes at which this finding's endpoint got no answer or crashed the app."""
+    return sorted(
+        t.data_size
+        for t in traces
+        if t.endpoint == finding.endpoint and (t.status == 0 or t.status >= 500 or t.app_restarts)
     )
 
 

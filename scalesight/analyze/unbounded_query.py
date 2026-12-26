@@ -3,6 +3,7 @@
 from scalesight.analyze.base import (
     Analyzer,
     columns_of,
+    failed_sizes,
     is_limited,
     measured,
     returns_many,
@@ -54,4 +55,5 @@ class UnboundedQuery(Analyzer):
             return finding
         payload = {t.data_size: t.payload_bytes for t in runs}
         grows = payload[runs[-1].data_size] >= GROWTH * max(payload[runs[0].data_size], MIN_PAYLOAD_BYTES)
-        return measured(finding, {"payload_bytes": payload}, grows)
+        evidence = {"payload_bytes": payload, "failed_at_sizes": failed_sizes(finding, traces)}
+        return measured(finding, evidence, grows)
