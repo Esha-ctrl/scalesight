@@ -82,3 +82,13 @@
 **Reason.** One number per size is simple to explain and makes growth comparable across apps. Uniform random parents give about one child per parent, so per-parent lists stay small; this understates problems that need long per-parent lists, a known limitation.
 
 **At 100× scale.** Let manifests set per-table counts and skewed distributions.
+
+## ADR-009: The load generator runs on the host, in its own process
+
+**Decision.** Locust runs on the host in a child process and sends requests to the app through the run's one published port on `127.0.0.1`. Each simulated user sends one request per second, so the number of users is the offered rate. Steps go 1, 2, 3, 5, 8 … rps (×1.5, rounded up) up to 473; each step settles for 5 s and is then measured for 60 s. The endpoint breaks at the first step with p95 over 1 s or more than 1% errors. A step that sends under 80% of its target while latency is healthy is marked as limited by the generator, and the test ends without a breaking point.
+
+**Alternatives considered.** A load-generator container on the run's networks; open-loop arrival rates.
+
+**Reason.** The localhost guard in `verify/loadtest.py` can check every target before any request is sent, and no extra container needs network access to the app. Locust is single-process, so it uses about one core, close to the configured 1 CPU, but that is not enforced. It runs in a child process because it patches the standard library on import, which must not touch the process that drives Docker. One user per request per second is a closed model: once responses take over a second, users fall behind, which is also where the p95 limit is crossed.
+
+**At 100× scale.** A load-generator container with enforced limits inside the run's internal network, and open-loop arrival rates.

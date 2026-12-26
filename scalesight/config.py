@@ -1,21 +1,61 @@
 """Settings for every run: images, resource limits, seeds and data sizes."""
 
 POSTGRES_IMAGE = "postgres:18.7"
+
 NODE_IMAGE = "node:24.24.0-bookworm"
 
+
 LABEL = "scalesight"  # every container, network and image this project creates carries LABEL=1
+
 RUN_LABEL = "scalesight.run"
 
+
 # (CPUs, memory) per container, fixed so results compare across apps.
+
 LIMITS = {"app": (1.0, "2g"), "db": (1.0, "2g"), "loadgen": (1.0, "2g")}
 
+
 APP_PORT = 3000  # port the app listens on inside its container
+
 DB_USER, DB_PASSWORD, DB_NAME = "app", "app", "app"  # throwaway credentials for the offline database
+
 DB_ADMIN = "postgres"  # ScaleSight's own statistics queries run as this role, so they can be told apart
 
+
 SEED = 20261226
+
 DATA_SIZES = (1_000, 100_000, 1_000_000)
 
+
 BUILD_TIMEOUT_S = 1800
+
 READY_TIMEOUT_S = 180
+
 REQUEST_TIMEOUT_S = 60
+
+
+# Load tests (CLAUDE.md §5.6). An endpoint breaks at the first step whose p95 or error rate is over the limit.
+
+P95_LIMIT_MS = 1000
+
+ERROR_RATE_LIMIT = 0.01
+
+START_RPS = 1
+
+STEP_FACTOR = 1.5  # each step offers 1.5x the last, rounded up, and at least one request per second more
+
+STEP_SECONDS = 60
+
+STEP_SETTLE_S = 5  # after changing the rate, not measured
+
+MAX_RPS = 500
+
+LOAD_REPEATS = 3
+
+LOAD_DATA_SIZE = 100_000
+
+# A step that sends less than this share of its target with healthy latency is limited by the load
+
+# generator, not the app, and ends the test without a breaking point.
+
+GENERATOR_SHORTFALL = 0.8

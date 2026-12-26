@@ -122,3 +122,26 @@ class Trace(BaseModel):
     queries: list[TracedQuery]
     plans: list[Plan]
     app_restarts: int  # during the warm-up and timed calls: crashes or memory kills
+
+
+class LoadStep(BaseModel):
+    target_rps: int
+    achieved_rps: float
+    requests: int
+    failures: int
+    p95_ms: float
+    median_ms: float
+
+    @property
+    def error_rate(self) -> float:
+        return self.failures / self.requests if self.requests else 1.0
+
+
+class LoadTest(BaseModel):
+    endpoint: str
+    url: str
+    data_size: int
+    repeat: int
+    steps: list[LoadStep]
+    stopped: Literal["broke", "max_rps", "generator_limited", "app_crashed"]
+    breaking_rps: int | None  # target of the first step over the limits; None if it never broke

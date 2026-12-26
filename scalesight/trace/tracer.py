@@ -8,6 +8,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
+from typing import NamedTuple
 
 from tqdm import tqdm
 
@@ -25,31 +26,48 @@ FROM pg_stat_statements s JOIN pg_roles r ON r.oid = s.userid WHERE r.rolname = 
 """
 
 
+class Call(NamedTuple):
+    endpoint: str  # "GET /api/orders"
+    method: str
+    path: str  # parameters filled in
+    body: dict | None
+
+
+def calls(
+    app: AppMap, tables: list[LiveTable], run: Run, requests: dict[str, dict]
+) -> tuple[list[Call], list[str]]:
+    """The request to send to each endpoint, and the endpoints skipped with the reason.
+
+    `requests` gives the request for an endpoint, e.g. {"POST /api/orders": {"body": {...}}}; endpoints
+    that change data and have none are skipped.
+    """
+    chosen, skipped = [], []
+    for endpoint in app.endpoints:
+        name = f"{endpoint.method} {endpoint.path}"
+        given = requests.get(name)
+        if given is None and endpoint.method not in ("GET", "ANY"):
+            skipped.append(f"{name}: changes data and the manifest gives no request for it")
+            continue
+        method = "GET" if endpoint.method == "ANY" else endpoint.method
+        path = (given or {}).get("path") or _fill_path(endpoint, tables, run)
+        chosen.append(Call(name, method, path, (given or {}).get("body")))
+    return chosen, skipped
+
+
 def trace_app(
     run: Run, app: AppMap, sizes: tuple[int, ...], requests: dict[str, dict]
 ) -> tuple[list[Trace], list[str]]:
-    """Seed each data size and call every endpoint once (after one untimed warm-up call).
-
-    `requests` gives the request for an endpoint, e.g. {"POST /api/orders": {"body": {...}}}; endpoints
-    that change data and have none are skipped, and returned as skipped.
-    """
+    """Seed each data size and call every endpoint once (after one untimed warm-up call)."""
     traces, skipped = [], []
     for size in sizes:
-        tables = seed(run, size)
-        for endpoint in tqdm(app.endpoints, desc=f"tracing at {size:,} rows", unit="endpoint"):
-            name = f"{endpoint.method} {endpoint.path}"
-            given = requests.get(name)
-            if given is None and endpoint.method not in ("GET", "ANY"):
-                if size == sizes[0]:
-                    skipped.append(f"{name}: changes data and the manifest gives no request for it")
-                continue
-            method = "GET" if endpoint.method == "ANY" else endpoint.method
-            path = (given or {}).get("path") or _fill_path(endpoint, tables, run)
-            traces.append(trace_once(run, name, size, method, path, (given or {}).get("body")))
+        chosen, skipped = calls(app, seed(run, size), run, requests)
+        for call in tqdm(chosen, desc=f"tracing at {size:,} rows", unit="endpoint"):
+            traces.append(trace_once(run, size, call))
     return traces, skipped
 
 
-def trace_once(run: Run, endpoint: str, size: int, method: str, path: str, body: dict | None) -> Trace:
+def trace_once(run: Run, size: int, call: Call) -> Trace:
+    endpoint, method, path, body = call
     url = run.base_url + path
     restarts = run.app_restarts()
     _send(method, url, body)  # warm-up: first calls pay for compilation and connection setup

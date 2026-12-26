@@ -170,6 +170,7 @@ class Run:
         self.db: Container | None = None
         self.app: Container | None = None
         self.base_url = ""
+        self.port = 0  # the one port published on 127.0.0.1
 
     def __enter__(self) -> "Run":
         try:
@@ -269,7 +270,8 @@ class Run:
         internal.connect(proxy)
         proxy.reload()
         host_port = proxy.attrs["NetworkSettings"]["Ports"][f"{PROXY_PORT}/tcp"][0]["HostPort"]
-        self.base_url = f"http://127.0.0.1:{host_port}"
+        self.port = int(host_port)
+        self.base_url = f"http://127.0.0.1:{self.port}"
         self.app = app
         self.wait_for_app()
 

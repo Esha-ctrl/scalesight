@@ -1,0 +1,39 @@
+{
+  "size": 1000,
+  "repeats": 1,
+  "step_seconds": 10,
+  "settle_seconds": 5,
+  "targets": [
+    1,
+    2,
+    3,
+    5,
+    8,
+    12,
+    18,
+    27,
+    41,
+    62,
+    93,
+    140,
+    210,
+    315,
+    473
+  ],
+  "p95_limit_ms": 1000,
+  "error_rate_limit": 0.01,
+  "limits": {
+    "app": [
+      1.0,
+      "2g"
+    ],
+    "db": [
+      1.0,
+      "2g"
+    ],
+    "loadgen": [
+      1.0,
+      "2g"
+    ]
+  }
+}
