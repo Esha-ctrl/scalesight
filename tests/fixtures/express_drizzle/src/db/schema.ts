@@ -1,3 +1,4 @@
+import { relations } from "drizzle-orm";
 import { index, integer, pgTable, primaryKey, serial, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 
 export const users = pgTable("users", {
@@ -28,4 +29,8 @@ export const sessions = pgTable("sessions", {
 
 export const tags = pgTable("post_tags", { postId: integer("post_id"), tag: text("tag") }, (t) => ({
   pk: primaryKey({ columns: [t.postId, t.tag] }),
+}));
+
+export const postsRelations = relations(posts, ({ one }) => ({
+  author: one(users, { fields: [posts.authorId], references: [users.id] }),
 }));

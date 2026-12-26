@@ -34,6 +34,7 @@ PROXY_JS = (
     f".listen({PROXY_PORT})"
 )
 LOG_PREFIX = "%u|"  # each server log line starts with the user, so the app's lines can be picked out
+STATS_DATABASE = "postgres"  # statistics cover every database; read them from here
 DATABASE_URL = f"postgresql://{config.DB_USER}:{config.DB_PASSWORD}@db:5432/{config.DB_NAME}"
 
 
@@ -92,6 +93,8 @@ def dockerfile(spec: RunSpec) -> str:
         "COPY . .",
         "ENV NEXT_TELEMETRY_DISABLED=1 CHECKPOINT_DISABLE=1 PRISMA_HIDE_UPDATE_MESSAGE=1",
         f"ENV DATABASE_URL={DATABASE_URL}",
+        # The libpq variables too: `new Pool()` with no arguments reads only these.
+        f"ENV PGHOST=db PGUSER={config.DB_USER} PGPASSWORD={config.DB_PASSWORD} PGDATABASE={config.DB_NAME}",
         f"RUN {spec.install}",
         *([f"RUN {spec.build}"] if spec.build else []),
         f"ENV NODE_ENV=production PORT={config.APP_PORT} HOSTNAME=0.0.0.0",
@@ -135,10 +138,14 @@ def limits(role: str) -> dict:
 
 
 def teardown(client: docker.DockerClient, run_id: str) -> None:
-    """Remove this run's containers and networks, found by both labels; nothing else is touched."""
+    """Remove this run's containers and networks, found by both labels; nothing else is touched.
+
+    `v=True` also removes a container's unnamed volumes (the Postgres image creates one for its
+    data); named volumes are never removed.
+    """
     selector = {"label": [f"{config.LABEL}=1", f"{config.RUN_LABEL}={run_id}"]}
     for container in client.containers.list(all=True, filters=selector):
-        container.remove(force=True)
+        container.remove(force=True, v=True)
     for network in client.networks.list(filters=selector):
         network.remove()
 
@@ -222,7 +229,9 @@ class Run:
         self._wait_for_db()
         self.psql(f"CREATE ROLE {config.DB_USER} LOGIN PASSWORD '{config.DB_PASSWORD}'", database="postgres")
         self.psql(f"CREATE DATABASE {config.DB_NAME} OWNER {config.DB_USER}", database="postgres")
-        self.psql("CREATE EXTENSION pg_stat_statements")
+        # Kept in the admin database: the app's own schema tooling (drizzle-kit push, for one) tries to
+        # drop objects it does not know, so the app's database holds nothing of ScaleSight's.
+        self.psql("CREATE EXTENSION pg_stat_statements", database=STATS_DATABASE)
         self._migrate(tag, internal.name)
         app = self.client.containers.run(
             tag,
@@ -329,8 +338,10 @@ class Run:
                 **limits("app"),
             )
             result = container.wait(timeout=config.READY_TIMEOUT_S)
+            output = container.logs().decode(errors="replace").encode("ascii", "replace").decode()[-3000:]
             if result["StatusCode"] != 0:
-                raise RuntimeError(f"migration failed:\n{container.logs().decode(errors='replace')[-3000:]}")
+                raise RuntimeError(f"migration failed:\n{output}")
+            print("\n".join(f"  {line}" for line in output.strip().splitlines()[-15:]), flush=True)
 
     def _wait_for_app(self, app: Container) -> None:
         deadline = time.monotonic() + config.READY_TIMEOUT_S

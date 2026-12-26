@@ -1,0 +1,101 @@
+[
+  {
+    "problem": "missing_index",
+    "endpoint": "GET /api/v1/users/{id}/posts",
+    "code_refs": [
+      {
+        "file": "src/controllers/users.ts",
+        "start_line": 14,
+        "end_line": 18
+      }
+    ],
+    "evidence": {
+      "table": "posts",
+      "columns": [
+        "author_id"
+      ],
+      "used_for": "filter",
+      "operation": "select",
+      "existing_keys": [
+        [
+          "id"
+        ],
+        [
+          "slug"
+        ],
+        [
+          "created_at"
+        ]
+      ],
+      "trace": {
+        "scans": {
+          "1000": {
+            "seq_scan": true,
+            "index_scan": false,
+            "rows_removed_by_filter": 1000.0
+          },
+          "100000": {
+            "seq_scan": true,
+            "index_scan": false,
+            "rows_removed_by_filter": 99998.0
+          }
+        }
+      }
+    },
+    "source": "code+trace",
+    "confidence": "confirmed",
+    "verifiable_by_load": true
+  },
+  {
+    "problem": "unbounded_query",
+    "endpoint": "GET /api/v1/users",
+    "code_refs": [
+      {
+        "file": "src/controllers/users.ts",
+        "start_line": 6,
+        "end_line": 6
+      }
+    ],
+    "evidence": {
+      "table": "users",
+      "operation": "select",
+      "filters": [],
+      "trace": {
+        "payload_bytes": {
+          "1000": 116875,
+          "100000": 11949054
+        }
+      }
+    },
+    "source": "code+trace",
+    "confidence": "confirmed",
+    "verifiable_by_load": true
+  },
+  {
+    "problem": "unbounded_query",
+    "endpoint": "GET /api/v1/users/{id}/posts",
+    "code_refs": [
+      {
+        "file": "src/controllers/users.ts",
+        "start_line": 14,
+        "end_line": 18
+      }
+    ],
+    "evidence": {
+      "table": "posts",
+      "operation": "select",
+      "filters": [
+        "author_id"
+      ],
+      "trace": {
+        "payload_bytes": {
+          "1000": 2,
+          "100000": 349
+        }
+      }
+    },
+    "source": "code+trace",
+    "confidence": "confirmed",
+    "verifiable_by_load": true
+  }
+]

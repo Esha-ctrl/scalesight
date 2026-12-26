@@ -318,3 +318,9 @@ def test_flat_payload_and_failed_requests_do_not_confirm():
 
 def test_sort_without_limit_is_left_to_the_unbounded_query_finding():
     assert MissingIndex().analyze(app_with(prisma(sorts=["createdAt"]))) == []
+
+
+def test_growth_from_a_near_empty_response_does_not_confirm():
+    finding = code_finding(UnboundedQuery(), app_with(prisma()))
+    traces = [trace(size=1_000, payload=2), trace(size=100_000, payload=349)]
+    assert UnboundedQuery().with_trace(finding, traces).confidence == "likely"

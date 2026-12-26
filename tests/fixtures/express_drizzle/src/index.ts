@@ -10,7 +10,7 @@ app.use("/api/v1", api);
 app.get("/healthz", (_req, res) => res.send("ok"));
 
 // Not routes: an HTTP client and a Map share method names with Express.
-axios.get("/remote", { timeout: 1000 });
+axios.get("/remote", { timeout: 1000 }).catch(() => {});
 cache.get("key");
 
 app.listen(3000);

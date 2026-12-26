@@ -5,6 +5,7 @@ import json
 import re
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 import uuid
 
@@ -12,7 +13,7 @@ from tqdm import tqdm
 
 from scalesight import config
 from scalesight.models import AppMap, Endpoint, Trace, TracedQuery
-from scalesight.trace.docker_runner import Run
+from scalesight.trace.docker_runner import STATS_DATABASE, Run
 from scalesight.trace.explain_plans import parse_plans
 from scalesight.trace.seed import LiveTable, seed
 
@@ -51,7 +52,7 @@ def trace_app(
 def trace_once(run: Run, endpoint: str, size: int, method: str, path: str, body: dict | None) -> Trace:
     url = run.base_url + path
     _send(method, url, body)  # warm-up: first calls pay for compilation and connection setup
-    run.psql("SELECT pg_stat_statements_reset()")
+    run.psql("SELECT pg_stat_statements_reset()", database=STATS_DATABASE)
     marker, since = uuid.uuid4().hex, time.time() - 2
     run.psql(f"DO $$BEGIN RAISE LOG 'scalesight-start {marker}'; END$$")
     started = time.perf_counter()
@@ -72,7 +73,7 @@ def trace_once(run: Run, endpoint: str, size: int, method: str, path: str, body:
             for line in log.splitlines()
             if line.startswith(f"{config.DB_USER}|") and "connection authorized" in line
         ),
-        queries=[TracedQuery(**q) for q in json.loads(run.psql(STATEMENTS))],
+        queries=[TracedQuery(**q) for q in json.loads(run.psql(STATEMENTS, database=STATS_DATABASE))],
         plans=parse_plans(log, config.DB_USER),
     )
 
@@ -110,7 +111,8 @@ def _fill_path(endpoint: Endpoint, tables: list[LiveTable], run: Run) -> str:
             return "1"
         for table in tables:
             if any(c.name == name for c in table.columns):
-                return run.psql(f'SELECT "{name}" FROM "{table.name}" ORDER BY 1 LIMIT 1') or "1"
+                value = run.psql(f'SELECT "{name}" FROM "{table.name}" ORDER BY 1 LIMIT 1') or "1"
+                return urllib.parse.quote(value, safe="")
         return "1"
 
     return PATH_PARAMETER.sub(fill, endpoint.path)

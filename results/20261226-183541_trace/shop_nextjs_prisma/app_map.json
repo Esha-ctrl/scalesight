@@ -1,0 +1,454 @@
+{
+  "stack": {
+    "frameworks": [
+      "Next.js"
+    ],
+    "data_access": [
+      "Prisma"
+    ],
+    "unsupported": [],
+    "supported": true
+  },
+  "endpoints": [
+    {
+      "method": "GET",
+      "path": "/api/orders",
+      "handler": {
+        "file": "app/api/orders/route.ts",
+        "start_line": 6,
+        "end_line": 19
+      },
+      "queries": [
+        {
+          "library": "prisma",
+          "model": "Order",
+          "operation": "findMany",
+          "args": [
+            "orderBy",
+            "take"
+          ],
+          "filters": [],
+          "sorts": [
+            "createdAt"
+          ],
+          "sql": null,
+          "code_ref": {
+            "file": "app/api/orders/route.ts",
+            "start_line": 7,
+            "end_line": 10
+          },
+          "loop": null
+        },
+        {
+          "library": "prisma",
+          "model": "User",
+          "operation": "findUnique",
+          "args": [
+            "where"
+          ],
+          "filters": [
+            "id"
+          ],
+          "sorts": [],
+          "sql": null,
+          "code_ref": {
+            "file": "app/api/orders/route.ts",
+            "start_line": 15,
+            "end_line": 15
+          },
+          "loop": {
+            "file": "app/api/orders/route.ts",
+            "start_line": 14,
+            "end_line": 17
+          }
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/orders",
+      "handler": {
+        "file": "app/api/orders/route.ts",
+        "start_line": 21,
+        "end_line": 31
+      },
+      "queries": [
+        {
+          "library": "prisma",
+          "model": "Order",
+          "operation": "create",
+          "args": [
+            "data"
+          ],
+          "filters": [],
+          "sorts": [],
+          "sql": null,
+          "code_ref": {
+            "file": "app/api/orders/route.ts",
+            "start_line": 23,
+            "end_line": 29
+          },
+          "loop": null
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/users/{id}/orders",
+      "handler": {
+        "file": "app/api/users/[id]/orders/route.ts",
+        "start_line": 4,
+        "end_line": 12
+      },
+      "queries": [
+        {
+          "library": "prisma",
+          "model": "Order",
+          "operation": "findMany",
+          "args": [
+            "where",
+            "orderBy",
+            "take"
+          ],
+          "filters": [
+            "userId"
+          ],
+          "sorts": [
+            "createdAt"
+          ],
+          "sql": null,
+          "code_ref": {
+            "file": "app/api/users/[id]/orders/route.ts",
+            "start_line": 6,
+            "end_line": 10
+          },
+          "loop": null
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/products/{id}",
+      "handler": {
+        "file": "pages/api/products/[id].ts",
+        "start_line": 4,
+        "end_line": 19
+      },
+      "queries": [
+        {
+          "library": "prisma",
+          "model": "Product",
+          "operation": "findUnique",
+          "args": [
+            "where"
+          ],
+          "filters": [
+            "id"
+          ],
+          "sorts": [],
+          "sql": null,
+          "code_ref": {
+            "file": "pages/api/products/[id].ts",
+            "start_line": 7,
+            "end_line": 9
+          },
+          "loop": null
+        }
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/products/{id}",
+      "handler": {
+        "file": "pages/api/products/[id].ts",
+        "start_line": 4,
+        "end_line": 19
+      },
+      "queries": [
+        {
+          "library": "prisma",
+          "model": "Product",
+          "operation": "delete",
+          "args": [
+            "where"
+          ],
+          "filters": [
+            "id"
+          ],
+          "sorts": [],
+          "sql": null,
+          "code_ref": {
+            "file": "pages/api/products/[id].ts",
+            "start_line": 13,
+            "end_line": 13
+          },
+          "loop": null
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/products",
+      "handler": {
+        "file": "pages/api/products/index.ts",
+        "start_line": 4,
+        "end_line": 23
+      },
+      "queries": [
+        {
+          "library": "prisma",
+          "model": "Product",
+          "operation": "findMany",
+          "args": [
+            "orderBy"
+          ],
+          "filters": [],
+          "sorts": [
+            "createdAt"
+          ],
+          "sql": null,
+          "code_ref": {
+            "file": "pages/api/products/index.ts",
+            "start_line": 7,
+            "end_line": 9
+          },
+          "loop": null
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/products",
+      "handler": {
+        "file": "pages/api/products/index.ts",
+        "start_line": 4,
+        "end_line": 23
+      },
+      "queries": [
+        {
+          "library": "prisma",
+          "model": "Product",
+          "operation": "create",
+          "args": [
+            "data"
+          ],
+          "filters": [],
+          "sorts": [],
+          "sql": null,
+          "code_ref": {
+            "file": "pages/api/products/index.ts",
+            "start_line": 15,
+            "end_line": 17
+          },
+          "loop": null
+        }
+      ]
+    }
+  ],
+  "database": {
+    "tables": [
+      {
+        "name": "User",
+        "model": "User",
+        "columns": [
+          {
+            "field": "id",
+            "name": "id",
+            "type": "Int",
+            "nullable": false
+          },
+          {
+            "field": "email",
+            "name": "email",
+            "type": "String",
+            "nullable": false
+          },
+          {
+            "field": "name",
+            "name": "name",
+            "type": "String",
+            "nullable": false
+          },
+          {
+            "field": "createdAt",
+            "name": "createdAt",
+            "type": "DateTime",
+            "nullable": false
+          }
+        ],
+        "primary_key": [
+          "id"
+        ],
+        "indexes": [
+          {
+            "columns": [
+              "email"
+            ],
+            "unique": true
+          }
+        ],
+        "foreign_keys": []
+      },
+      {
+        "name": "products",
+        "model": "Product",
+        "columns": [
+          {
+            "field": "id",
+            "name": "id",
+            "type": "Int",
+            "nullable": false
+          },
+          {
+            "field": "name",
+            "name": "name",
+            "type": "String",
+            "nullable": false
+          },
+          {
+            "field": "description",
+            "name": "description",
+            "type": "String",
+            "nullable": true
+          },
+          {
+            "field": "priceCents",
+            "name": "price_cents",
+            "type": "Int",
+            "nullable": false
+          },
+          {
+            "field": "category",
+            "name": "category",
+            "type": "String",
+            "nullable": false
+          },
+          {
+            "field": "createdAt",
+            "name": "createdAt",
+            "type": "DateTime",
+            "nullable": false
+          }
+        ],
+        "primary_key": [
+          "id"
+        ],
+        "indexes": [],
+        "foreign_keys": []
+      },
+      {
+        "name": "Order",
+        "model": "Order",
+        "columns": [
+          {
+            "field": "id",
+            "name": "id",
+            "type": "Int",
+            "nullable": false
+          },
+          {
+            "field": "userId",
+            "name": "userId",
+            "type": "Int",
+            "nullable": false
+          },
+          {
+            "field": "totalCents",
+            "name": "totalCents",
+            "type": "Int",
+            "nullable": false
+          },
+          {
+            "field": "createdAt",
+            "name": "createdAt",
+            "type": "DateTime",
+            "nullable": false
+          }
+        ],
+        "primary_key": [
+          "id"
+        ],
+        "indexes": [],
+        "foreign_keys": [
+          {
+            "columns": [
+              "userId"
+            ],
+            "references_table": "User",
+            "references_columns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "OrderItem",
+        "model": "OrderItem",
+        "columns": [
+          {
+            "field": "id",
+            "name": "id",
+            "type": "Int",
+            "nullable": false
+          },
+          {
+            "field": "orderId",
+            "name": "orderId",
+            "type": "Int",
+            "nullable": false
+          },
+          {
+            "field": "productId",
+            "name": "productId",
+            "type": "Int",
+            "nullable": false
+          },
+          {
+            "field": "quantity",
+            "name": "quantity",
+            "type": "Int",
+            "nullable": false
+          }
+        ],
+        "primary_key": [
+          "id"
+        ],
+        "indexes": [
+          {
+            "columns": [
+              "orderId"
+            ],
+            "unique": false
+          },
+          {
+            "columns": [
+              "orderId",
+              "productId"
+            ],
+            "unique": true
+          }
+        ],
+        "foreign_keys": [
+          {
+            "columns": [
+              "orderId"
+            ],
+            "references_table": "Order",
+            "references_columns": [
+              "id"
+            ]
+          },
+          {
+            "columns": [
+              "productId"
+            ],
+            "references_table": "products",
+            "references_columns": [
+              "id"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

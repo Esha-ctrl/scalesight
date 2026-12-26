@@ -8,9 +8,11 @@ import pytest
 
 from scalesight import config
 from scalesight.discover.stack import detect_stack
+from scalesight.models import CodeRef, Endpoint
 from scalesight.trace import docker_runner
 from scalesight.trace.explain_plans import parse_plans
 from scalesight.trace.seed import LiveColumn, LiveForeignKey, LiveTable, _parents_first, csv_chunks
+from scalesight.trace.tracer import _fill_path
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -20,10 +22,10 @@ FIXTURES = Path(__file__).parent / "fixtures"
 
 class FakeResource:
     def __init__(self, name):
-        self.name, self.removed = name, False
+        self.name, self.removed = name, None
 
-    def remove(self, **_):
-        self.removed = True
+    def remove(self, **options):
+        self.removed = options
 
 
 class FakeCollection:
@@ -47,7 +49,7 @@ def test_teardown_selects_by_project_and_run_label_and_removes_only_those():
     docker_runner.teardown(client, "shop-20261226-120000")
     expected = {"label": [f"{config.LABEL}=1", f"{config.RUN_LABEL}=shop-20261226-120000"]}
     assert client.containers.filters == [expected] and client.networks.filters == [expected]
-    assert all(r.removed for r in [*ours, network])
+    assert all(r.removed == {"force": True, "v": True} for r in ours) and network.removed == {}
 
 
 def test_every_resource_label_names_the_project_and_run():
@@ -67,10 +69,25 @@ def test_run_spec_for_next_and_prisma():
     assert spec.start.startswith("npx next start -p 3000")
 
 
-def test_run_spec_needs_a_lockfile():
-    app_dir = FIXTURES / "express_pg_js"
+def test_run_spec_for_express_drizzle_and_express_pg():
+    drizzle_dir, pg_dir = FIXTURES / "express_drizzle", FIXTURES / "express_pg_js"
+    drizzle = docker_runner.run_spec(drizzle_dir, detect_stack(drizzle_dir))
+    assert (drizzle.migrate, drizzle.start, drizzle.build) == (
+        "npx drizzle-kit push --force",
+        "npm start",
+        None,
+    )
+    pg = docker_runner.run_spec(pg_dir, detect_stack(pg_dir))
+    assert (pg.start, pg.sql_files) == (
+        "node server.js",
+        ["migrations/001_init.sql", "migrations/002_links.sql"],
+    )
+
+
+def test_run_spec_needs_a_lockfile(tmp_path):
+    (tmp_path / "package.json").write_text('{"dependencies": {"express": "4", "pg": "8"}}')
     with pytest.raises(ValueError, match="no lockfile"):
-        docker_runner.run_spec(app_dir, detect_stack(app_dir))
+        docker_runner.run_spec(tmp_path, detect_stack(tmp_path))
 
 
 def test_dockerfile_uses_the_pinned_image():
@@ -188,3 +205,24 @@ def test_parse_plans_keeps_the_app_users_plans_and_flattens_nodes():
         ("Sort", None, 0),
         ("Seq Scan", "Order", 997),
     ]
+
+
+# Path parameters
+
+
+class FakeRun:
+    def psql(self, sql):
+        return "alpha beta/gamma" if '"slug"' in sql else ""
+
+
+def test_path_parameters_get_existing_values_and_are_url_encoded():
+    posts = LiveTable(
+        name="posts", columns=[column("id"), column("slug", "text")], unique_keys=[], foreign_keys=[]
+    )
+    endpoint = Endpoint(
+        method="GET",
+        path="/users/{userId}/posts/{slug}/{page}",
+        handler=CodeRef(file="r.ts", start_line=1, end_line=2),
+        queries=[],
+    )
+    assert _fill_path(endpoint, [posts], FakeRun()) == "/users/1/posts/alpha%20beta%2Fgamma/1"

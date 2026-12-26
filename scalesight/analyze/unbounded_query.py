@@ -14,6 +14,8 @@ from scalesight.models import AppMap, Finding, Trace
 
 # Data sizes grow 100x between steps; a response that grows at least this much grows with the table.
 GROWTH = 10
+# Growth is measured from at least this size, so a near-empty response ("[]" -> one row) is not growth.
+MIN_PAYLOAD_BYTES = 1_000
 
 
 class UnboundedQuery(Analyzer):
@@ -51,5 +53,5 @@ class UnboundedQuery(Analyzer):
         if len(runs) < 2:
             return finding
         payload = {t.data_size: t.payload_bytes for t in runs}
-        grows = payload[runs[-1].data_size] >= GROWTH * max(payload[runs[0].data_size], 1)
+        grows = payload[runs[-1].data_size] >= GROWTH * max(payload[runs[0].data_size], MIN_PAYLOAD_BYTES)
         return measured(finding, {"payload_bytes": payload}, grows)
