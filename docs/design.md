@@ -24,7 +24,7 @@
 
 **Decision.** Analysers that read only code report `likely` or `possible`; `confirmed` is reserved for findings backed by a trace. Rules:
 - N+1: `likely` when the handler also reads a list outside the loop (the loop most likely walks it), otherwise `possible`.
-- Missing index: `likely` when a filter uses columns no index or primary key starts with; `possible` for a sort-only query on an unindexed column.
+- Missing index: `likely` when a filter uses columns no index or primary key starts with; `possible` for a sort-only query on an unindexed column, only when the query returns its first N rows (a query returning every row reads the whole table with or without an index).
 - Unbounded query: `likely` for a list read with no limit and no filter; `possible` when filtered by a non-unique column. Reads filtered on a full unique key are skipped.
 
 **Alternatives considered.** A single confidence level for all code findings; or scoring by table size guessed from names.
@@ -32,3 +32,53 @@
 **Reason.** Whether these patterns hurt depends on data size, which only the trace measures. Keeping code-only findings below `confirmed` lets the evaluation compare code-only and code + trace honestly.
 
 **At 100× scale.** Learn the thresholds from labelled benchmark results instead of fixing them by hand.
+
+## ADR-004: Prisma's engine download allowed inside image builds only
+
+**Decision.** When an app's Docker image is built, `npm ci` may reach the npm registry and Prisma's engine server (`binaries.prisma.sh`). Nothing on the host reaches either, and the containers that run the app and database have no internet access.
+
+**Alternatives considered.** Trace Prisma apps only with code analysis; vendor engine binaries by hand.
+
+**Reason.** Prisma's own install step downloads its engines from that server, and most benchmark candidates use Prisma. Limiting the exception to the build keeps untrusted app code offline while it runs.
+
+**At 100× scale.** Mirror the npm packages and engine binaries once into a local cache and build fully offline.
+
+## ADR-005: The app's own tooling creates the tables
+
+**Decision.** Before seeding, tables are created with the app's own schema tool: `prisma migrate deploy` (or `prisma db push` without migrations), `drizzle-kit push`, or its SQL migration files in order.
+
+**Alternatives considered.** Generate `CREATE TABLE` statements from ScaleSight's discovered schema.
+
+**Reason.** The trace should measure the app as it really is. If discovery misread an index, a schema generated from discovery would repeat the mistake instead of exposing it.
+
+**At 100× scale.** Unchanged.
+
+## ADR-006: A small proxy is the only way in
+
+**Decision.** The app and database share an internal Docker network with no internet. A third container (official `node` image, a ten-line TCP forwarder written by ScaleSight) sits on that network and on an edge network, and publishes the only port, on `127.0.0.1`.
+
+**Alternatives considered.** Publish the app's port directly; run the tracer and load generator inside the internal network.
+
+**Reason.** Docker cannot publish a port from a container that is only on an internal network, and attaching the app to a normal network would give untrusted code internet access. The proxy adds a small, constant delay to every request, which does not change how endpoints rank.
+
+**At 100× scale.** Run the load generator inside the internal network and drop the proxy.
+
+## ADR-007: One untimed warm-up call before each traced call
+
+**Decision.** Each endpoint is called once untimed, then once with statistics reset and timing on; only the second call is recorded.
+
+**Alternatives considered.** Record the very first call; record the median of several.
+
+**Reason.** The first call after start pays for route compilation, connection setup and cold caches, which say nothing about the design. One recorded call per data size keeps tracing cheap; repeated measurements belong to the load test.
+
+**At 100× scale.** Unchanged.
+
+## ADR-008: Every table gets the same number of rows
+
+**Decision.** At each data size (1k, 100k, 1M) every table is seeded with that many rows. Values in key and unique columns follow the row number; foreign keys point at random existing parents unless they must be unique.
+
+**Alternatives considered.** Per-table counts from the manifest; realistic ratios such as ten orders per user.
+
+**Reason.** One number per size is simple to explain and makes growth comparable across apps. Uniform random parents give about one child per parent, so per-parent lists stay small; this understates problems that need long per-parent lists, a known limitation.
+
+**At 100× scale.** Let manifests set per-table counts and skewed distributions.

@@ -1,7 +1,9 @@
 """N+1 queries: a query that runs once per item of a loop."""
 
-from scalesight.analyze.base import Analyzer, returns_many, table_of
-from scalesight.models import AppMap, Finding
+from scalesight.analyze.base import Analyzer, measured, mentions, returns_many, table_of, traced
+from scalesight.models import AppMap, Finding, Trace
+
+REPEATED = 2  # one statement run this many times in a single request is a loop of queries
 
 
 class NPlusOne(Analyzer):
@@ -30,3 +32,15 @@ class NPlusOne(Analyzer):
                     )
                 )
         return findings
+
+    def with_trace(self, finding: Finding, traces: list[Trace]) -> Finding:
+        runs = traced(finding, traces)
+        if not runs:
+            return finding
+        calls = {
+            t.data_size: max(
+                (q.calls for q in t.queries if mentions(q.sql, finding.evidence["table"])), default=0
+            )
+            for t in runs
+        }
+        return measured(finding, {"calls_per_request": calls}, max(calls.values()) >= REPEATED)

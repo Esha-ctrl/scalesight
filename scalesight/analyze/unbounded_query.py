@@ -1,17 +1,19 @@
 """Unbounded query: a list read with no limit, so its cost grows with the table."""
 
-import re
+from scalesight.analyze.base import (
+    Analyzer,
+    columns_of,
+    is_limited,
+    measured,
+    returns_many,
+    table_of,
+    traced,
+    unique_match,
+)
+from scalesight.models import AppMap, Finding, Trace
 
-from scalesight.analyze.base import Analyzer, columns_of, returns_many, table_of, unique_match
-from scalesight.models import AppMap, Finding, QueryCall
-
-SQL_LIMIT = re.compile(r"\blimit\b|\bfetch\s+(first|next)\b", re.I)
-
-
-def is_limited(query: QueryCall) -> bool:
-    if query.sql is not None:
-        return bool(SQL_LIMIT.search(query.sql))
-    return bool({"take", "limit"} & set(query.args))
+# Data sizes grow 100x between steps; a response that grows at least this much grows with the table.
+GROWTH = 10
 
 
 class UnboundedQuery(Analyzer):
@@ -43,3 +45,11 @@ class UnboundedQuery(Analyzer):
                     )
                 )
         return findings
+
+    def with_trace(self, finding: Finding, traces: list[Trace]) -> Finding:
+        runs = traced(finding, traces)
+        if len(runs) < 2:
+            return finding
+        payload = {t.data_size: t.payload_bytes for t in runs}
+        grows = payload[runs[-1].data_size] >= GROWTH * max(payload[runs[0].data_size], 1)
+        return measured(finding, {"payload_bytes": payload}, grows)

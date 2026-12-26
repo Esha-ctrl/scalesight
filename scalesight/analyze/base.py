@@ -4,8 +4,9 @@ import re
 from abc import ABC, abstractmethod
 from typing import Literal
 
-from scalesight.models import AppMap, CodeRef, Endpoint, Finding, QueryCall, Table
+from scalesight.models import AppMap, CodeRef, Endpoint, Finding, QueryCall, Table, Trace
 
+SQL_LIMIT = re.compile(r"\blimit\b|\bfetch\s+(first|next)\b", re.I)
 SQL_AGGREGATE_ONLY = re.compile(r"^\s*select\s+(count|sum|avg|min|max)\s*\((?!.*\bgroup\s+by\b)", re.I | re.S)
 
 
@@ -16,6 +17,10 @@ class Analyzer(ABC):
     @abstractmethod
     def analyze(self, app: AppMap) -> list[Finding]:
         """Findings from the code alone; traces add evidence later."""
+
+    def with_trace(self, finding: Finding, traces: list[Trace]) -> Finding:
+        """The finding with measured evidence from its endpoint's traces (one per data size)."""
+        return finding
 
     def finding(
         self,
@@ -53,7 +58,35 @@ def returns_many(query: QueryCall) -> bool:
     return query.operation in ("findMany", "select", "selectDistinct", "selectDistinctOn")
 
 
+def is_limited(query: QueryCall) -> bool:
+    if query.sql is not None:
+        return bool(SQL_LIMIT.search(query.sql))
+    return bool({"take", "limit"} & set(query.args))
+
+
 def unique_match(table: Table, columns: list[str]) -> bool:
     """Whether filtering on `columns` can match at most one row (they cover a unique key)."""
     keys = [table.primary_key] + [i.columns for i in table.indexes if i.unique]
     return any(key and set(key) <= set(columns) for key in keys)
+
+
+def traced(finding: Finding, traces: list[Trace]) -> list[Trace]:
+    """This finding's endpoint traces that got a successful answer, smallest data size first."""
+    return sorted(
+        (t for t in traces if t.endpoint == finding.endpoint and t.status < 400), key=lambda t: t.data_size
+    )
+
+
+def measured(finding: Finding, evidence: dict, confirmed: bool) -> Finding:
+    return finding.model_copy(
+        update={
+            "source": "code+trace",
+            "evidence": finding.evidence | {"trace": evidence},
+            "confidence": "confirmed" if confirmed else finding.confidence,
+        }
+    )
+
+
+def mentions(sql: str, table: str) -> bool:
+    """Whether SQL refers to a table, quoted ("Order") or bare (orders)."""
+    return re.search(rf'"{re.escape(table)}"|\b{re.escape(table)}\b', sql) is not None

@@ -8,7 +8,21 @@ from scalesight.analyze.n_plus_one import NPlusOne
 from scalesight.analyze.unbounded_query import UnboundedQuery
 from scalesight.discover import discover
 from scalesight.discover.data_access import SQL_START, sql_shape
-from scalesight.models import AppMap, CodeRef, Column, Endpoint, Index, QueryCall, Schema, Stack, Table
+from scalesight.models import (
+    AppMap,
+    CodeRef,
+    Column,
+    Endpoint,
+    Index,
+    Plan,
+    PlanNode,
+    QueryCall,
+    Schema,
+    Stack,
+    Table,
+    Trace,
+    TracedQuery,
+)
 
 FIXTURES = Path(__file__).parent / "fixtures"
 REF = CodeRef(file="api.ts", start_line=1, end_line=1)
@@ -207,3 +221,100 @@ def test_grouped_aggregate_is_a_list():
         len(UnboundedQuery().analyze(app_with(sql("SELECT owner_id, count(*) FROM items GROUP BY owner_id"))))
         == 1
     )
+
+
+# Trace evidence
+
+
+def trace(endpoint="GET /items", size=1_000, payload=1_000, queries=(), plans=(), status=200):
+    return Trace(
+        endpoint=endpoint,
+        data_size=size,
+        url="/items",
+        status=status,
+        latency_ms=5.0,
+        payload_bytes=payload,
+        connections_opened=0,
+        queries=list(queries),
+        plans=list(plans),
+    )
+
+
+def scan(node_type="Seq Scan", relation="items", filter_='("owner_id" = 1)', index=None):
+    node = PlanNode(
+        node_type=node_type,
+        relation=relation,
+        index=index,
+        filter=filter_,
+        actual_rows=10,
+        loops=1,
+        rows_removed_by_filter=99_990,
+    )
+    return Plan(query="SELECT ...", duration_ms=40.0, shared_hit_blocks=0, shared_read_blocks=0, nodes=[node])
+
+
+def code_finding(analyzer, app):
+    (finding,) = analyzer.analyze(app)
+    return finding
+
+
+def test_repeated_statement_confirms_n_plus_one():
+    loop = CodeRef(file="api.ts", start_line=5, end_line=9)
+    finding = code_finding(NPlusOne(), app_with(prisma(args=["take"]), prisma("findUnique", loop=loop)))
+    queries = [TracedQuery(sql='SELECT * FROM "items" WHERE "id" = $1', calls=50, total_ms=9.0, rows=50)]
+    measured = NPlusOne().with_trace(finding, [trace(queries=queries)])
+    assert (measured.confidence, measured.source, measured.evidence["trace"]) == (
+        "confirmed",
+        "code+trace",
+        {"calls_per_request": {1_000: 50}},
+    )
+
+
+def test_single_call_leaves_n_plus_one_unconfirmed():
+    loop = CodeRef(file="api.ts", start_line=5, end_line=9)
+    finding = code_finding(NPlusOne(), app_with(prisma(args=["take"]), prisma("findUnique", loop=loop)))
+    queries = [TracedQuery(sql='SELECT * FROM "items" WHERE "id" = $1', calls=1, total_ms=1.0, rows=1)]
+    assert NPlusOne().with_trace(finding, [trace(queries=queries)]).confidence == "likely"
+
+
+def test_seq_scan_on_a_large_table_confirms_missing_index():
+    finding = code_finding(MissingIndex(), app_with(prisma(filters=["ownerId"])))
+    traces = [trace(size=1_000, plans=[scan()]), trace(size=100_000, plans=[scan()])]
+    measured = MissingIndex().with_trace(finding, traces)
+    assert measured.confidence == "confirmed"
+    assert measured.evidence["trace"]["scans"][100_000]["seq_scan"] is True
+
+
+def test_seq_scan_only_on_a_small_table_is_not_proof():
+    finding = code_finding(MissingIndex(), app_with(prisma(filters=["ownerId"])))
+    assert MissingIndex().with_trace(finding, [trace(size=1_000, plans=[scan()])]).confidence == "likely"
+
+
+def test_index_scan_on_a_large_table_does_not_confirm():
+    finding = code_finding(MissingIndex(), app_with(prisma(filters=["ownerId"])))
+    index_scan = scan("Index Scan", index="items_owner_idx")
+    assert (
+        MissingIndex().with_trace(finding, [trace(size=100_000, plans=[index_scan])]).confidence == "likely"
+    )
+
+
+def test_payload_growing_with_the_table_confirms_unbounded_query():
+    finding = code_finding(UnboundedQuery(), app_with(prisma()))
+    traces = [trace(size=1_000, payload=50_000), trace(size=100_000, payload=5_000_000)]
+    measured = UnboundedQuery().with_trace(finding, traces)
+    assert (measured.confidence, measured.evidence["trace"]["payload_bytes"]) == (
+        "confirmed",
+        {1_000: 50_000, 100_000: 5_000_000},
+    )
+
+
+def test_flat_payload_and_failed_requests_do_not_confirm():
+    finding = code_finding(UnboundedQuery(), app_with(prisma()))
+    flat = [trace(size=1_000, payload=5_000), trace(size=100_000, payload=5_200)]
+    assert UnboundedQuery().with_trace(finding, flat).confidence == "likely"
+    failed = [trace(size=1_000, payload=100, status=500), trace(size=100_000, payload=90_000, status=500)]
+    assert UnboundedQuery().with_trace(finding, failed) == finding
+
+
+def test_sort_without_limit_is_left_to_the_unbounded_query_finding():
+    assert MissingIndex().analyze(app_with(prisma(sorts=["createdAt"]))) == []

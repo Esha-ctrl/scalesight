@@ -10,7 +10,7 @@ export async function GET() {
   });
 
   // Planted problem: N+1, one user query per order.
-  const result = [];
+  const result: Array<(typeof orders)[number] & { userName?: string }> = [];
   for (const order of orders) {
     const user = await prisma.user.findUnique({ where: { id: order.userId } });
     result.push({ ...order, userName: user?.name });

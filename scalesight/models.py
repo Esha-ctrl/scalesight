@@ -82,3 +82,42 @@ class AppMap(BaseModel):
     stack: Stack
     endpoints: list[Endpoint]
     database: Schema
+
+
+class PlanNode(BaseModel):
+    node_type: str  # e.g. "Seq Scan", "Index Scan", "Sort"
+    relation: str | None
+    index: str | None
+    filter: str | None
+    actual_rows: float
+    loops: float
+    rows_removed_by_filter: float
+
+
+class Plan(BaseModel):
+    """One statement's EXPLAIN (ANALYZE, BUFFERS) plan, logged by auto_explain while the app ran it."""
+
+    query: str
+    duration_ms: float
+    shared_hit_blocks: int
+    shared_read_blocks: int
+    nodes: list[PlanNode]
+
+
+class TracedQuery(BaseModel):
+    sql: str  # normalised by pg_stat_statements: constants become $1, $2, ...
+    calls: int
+    total_ms: float
+    rows: int
+
+
+class Trace(BaseModel):
+    endpoint: str
+    data_size: int
+    url: str
+    status: int  # 0: no answer (connection dropped or timed out)
+    latency_ms: float
+    payload_bytes: int
+    connections_opened: int
+    queries: list[TracedQuery]
+    plans: list[Plan]
