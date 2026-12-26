@@ -137,6 +137,15 @@ def limits(role: str) -> dict:
     return {"nano_cpus": int(cpus * 1e9), "mem_limit": memory}
 
 
+def remove_older_images(client: docker.DockerClient, tag: str) -> None:
+    """Remove this app's earlier ScaleSight images once a new one is built (the person agreed,
+    2026-12-26). Only images labelled scalesight=1 in the same repository; never the new one."""
+    repository = tag.rsplit(":", 1)[0]
+    for image in client.images.list(name=repository, filters={"label": f"{config.LABEL}=1"}):
+        if tag not in image.tags:
+            client.images.remove(image.id)
+
+
 def teardown(client: docker.DockerClient, run_id: str) -> None:
     """Remove this run's containers and networks, found by both labels; nothing else is touched.
 
@@ -198,6 +207,7 @@ class Run:
             recent.extend(line.splitlines())
             if line.startswith("Step "):
                 print(f"  {line[:150]}", flush=True)
+        remove_older_images(self.client, tag)
         return tag
 
     def start(self) -> None:

@@ -20,6 +20,33 @@ FIXTURES = Path(__file__).parent / "fixtures"
 # Docker runner: labels, cleanup, image recipe
 
 
+class FakeImage:
+    def __init__(self, image_id, tags):
+        self.id, self.tags = image_id, tags
+
+
+class FakeImages:
+    def __init__(self, images):
+        self.images, self.queries, self.removed = images, [], []
+
+    def list(self, **query):
+        self.queries.append(query)
+        return self.images
+
+    def remove(self, image_id):
+        self.removed.append(image_id)
+
+
+def test_older_images_of_the_same_app_are_removed_and_the_new_one_kept():
+    images = FakeImages(
+        [FakeImage("old", ["scalesight/shop:aaa"]), FakeImage("new", ["scalesight/shop:bbb"])]
+    )
+    client = type("Client", (), {"images": images})()
+    docker_runner.remove_older_images(client, "scalesight/shop:bbb")
+    assert images.queries == [{"name": "scalesight/shop", "filters": {"label": f"{config.LABEL}=1"}}]
+    assert images.removed == ["old"]
+
+
 class FakeResource:
     def __init__(self, name):
         self.name, self.removed = name, None
