@@ -118,7 +118,7 @@ def test_switch_fall_through_and_shared_code(edge):
 
 def test_export_alias_and_raw_sql(edge):
     for method in ("GET", "POST"):
-        assert queries(edge, method, "/api/auth") == [(None, "$executeRaw", [])]
+        assert queries(edge, method, "/api/auth") == [("Account", "$executeRaw", [])]
 
 
 def test_helper_imported_through_path_alias(edge):
@@ -247,3 +247,15 @@ def test_sql_migrations_schema(todos):
     (fk,) = items.foreign_keys
     assert (fk.columns, fk.references_table, fk.references_columns) == (["user_id"], "users", ["id"])
     assert table(todos, "Audit").primary_key == ["id"]
+
+
+def test_loops_through_helpers_and_iteration_callbacks(edge):
+    loops = [
+        (q.operation, q.filters, q.loop and q.loop.start_line)
+        for q in endpoint(edge, "ANY", "/api/loops").queries
+    ]
+    assert loops == [
+        ("findFirst", ["slug"], 12),  # in loadAccount, called inside invoices.map(...) on line 12
+        ("findMany", [], None),
+        ("findMany", ["paid"], None),  # the loop's iterable runs once
+    ]

@@ -13,11 +13,14 @@ class CodeRef(BaseModel):
 
 class QueryCall(BaseModel):
     library: Literal["prisma", "drizzle", "pg"]
-    model: str | None  # Table.model it targets; None for raw SQL
+    model: str | None  # Table.model it targets; for raw SQL the table it names, if exactly one
     operation: str  # e.g. "findMany", "select", "insert"
-    args: list[str]  # Prisma: keys of the first argument; Drizzle: chained methods, e.g. ["where", "limit"]
+    args: list[str]  # Prisma / relational Drizzle: option keys; Drizzle builder: chained methods
+    filters: list[str] = []  # fields or columns it filters on, as the code names them
+    sorts: list[str] = []  # fields or columns it orders by
     sql: str | None = None  # literal SQL text, when the query is raw SQL
     code_ref: CodeRef
+    loop: CodeRef | None = None  # loop or iteration callback it runs in, possibly in a calling function
 
 
 class Endpoint(BaseModel):
@@ -25,6 +28,16 @@ class Endpoint(BaseModel):
     path: str  # dynamic segments as {id}, catch-all as {slug*}
     handler: CodeRef
     queries: list[QueryCall]
+
+
+class Finding(BaseModel):
+    problem: str  # e.g. "n_plus_one"
+    endpoint: str  # "GET /api/orders"
+    code_refs: list[CodeRef]
+    evidence: dict  # analyser-specific facts
+    source: Literal["code", "trace", "code+trace"]
+    confidence: Literal["confirmed", "likely", "possible"]
+    verifiable_by_load: bool
 
 
 class Column(BaseModel):

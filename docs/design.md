@@ -19,3 +19,16 @@
 **Reason.** Current AI tools generate App Router route handlers by default, so excluding them would mark much of the benchmark unsupported. Both are plain HTTP endpoints that a load test can call; server actions are not addressed by a stable URL.
 
 **At 100× scale.** Add server actions if the benchmark shows many apps rely on them.
+
+## ADR-003: Code-only findings are never "confirmed"
+
+**Decision.** Analysers that read only code report `likely` or `possible`; `confirmed` is reserved for findings backed by a trace. Rules:
+- N+1: `likely` when the handler also reads a list outside the loop (the loop most likely walks it), otherwise `possible`.
+- Missing index: `likely` when a filter uses columns no index or primary key starts with; `possible` for a sort-only query on an unindexed column.
+- Unbounded query: `likely` for a list read with no limit and no filter; `possible` when filtered by a non-unique column. Reads filtered on a full unique key are skipped.
+
+**Alternatives considered.** A single confidence level for all code findings; or scoring by table size guessed from names.
+
+**Reason.** Whether these patterns hurt depends on data size, which only the trace measures. Keeping code-only findings below `confirmed` lets the evaluation compare code-only and code + trace honestly.
+
+**At 100× scale.** Learn the thresholds from labelled benchmark results instead of fixing them by hand.

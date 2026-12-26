@@ -1,0 +1,59 @@
+"""Analyser interface and the query facts the analysers share."""
+
+import re
+from abc import ABC, abstractmethod
+from typing import Literal
+
+from scalesight.models import AppMap, CodeRef, Endpoint, Finding, QueryCall, Table
+
+SQL_AGGREGATE_ONLY = re.compile(r"^\s*select\s+(count|sum|avg|min|max)\s*\((?!.*\bgroup\s+by\b)", re.I | re.S)
+
+
+class Analyzer(ABC):
+    problem: str
+    verifiable_by_load: bool
+
+    @abstractmethod
+    def analyze(self, app: AppMap) -> list[Finding]:
+        """Findings from the code alone; traces add evidence later."""
+
+    def finding(
+        self,
+        endpoint: Endpoint,
+        code_refs: list[CodeRef],
+        evidence: dict,
+        confidence: Literal["likely", "possible"],
+    ) -> Finding:
+        return Finding(
+            problem=self.problem,
+            endpoint=f"{endpoint.method} {endpoint.path}",
+            code_refs=code_refs,
+            evidence=evidence,
+            source="code",
+            confidence=confidence,
+            verifiable_by_load=self.verifiable_by_load,
+        )
+
+
+def table_of(app: AppMap, query: QueryCall) -> Table | None:
+    """The table a query targets, by ORM name or, for raw SQL, by database name."""
+    return next((t for t in app.database.tables if query.model in (t.model, t.name)), None)
+
+
+def columns_of(table: Table, fields: list[str]) -> list[str]:
+    """Database names of the fields that are columns of `table`, in order, without repeats."""
+    names = {c.field: c.name for c in table.columns} | {c.name: c.name for c in table.columns}
+    return list(dict.fromkeys(names[f] for f in fields if f in names))
+
+
+def returns_many(query: QueryCall) -> bool:
+    """Whether a query reads a list of rows rather than one row or one aggregate."""
+    if query.sql is not None:
+        return query.operation in ("select", "with") and not SQL_AGGREGATE_ONLY.match(query.sql)
+    return query.operation in ("findMany", "select", "selectDistinct", "selectDistinctOn")
+
+
+def unique_match(table: Table, columns: list[str]) -> bool:
+    """Whether filtering on `columns` can match at most one row (they cover a unique key)."""
+    keys = [table.primary_key] + [i.columns for i in table.indexes if i.unique]
+    return any(key and set(key) <= set(columns) for key in keys)
