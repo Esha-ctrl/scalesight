@@ -24,7 +24,7 @@ from scalesight.discover import discover  # noqa: E402
 from scalesight.models import LoadTest  # noqa: E402
 from scalesight.trace.docker_runner import Run, run_spec  # noqa: E402
 from scalesight.trace.seed import seed  # noqa: E402
-from scalesight.trace.tracer import calls  # noqa: E402
+from scalesight.trace.tracer import calls, send  # noqa: E402
 from scalesight.verify.breakpoint import summary, targets  # noqa: E402
 from scalesight.verify.loadtest import load_test  # noqa: E402
 
@@ -76,6 +76,12 @@ def main() -> None:
         details = yaml.safe_load(manifest.read_text(encoding="utf-8")) if manifest.is_file() else {}
         with Run(app_dir, run_spec(app_dir, app.stack, details.get("run"))) as run:
             chosen, skipped = calls(app, seed(run, args.size), run, details.get("requests", {}))
+            for call in list(chosen):
+                status, _ = send(call.method, run.base_url + call.path, call.body)
+                if not 0 < status < 400:
+                    # Every answer would count as a failure, so the test would only measure the error.
+                    chosen.remove(call)
+                    skipped.append(f"{call.endpoint}: answers {status or 'nothing'} to a single request")
             todo = [(c, r) for c in chosen for r in range(1, args.repeats + 1) if (c.endpoint, r) not in done]
             print(f"  {len(todo)} tests to run ({len(done)} saved earlier, {len(skipped)} endpoints skipped)")
             for count, (call, repeat) in enumerate(todo, 1):

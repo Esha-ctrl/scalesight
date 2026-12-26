@@ -12,7 +12,7 @@ RUN_LABEL = "scalesight.run"
 
 # (CPUs, memory) per container, fixed so results compare across apps.
 
-LIMITS = {"app": (1.0, "2g"), "db": (1.0, "2g"), "loadgen": (1.0, "2g")}
+LIMITS = {"app": (1.0, "2g"), "db": (1.0, "2g"), "proxy": (0.5, "256m"), "loadgen": (1.0, "2g")}
 
 
 APP_PORT = 3000  # port the app listens on inside its container
@@ -32,6 +32,10 @@ BUILD_TIMEOUT_S = 1800
 READY_TIMEOUT_S = 180
 
 REQUEST_TIMEOUT_S = 60
+# Service time: CPU used per request, from the containers' CPU counters around this many calls in a row
+# (fewer if they take longer than SERVICE_SECONDS; the first calls run slower while Node compiles).
+SERVICE_SAMPLES = 100
+SERVICE_SECONDS = 15
 
 
 # Load tests. An endpoint breaks at the first step whose p95 or error rate is over the limit.

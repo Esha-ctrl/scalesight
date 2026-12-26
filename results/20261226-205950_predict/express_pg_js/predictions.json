@@ -1,0 +1,313 @@
+{
+  "traces": "results\\20261226-185022_trace\\express_pg_js",
+  "predictions": [
+    {
+      "endpoint": "GET /health",
+      "data_size": 1000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 8.937600068747997,
+      "app_ms": 8.937600068747997,
+      "db_ms": 0.0,
+      "bottleneck": "app",
+      "breaking_rps": 108.89112687297332
+    },
+    {
+      "endpoint": "GET /todos",
+      "data_size": 1000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 45.73110002093017,
+      "app_ms": 43.16506002093017,
+      "db_ms": 2.56604,
+      "bottleneck": "app",
+      "breaking_rps": 20.147946057834496
+    },
+    {
+      "endpoint": "GET /todos/{id}",
+      "data_size": 1000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 11.200000066310167,
+      "app_ms": 11.152238066310167,
+      "db_ms": 0.047762,
+      "bottleneck": "app",
+      "breaking_rps": 86.6719391948017
+    },
+    {
+      "endpoint": "GET /todos/user/{userId}",
+      "data_size": 1000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 10.872599901631474,
+      "app_ms": 10.827532901631475,
+      "db_ms": 0.045067,
+      "bottleneck": "app",
+      "breaking_rps": 89.3610058033435
+    },
+    {
+      "endpoint": "GET /health",
+      "data_size": 100000,
+      "from_size": 100000,
+      "growth_terms": true,
+      "latency_ms": 29.764199862256646,
+      "app_ms": 29.764199862256646,
+      "db_ms": 0.0,
+      "bottleneck": "app",
+      "breaking_rps": 30.60167684974917
+    },
+    {
+      "endpoint": "GET /todos",
+      "data_size": 100000,
+      "from_size": 100000,
+      "growth_terms": true,
+      "latency_ms": 1069.069700082764,
+      "app_ms": 852.737088082764,
+      "db_ms": 216.332612,
+      "bottleneck": "app",
+      "breaking_rps": 0.0
+    },
+    {
+      "endpoint": "GET /todos/{id}",
+      "data_size": 100000,
+      "from_size": 100000,
+      "growth_terms": true,
+      "latency_ms": 31.544200144708157,
+      "app_ms": 31.504753144708157,
+      "db_ms": 0.039446999999999996,
+      "bottleneck": "app",
+      "breaking_rps": 28.745155870429816
+    },
+    {
+      "endpoint": "GET /todos/user/{userId}",
+      "data_size": 100000,
+      "from_size": 100000,
+      "growth_terms": true,
+      "latency_ms": 7.2472000028938055,
+      "app_ms": 7.188915002893806,
+      "db_ms": 0.058285000000000003,
+      "bottleneck": "app",
+      "breaking_rps": 136.1067941312175
+    },
+    {
+      "endpoint": "GET /health",
+      "data_size": 1000000,
+      "from_size": 1000000,
+      "growth_terms": true,
+      "latency_ms": 7.231499999761581,
+      "app_ms": 7.231499999761581,
+      "db_ms": 0.0,
+      "bottleneck": "app",
+      "breaking_rps": 135.28816457121812
+    },
+    {
+      "endpoint": "GET /todos",
+      "data_size": 1000000,
+      "from_size": 1000000,
+      "growth_terms": true,
+      "latency_ms": 15121.781799942255,
+      "app_ms": 6456.149379942255,
+      "db_ms": 8665.63242,
+      "bottleneck": "db",
+      "breaking_rps": 0.0
+    },
+    {
+      "endpoint": "GET /todos/{id}",
+      "data_size": 1000000,
+      "from_size": 1000000,
+      "growth_terms": true,
+      "latency_ms": 9.186299983412027,
+      "app_ms": 9.131313983412028,
+      "db_ms": 0.054986,
+      "bottleneck": "app",
+      "breaking_rps": 106.5170382950649
+    },
+    {
+      "endpoint": "GET /todos/user/{userId}",
+      "data_size": 1000000,
+      "from_size": 1000000,
+      "growth_terms": true,
+      "latency_ms": 30.324999941512942,
+      "app_ms": 30.240512941512943,
+      "db_ms": 0.084487,
+      "bottleneck": "app",
+      "breaking_rps": 30.071731467328448
+    },
+    {
+      "endpoint": "GET /health",
+      "data_size": 100000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 8.937600068747997,
+      "app_ms": 8.937600068747997,
+      "db_ms": 0.0,
+      "bottleneck": "app",
+      "breaking_rps": 108.89112687297332
+    },
+    {
+      "endpoint": "GET /health",
+      "data_size": 100000,
+      "from_size": 1000,
+      "growth_terms": false,
+      "latency_ms": 8.937600068747997,
+      "app_ms": 8.937600068747997,
+      "db_ms": 0.0,
+      "bottleneck": "app",
+      "breaking_rps": 108.89112687297332
+    },
+    {
+      "endpoint": "GET /health",
+      "data_size": 1000000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 8.937600068747997,
+      "app_ms": 8.937600068747997,
+      "db_ms": 0.0,
+      "bottleneck": "app",
+      "breaking_rps": 108.89112687297332
+    },
+    {
+      "endpoint": "GET /health",
+      "data_size": 1000000,
+      "from_size": 1000,
+      "growth_terms": false,
+      "latency_ms": 8.937600068747997,
+      "app_ms": 8.937600068747997,
+      "db_ms": 0.0,
+      "bottleneck": "app",
+      "breaking_rps": 108.89112687297332
+    },
+    {
+      "endpoint": "GET /todos",
+      "data_size": 100000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 4573.110002093016,
+      "app_ms": 4316.506002093017,
+      "db_ms": 256.604,
+      "bottleneck": "app",
+      "breaking_rps": 0.0
+    },
+    {
+      "endpoint": "GET /todos",
+      "data_size": 100000,
+      "from_size": 1000,
+      "growth_terms": false,
+      "latency_ms": 45.73110002093017,
+      "app_ms": 43.16506002093017,
+      "db_ms": 2.56604,
+      "bottleneck": "app",
+      "breaking_rps": 20.147946057834496
+    },
+    {
+      "endpoint": "GET /todos",
+      "data_size": 1000000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 45731.10002093017,
+      "app_ms": 43165.06002093017,
+      "db_ms": 2566.04,
+      "bottleneck": "app",
+      "breaking_rps": 0.0
+    },
+    {
+      "endpoint": "GET /todos",
+      "data_size": 1000000,
+      "from_size": 1000,
+      "growth_terms": false,
+      "latency_ms": 45.73110002093017,
+      "app_ms": 43.16506002093017,
+      "db_ms": 2.56604,
+      "bottleneck": "app",
+      "breaking_rps": 20.147946057834496
+    },
+    {
+      "endpoint": "GET /todos/{id}",
+      "data_size": 100000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 11.200000066310167,
+      "app_ms": 11.152238066310167,
+      "db_ms": 0.047762,
+      "bottleneck": "app",
+      "breaking_rps": 86.6719391948017
+    },
+    {
+      "endpoint": "GET /todos/{id}",
+      "data_size": 100000,
+      "from_size": 1000,
+      "growth_terms": false,
+      "latency_ms": 11.200000066310167,
+      "app_ms": 11.152238066310167,
+      "db_ms": 0.047762,
+      "bottleneck": "app",
+      "breaking_rps": 86.6719391948017
+    },
+    {
+      "endpoint": "GET /todos/{id}",
+      "data_size": 1000000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 11.200000066310167,
+      "app_ms": 11.152238066310167,
+      "db_ms": 0.047762,
+      "bottleneck": "app",
+      "breaking_rps": 86.6719391948017
+    },
+    {
+      "endpoint": "GET /todos/{id}",
+      "data_size": 1000000,
+      "from_size": 1000,
+      "growth_terms": false,
+      "latency_ms": 11.200000066310167,
+      "app_ms": 11.152238066310167,
+      "db_ms": 0.047762,
+      "bottleneck": "app",
+      "breaking_rps": 86.6719391948017
+    },
+    {
+      "endpoint": "GET /todos/user/{userId}",
+      "data_size": 100000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 10.872599901631474,
+      "app_ms": 10.827532901631475,
+      "db_ms": 0.045067,
+      "bottleneck": "app",
+      "breaking_rps": 89.3610058033435
+    },
+    {
+      "endpoint": "GET /todos/user/{userId}",
+      "data_size": 100000,
+      "from_size": 1000,
+      "growth_terms": false,
+      "latency_ms": 10.872599901631474,
+      "app_ms": 10.827532901631475,
+      "db_ms": 0.045067,
+      "bottleneck": "app",
+      "breaking_rps": 89.3610058033435
+    },
+    {
+      "endpoint": "GET /todos/user/{userId}",
+      "data_size": 1000000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 10.872599901631474,
+      "app_ms": 10.827532901631475,
+      "db_ms": 0.045067,
+      "bottleneck": "app",
+      "breaking_rps": 89.3610058033435
+    },
+    {
+      "endpoint": "GET /todos/user/{userId}",
+      "data_size": 1000000,
+      "from_size": 1000,
+      "growth_terms": false,
+      "latency_ms": 10.872599901631474,
+      "app_ms": 10.827532901631475,
+      "db_ms": 0.045067,
+      "bottleneck": "app",
+      "breaking_rps": 89.3610058033435
+    }
+  ]
+}

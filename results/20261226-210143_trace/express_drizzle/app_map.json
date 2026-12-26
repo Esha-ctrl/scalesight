@@ -1,0 +1,407 @@
+{
+  "stack": {
+    "frameworks": [
+      "Express"
+    ],
+    "data_access": [
+      "Drizzle",
+      "pg"
+    ],
+    "unsupported": [],
+    "supported": true
+  },
+  "endpoints": [
+    {
+      "method": "GET",
+      "path": "/healthz",
+      "handler": {
+        "file": "src/index.ts",
+        "start_line": 10,
+        "end_line": 10
+      },
+      "queries": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/posts",
+      "handler": {
+        "file": "src/routes/posts.ts",
+        "start_line": 8,
+        "end_line": 10
+      },
+      "queries": [
+        {
+          "library": "drizzle",
+          "model": "posts",
+          "operation": "select",
+          "args": [
+            "from",
+            "limit"
+          ],
+          "filters": [],
+          "sorts": [],
+          "sql": null,
+          "code_ref": {
+            "file": "src/routes/posts.ts",
+            "start_line": 9,
+            "end_line": 9
+          },
+          "loop": null
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/posts/{slug}",
+      "handler": {
+        "file": "src/routes/posts.ts",
+        "start_line": 12,
+        "end_line": 14
+      },
+      "queries": [
+        {
+          "library": "drizzle",
+          "model": "posts",
+          "operation": "findFirst",
+          "args": [
+            "where",
+            "with"
+          ],
+          "filters": [
+            "slug"
+          ],
+          "sorts": [],
+          "sql": null,
+          "code_ref": {
+            "file": "src/routes/posts.ts",
+            "start_line": 13,
+            "end_line": 13
+          },
+          "loop": null
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/users",
+      "handler": {
+        "file": "src/controllers/users.ts",
+        "start_line": 5,
+        "end_line": 7
+      },
+      "queries": [
+        {
+          "library": "drizzle",
+          "model": "users",
+          "operation": "select",
+          "args": [
+            "from"
+          ],
+          "filters": [],
+          "sorts": [],
+          "sql": null,
+          "code_ref": {
+            "file": "src/controllers/users.ts",
+            "start_line": 6,
+            "end_line": 6
+          },
+          "loop": null
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/users/{id}",
+      "handler": {
+        "file": "src/controllers/users.ts",
+        "start_line": 9,
+        "end_line": 11
+      },
+      "queries": [
+        {
+          "library": "drizzle",
+          "model": "users",
+          "operation": "findFirst",
+          "args": [
+            "where"
+          ],
+          "filters": [
+            "id"
+          ],
+          "sorts": [],
+          "sql": null,
+          "code_ref": {
+            "file": "src/controllers/users.ts",
+            "start_line": 10,
+            "end_line": 10
+          },
+          "loop": null
+        },
+        {
+          "library": "drizzle",
+          "model": "sessions",
+          "operation": "select",
+          "args": [
+            "from",
+            "where"
+          ],
+          "filters": [
+            "token"
+          ],
+          "sorts": [],
+          "sql": null,
+          "code_ref": {
+            "file": "src/middleware/auth.ts",
+            "start_line": 6,
+            "end_line": 6
+          },
+          "loop": null
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/users/{id}/posts",
+      "handler": {
+        "file": "src/controllers/users.ts",
+        "start_line": 22,
+        "end_line": 25
+      },
+      "queries": [
+        {
+          "library": "drizzle",
+          "model": "posts",
+          "operation": "insert",
+          "args": [
+            "values",
+            "returning"
+          ],
+          "filters": [],
+          "sorts": [],
+          "sql": null,
+          "code_ref": {
+            "file": "src/controllers/users.ts",
+            "start_line": 23,
+            "end_line": 23
+          },
+          "loop": null
+        },
+        {
+          "library": "drizzle",
+          "model": "sessions",
+          "operation": "select",
+          "args": [
+            "from",
+            "where"
+          ],
+          "filters": [
+            "token"
+          ],
+          "sorts": [],
+          "sql": null,
+          "code_ref": {
+            "file": "src/middleware/auth.ts",
+            "start_line": 6,
+            "end_line": 6
+          },
+          "loop": null
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/users/{id}/posts",
+      "handler": {
+        "file": "src/controllers/users.ts",
+        "start_line": 13,
+        "end_line": 20
+      },
+      "queries": [
+        {
+          "library": "drizzle",
+          "model": "posts",
+          "operation": "select",
+          "args": [
+            "from",
+            "where",
+            "orderBy"
+          ],
+          "filters": [
+            "authorId"
+          ],
+          "sorts": [
+            "createdAt"
+          ],
+          "sql": null,
+          "code_ref": {
+            "file": "src/controllers/users.ts",
+            "start_line": 14,
+            "end_line": 18
+          },
+          "loop": null
+        }
+      ]
+    }
+  ],
+  "database": {
+    "tables": [
+      {
+        "name": "users",
+        "model": "users",
+        "columns": [
+          {
+            "field": "id",
+            "name": "id",
+            "type": "serial",
+            "nullable": false
+          },
+          {
+            "field": "email",
+            "name": "email",
+            "type": "text",
+            "nullable": false
+          },
+          {
+            "field": "displayName",
+            "name": "display_name",
+            "type": "text",
+            "nullable": true
+          }
+        ],
+        "primary_key": [
+          "id"
+        ],
+        "indexes": [
+          {
+            "columns": [
+              "email"
+            ],
+            "unique": true
+          }
+        ],
+        "foreign_keys": []
+      },
+      {
+        "name": "posts",
+        "model": "posts",
+        "columns": [
+          {
+            "field": "id",
+            "name": "id",
+            "type": "serial",
+            "nullable": false
+          },
+          {
+            "field": "authorId",
+            "name": "author_id",
+            "type": "integer",
+            "nullable": false
+          },
+          {
+            "field": "slug",
+            "name": "slug",
+            "type": "text",
+            "nullable": false
+          },
+          {
+            "field": "body",
+            "name": "body",
+            "type": "text",
+            "nullable": false
+          },
+          {
+            "field": "createdAt",
+            "name": "created_at",
+            "type": "timestamp",
+            "nullable": false
+          }
+        ],
+        "primary_key": [
+          "id"
+        ],
+        "indexes": [
+          {
+            "columns": [
+              "slug"
+            ],
+            "unique": true
+          },
+          {
+            "columns": [
+              "created_at"
+            ],
+            "unique": false
+          }
+        ],
+        "foreign_keys": [
+          {
+            "columns": [
+              "author_id"
+            ],
+            "references_table": "users",
+            "references_columns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "sessions",
+        "model": "sessions",
+        "columns": [
+          {
+            "field": "token",
+            "name": "token",
+            "type": "text",
+            "nullable": false
+          },
+          {
+            "field": "userId",
+            "name": "user_id",
+            "type": "integer",
+            "nullable": true
+          }
+        ],
+        "primary_key": [
+          "token"
+        ],
+        "indexes": [],
+        "foreign_keys": [
+          {
+            "columns": [
+              "user_id"
+            ],
+            "references_table": "users",
+            "references_columns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "post_tags",
+        "model": "tags",
+        "columns": [
+          {
+            "field": "postId",
+            "name": "post_id",
+            "type": "integer",
+            "nullable": true
+          },
+          {
+            "field": "tag",
+            "name": "tag",
+            "type": "text",
+            "nullable": true
+          }
+        ],
+        "primary_key": [
+          "post_id",
+          "tag"
+        ],
+        "indexes": [],
+        "foreign_keys": []
+      }
+    ]
+  }
+}

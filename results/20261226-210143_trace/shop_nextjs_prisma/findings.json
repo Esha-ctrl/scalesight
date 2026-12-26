@@ -1,0 +1,140 @@
+[
+  {
+    "problem": "n_plus_one",
+    "endpoint": "GET /api/orders",
+    "code_refs": [
+      {
+        "file": "app/api/orders/route.ts",
+        "start_line": 14,
+        "end_line": 17
+      },
+      {
+        "file": "app/api/orders/route.ts",
+        "start_line": 15,
+        "end_line": 15
+      }
+    ],
+    "evidence": {
+      "table": "User",
+      "operation": "findUnique",
+      "list_query_in_handler": true,
+      "trace": {
+        "calls_per_request": {
+          "1000": 50,
+          "100000": 50
+        }
+      }
+    },
+    "source": "code+trace",
+    "confidence": "confirmed",
+    "verifiable_by_load": true
+  },
+  {
+    "problem": "missing_index",
+    "endpoint": "GET /api/orders",
+    "code_refs": [
+      {
+        "file": "app/api/orders/route.ts",
+        "start_line": 7,
+        "end_line": 10
+      }
+    ],
+    "evidence": {
+      "table": "Order",
+      "columns": [
+        "createdAt"
+      ],
+      "used_for": "sort",
+      "operation": "findMany",
+      "existing_keys": [
+        [
+          "id"
+        ]
+      ],
+      "trace": {
+        "scans": {
+          "1000": {
+            "seq_scan": true,
+            "index_scan": false,
+            "rows_removed_by_filter": 0.0
+          },
+          "100000": {
+            "seq_scan": true,
+            "index_scan": false,
+            "rows_removed_by_filter": 0.0
+          }
+        }
+      }
+    },
+    "source": "code+trace",
+    "confidence": "confirmed",
+    "verifiable_by_load": true
+  },
+  {
+    "problem": "missing_index",
+    "endpoint": "GET /api/users/{id}/orders",
+    "code_refs": [
+      {
+        "file": "app/api/users/[id]/orders/route.ts",
+        "start_line": 6,
+        "end_line": 10
+      }
+    ],
+    "evidence": {
+      "table": "Order",
+      "columns": [
+        "userId"
+      ],
+      "used_for": "filter",
+      "operation": "findMany",
+      "existing_keys": [
+        [
+          "id"
+        ]
+      ],
+      "trace": {
+        "scans": {
+          "1000": {
+            "seq_scan": true,
+            "index_scan": false,
+            "rows_removed_by_filter": 998.0
+          },
+          "100000": {
+            "seq_scan": true,
+            "index_scan": false,
+            "rows_removed_by_filter": 99999.0
+          }
+        }
+      }
+    },
+    "source": "code+trace",
+    "confidence": "confirmed",
+    "verifiable_by_load": true
+  },
+  {
+    "problem": "unbounded_query",
+    "endpoint": "GET /api/products",
+    "code_refs": [
+      {
+        "file": "pages/api/products/index.ts",
+        "start_line": 7,
+        "end_line": 9
+      }
+    ],
+    "evidence": {
+      "table": "products",
+      "operation": "findMany",
+      "filters": [],
+      "trace": {
+        "payload_bytes": {
+          "1000": 311550,
+          "100000": 31636801
+        },
+        "failed_at_sizes": []
+      }
+    },
+    "source": "code+trace",
+    "confidence": "confirmed",
+    "verifiable_by_load": true
+  }
+]

@@ -169,6 +169,7 @@ class Run:
         self.labels = labels(self.run_id)
         self.db: Container | None = None
         self.app: Container | None = None
+        self.proxy: Container | None = None
         self.base_url = ""
         self.port = 0  # the one port published on 127.0.0.1
 
@@ -256,7 +257,7 @@ class Run:
         )
         internal.disconnect(app)
         internal.connect(app, aliases=["app"])
-        proxy = self.client.containers.run(
+        proxy = self.proxy = self.client.containers.run(
             config.NODE_IMAGE,
             command=["node", "-e", PROXY_JS],
             name=f"{self.run_id}-proxy",
@@ -264,8 +265,7 @@ class Run:
             ports={f"{PROXY_PORT}/tcp": ("127.0.0.1", None)},
             labels=self.labels,
             detach=True,
-            nano_cpus=int(0.5e9),
-            mem_limit="256m",
+            **limits("proxy"),
         )
         internal.connect(proxy)
         proxy.reload()
@@ -274,6 +274,13 @@ class Run:
         self.base_url = f"http://127.0.0.1:{self.port}"
         self.app = app
         self.wait_for_app()
+
+    def cpu_ns(self) -> dict[str, int]:
+        """CPU time each container has used so far, in nanoseconds."""
+        return {
+            role: container.stats(stream=False, one_shot=True)["cpu_stats"]["cpu_usage"]["total_usage"]
+            for role, container in (("app", self.app), ("db", self.db), ("proxy", self.proxy))
+        }
 
     def app_restarts(self) -> int:
         """How often Docker has restarted the app so far (it restarts after a crash or a memory kill)."""

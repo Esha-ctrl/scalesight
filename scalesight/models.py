@@ -111,6 +111,12 @@ class TracedQuery(BaseModel):
     rows: int
 
 
+class Service(BaseModel):
+    samples: int  # calls measured in a row
+    median_latency_ms: float
+    cpu_ms: dict[str, float]  # CPU per request by container role: app, db, proxy
+
+
 class Trace(BaseModel):
     endpoint: str
     data_size: int
@@ -121,7 +127,8 @@ class Trace(BaseModel):
     connections_opened: int
     queries: list[TracedQuery]
     plans: list[Plan]
-    app_restarts: int  # during the warm-up and timed calls: crashes or memory kills
+    app_restarts: int | None = None  # during the warm-up and timed calls; None: not recorded (older runs)
+    service: Service | None = None  # None: the endpoint failed, or the run predates this measurement
 
 
 class LoadStep(BaseModel):
@@ -145,3 +152,15 @@ class LoadTest(BaseModel):
     steps: list[LoadStep]
     stopped: Literal["broke", "max_rps", "generator_limited", "app_crashed"]
     breaking_rps: int | None  # target of the first step over the limits; None if it never broke
+
+
+class Prediction(BaseModel):
+    endpoint: str
+    data_size: int  # the size predicted for
+    from_size: int  # the size of the trace the prediction starts from
+    growth_terms: bool
+    latency_ms: float  # median of one request at a time
+    cpu_ms: dict[str, float]  # CPU per request by container role
+    bottleneck: str  # the role whose CPU share per request is largest
+    service_ms: float  # the bottleneck's CPU per request divided by its CPU limit
+    breaking_rps: float  # 0: over the p95 limit even with no queueing

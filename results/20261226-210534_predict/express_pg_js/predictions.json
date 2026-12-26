@@ -1,0 +1,245 @@
+{
+  "traces": "results\\20261226-210143_trace\\express_pg_js",
+  "predictions": [
+    {
+      "endpoint": "GET /health",
+      "data_size": 1000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 3.916399902664125,
+      "cpu_ms": {
+        "app": 1.16077,
+        "db": 0.00484,
+        "proxy": 1.6742
+      },
+      "bottleneck": "proxy",
+      "service_ms": 3.3484,
+      "breaking_rps": 295.649263113914
+    },
+    {
+      "endpoint": "GET /todos",
+      "data_size": 1000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 10.26255008764565,
+      "cpu_ms": {
+        "app": 6.980370000000001,
+        "db": 1.4025100000000001,
+        "proxy": 1.7072999999999998
+      },
+      "bottleneck": "app",
+      "service_ms": 6.980370000000001,
+      "breaking_rps": 140.23340128355792
+    },
+    {
+      "endpoint": "GET /todos/{id}",
+      "data_size": 1000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 3.816099953837693,
+      "cpu_ms": {
+        "app": 1.31422,
+        "db": 0.37829,
+        "proxy": 1.29697
+      },
+      "bottleneck": "proxy",
+      "service_ms": 2.59394,
+      "breaking_rps": 382.50718787298746
+    },
+    {
+      "endpoint": "GET /todos/user/{userId}",
+      "data_size": 1000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 3.9506000466644764,
+      "cpu_ms": {
+        "app": 1.29567,
+        "db": 0.40697000000000005,
+        "proxy": 1.11284
+      },
+      "bottleneck": "proxy",
+      "service_ms": 2.22568,
+      "breaking_rps": 446.2895949945173
+    },
+    {
+      "endpoint": "GET /health",
+      "data_size": 100000,
+      "from_size": 100000,
+      "growth_terms": true,
+      "latency_ms": 2.187600010074675,
+      "cpu_ms": {
+        "app": 0.6109100000000001,
+        "db": 0.00089,
+        "proxy": 0.91266
+      },
+      "bottleneck": "proxy",
+      "service_ms": 1.82532,
+      "breaking_rps": 544.8501572036699
+    },
+    {
+      "endpoint": "GET /todos",
+      "data_size": 100000,
+      "from_size": 100000,
+      "growth_terms": true,
+      "latency_ms": 540.7583999913187,
+      "cpu_ms": {
+        "app": 540.2769642857143,
+        "db": 102.21235714285714,
+        "proxy": 15.85875
+      },
+      "bottleneck": "app",
+      "service_ms": 540.2769642857143,
+      "breaking_rps": 0.0
+    },
+    {
+      "endpoint": "GET /todos/{id}",
+      "data_size": 100000,
+      "from_size": 100000,
+      "growth_terms": true,
+      "latency_ms": 3.2710999948903923,
+      "cpu_ms": {
+        "app": 1.19166,
+        "db": 0.37069,
+        "proxy": 1.2864099999999998
+      },
+      "bottleneck": "proxy",
+      "service_ms": 2.5728199999999997,
+      "breaking_rps": 385.67655853343246
+    },
+    {
+      "endpoint": "GET /todos/user/{userId}",
+      "data_size": 100000,
+      "from_size": 100000,
+      "growth_terms": true,
+      "latency_ms": 3.257800010032952,
+      "cpu_ms": {
+        "app": 1.0367199999999999,
+        "db": 0.35392,
+        "proxy": 0.9753499999999999
+      },
+      "bottleneck": "proxy",
+      "service_ms": 1.9506999999999999,
+      "breaking_rps": 509.6289806241797
+    },
+    {
+      "endpoint": "GET /health",
+      "data_size": 100000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 3.916399902664125,
+      "cpu_ms": {
+        "app": 1.16077,
+        "db": 0.00484,
+        "proxy": 1.6742
+      },
+      "bottleneck": "proxy",
+      "service_ms": 3.3484,
+      "breaking_rps": 295.649263113914
+    },
+    {
+      "endpoint": "GET /health",
+      "data_size": 100000,
+      "from_size": 1000,
+      "growth_terms": false,
+      "latency_ms": 3.916399902664125,
+      "cpu_ms": {
+        "app": 1.16077,
+        "db": 0.00484,
+        "proxy": 1.6742
+      },
+      "bottleneck": "proxy",
+      "service_ms": 3.3484,
+      "breaking_rps": 295.649263113914
+    },
+    {
+      "endpoint": "GET /todos",
+      "data_size": 100000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 1009.1903700876456,
+      "cpu_ms": {
+        "app": 698.037,
+        "db": 140.251,
+        "proxy": 170.73
+      },
+      "bottleneck": "app",
+      "service_ms": 698.037,
+      "breaking_rps": 0.0
+    },
+    {
+      "endpoint": "GET /todos",
+      "data_size": 100000,
+      "from_size": 1000,
+      "growth_terms": false,
+      "latency_ms": 10.26255008764565,
+      "cpu_ms": {
+        "app": 6.980370000000001,
+        "db": 1.4025100000000001,
+        "proxy": 1.7072999999999998
+      },
+      "bottleneck": "app",
+      "service_ms": 6.980370000000001,
+      "breaking_rps": 140.23340128355792
+    },
+    {
+      "endpoint": "GET /todos/{id}",
+      "data_size": 100000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 3.816099953837693,
+      "cpu_ms": {
+        "app": 1.31422,
+        "db": 0.37829,
+        "proxy": 1.29697
+      },
+      "bottleneck": "proxy",
+      "service_ms": 2.59394,
+      "breaking_rps": 382.50718787298746
+    },
+    {
+      "endpoint": "GET /todos/{id}",
+      "data_size": 100000,
+      "from_size": 1000,
+      "growth_terms": false,
+      "latency_ms": 3.816099953837693,
+      "cpu_ms": {
+        "app": 1.31422,
+        "db": 0.37829,
+        "proxy": 1.29697
+      },
+      "bottleneck": "proxy",
+      "service_ms": 2.59394,
+      "breaking_rps": 382.50718787298746
+    },
+    {
+      "endpoint": "GET /todos/user/{userId}",
+      "data_size": 100000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 3.9506000466644764,
+      "cpu_ms": {
+        "app": 1.29567,
+        "db": 0.40697000000000005,
+        "proxy": 1.11284
+      },
+      "bottleneck": "proxy",
+      "service_ms": 2.22568,
+      "breaking_rps": 446.2895949945173
+    },
+    {
+      "endpoint": "GET /todos/user/{userId}",
+      "data_size": 100000,
+      "from_size": 1000,
+      "growth_terms": false,
+      "latency_ms": 3.9506000466644764,
+      "cpu_ms": {
+        "app": 1.29567,
+        "db": 0.40697000000000005,
+        "proxy": 1.11284
+      },
+      "bottleneck": "proxy",
+      "service_ms": 2.22568,
+      "breaking_rps": 446.2895949945173
+    }
+  ]
+}

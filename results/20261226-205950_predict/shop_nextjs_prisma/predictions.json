@@ -1,0 +1,302 @@
+{
+  "traces": "results\\20261226-191424_trace\\shop_nextjs_prisma",
+  "predictions": [
+    {
+      "endpoint": "GET /api/orders",
+      "data_size": 1000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 66.89439993351698,
+      "app_ms": 66.03459893351697,
+      "db_ms": 0.8598009999999998,
+      "bottleneck": "app",
+      "breaking_rps": 12.140108082903566
+    },
+    {
+      "endpoint": "GET /api/users/{id}/orders",
+      "data_size": 1000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 26.65239991620183,
+      "app_ms": 26.55474091620183,
+      "db_ms": 0.097659,
+      "bottleneck": "app",
+      "breaking_rps": 34.66145003214885
+    },
+    {
+      "endpoint": "GET /api/products/{id}",
+      "data_size": 1000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 11.44560007378459,
+      "app_ms": 11.41823307378459,
+      "db_ms": 0.027367000000000002,
+      "bottleneck": "app",
+      "breaking_rps": 84.58324679955511
+    },
+    {
+      "endpoint": "GET /api/products",
+      "data_size": 1000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 34.0761998668313,
+      "app_ms": 31.943641866831303,
+      "db_ms": 2.132558,
+      "bottleneck": "app",
+      "breaking_rps": 28.290140560672544
+    },
+    {
+      "endpoint": "GET /api/orders",
+      "data_size": 100000,
+      "from_size": 100000,
+      "growth_terms": true,
+      "latency_ms": 167.65199997462332,
+      "app_ms": 125.00073897462332,
+      "db_ms": 42.651261,
+      "bottleneck": "app",
+      "breaking_rps": 4.565378894795514
+    },
+    {
+      "endpoint": "GET /api/users/{id}/orders",
+      "data_size": 100000,
+      "from_size": 100000,
+      "growth_terms": true,
+      "latency_ms": 17.72930007427931,
+      "app_ms": 12.364017074279309,
+      "db_ms": 5.365283,
+      "bottleneck": "app",
+      "breaking_rps": 77.83519333394513
+    },
+    {
+      "endpoint": "GET /api/products/{id}",
+      "data_size": 100000,
+      "from_size": 100000,
+      "growth_terms": true,
+      "latency_ms": 23.717000149190426,
+      "app_ms": 23.687175149190427,
+      "db_ms": 0.029825,
+      "bottleneck": "app",
+      "breaking_rps": 39.22093784360501
+    },
+    {
+      "endpoint": "GET /api/products",
+      "data_size": 100000,
+      "from_size": 100000,
+      "growth_terms": true,
+      "latency_ms": 2792.450899956748,
+      "app_ms": 2583.828340956748,
+      "db_ms": 208.62255900000002,
+      "bottleneck": "app",
+      "breaking_rps": 0.0
+    },
+    {
+      "endpoint": "GET /api/orders",
+      "data_size": 1000000,
+      "from_size": 1000000,
+      "growth_terms": true,
+      "latency_ms": 533.4753999486566,
+      "app_ms": 94.94894194865657,
+      "db_ms": 438.526458,
+      "bottleneck": "db",
+      "breaking_rps": 0.0
+    },
+    {
+      "endpoint": "GET /api/users/{id}/orders",
+      "data_size": 1000000,
+      "from_size": 1000000,
+      "growth_terms": true,
+      "latency_ms": 161.75440000370145,
+      "app_ms": 12.187975003701439,
+      "db_ms": 149.566425,
+      "bottleneck": "db",
+      "breaking_rps": 3.5767353355229767
+    },
+    {
+      "endpoint": "GET /api/products/{id}",
+      "data_size": 1000000,
+      "from_size": 1000000,
+      "growth_terms": true,
+      "latency_ms": 10.661300038918853,
+      "app_ms": 10.627060038918852,
+      "db_ms": 0.03424,
+      "bottleneck": "app",
+      "breaking_rps": 91.10336291163645
+    },
+    {
+      "endpoint": "GET /api/orders",
+      "data_size": 100000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 88.42779093351697,
+      "app_ms": 66.03459893351697,
+      "db_ms": 22.393192000000003,
+      "bottleneck": "app",
+      "breaking_rps": 11.9324274709192
+    },
+    {
+      "endpoint": "GET /api/orders",
+      "data_size": 100000,
+      "from_size": 1000,
+      "growth_terms": false,
+      "latency_ms": 66.89439993351698,
+      "app_ms": 66.03459893351697,
+      "db_ms": 0.8598009999999998,
+      "bottleneck": "app",
+      "breaking_rps": 12.140108082903566
+    },
+    {
+      "endpoint": "GET /api/orders",
+      "data_size": 1000000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 284.185890933517,
+      "app_ms": 66.03459893351697,
+      "db_ms": 218.151292,
+      "bottleneck": "db",
+      "breaking_rps": 0.8494766110490224
+    },
+    {
+      "endpoint": "GET /api/orders",
+      "data_size": 1000000,
+      "from_size": 1000,
+      "growth_terms": false,
+      "latency_ms": 66.89439993351698,
+      "app_ms": 66.03459893351697,
+      "db_ms": 0.8598009999999998,
+      "bottleneck": "app",
+      "breaking_rps": 12.140108082903566
+    },
+    {
+      "endpoint": "GET /api/users/{id}/orders",
+      "data_size": 100000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 36.32064091620183,
+      "app_ms": 26.55474091620183,
+      "db_ms": 9.7659,
+      "bottleneck": "app",
+      "breaking_rps": 34.57204214445511
+    },
+    {
+      "endpoint": "GET /api/users/{id}/orders",
+      "data_size": 100000,
+      "from_size": 1000,
+      "growth_terms": false,
+      "latency_ms": 26.65239991620183,
+      "app_ms": 26.55474091620183,
+      "db_ms": 0.097659,
+      "bottleneck": "app",
+      "breaking_rps": 34.66145003214885
+    },
+    {
+      "endpoint": "GET /api/users/{id}/orders",
+      "data_size": 1000000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 124.21374091620183,
+      "app_ms": 26.55474091620183,
+      "db_ms": 97.65899999999999,
+      "bottleneck": "db",
+      "breaking_rps": 6.9850696980268845
+    },
+    {
+      "endpoint": "GET /api/users/{id}/orders",
+      "data_size": 1000000,
+      "from_size": 1000,
+      "growth_terms": false,
+      "latency_ms": 26.65239991620183,
+      "app_ms": 26.55474091620183,
+      "db_ms": 0.097659,
+      "bottleneck": "app",
+      "breaking_rps": 34.66145003214885
+    },
+    {
+      "endpoint": "GET /api/products/{id}",
+      "data_size": 100000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 11.44560007378459,
+      "app_ms": 11.41823307378459,
+      "db_ms": 0.027367000000000002,
+      "bottleneck": "app",
+      "breaking_rps": 84.58324679955511
+    },
+    {
+      "endpoint": "GET /api/products/{id}",
+      "data_size": 100000,
+      "from_size": 1000,
+      "growth_terms": false,
+      "latency_ms": 11.44560007378459,
+      "app_ms": 11.41823307378459,
+      "db_ms": 0.027367000000000002,
+      "bottleneck": "app",
+      "breaking_rps": 84.58324679955511
+    },
+    {
+      "endpoint": "GET /api/products/{id}",
+      "data_size": 1000000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 11.44560007378459,
+      "app_ms": 11.41823307378459,
+      "db_ms": 0.027367000000000002,
+      "bottleneck": "app",
+      "breaking_rps": 84.58324679955511
+    },
+    {
+      "endpoint": "GET /api/products/{id}",
+      "data_size": 1000000,
+      "from_size": 1000,
+      "growth_terms": false,
+      "latency_ms": 11.44560007378459,
+      "app_ms": 11.41823307378459,
+      "db_ms": 0.027367000000000002,
+      "bottleneck": "app",
+      "breaking_rps": 84.58324679955511
+    },
+    {
+      "endpoint": "GET /api/products",
+      "data_size": 100000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 3407.6199866831303,
+      "app_ms": 3194.3641866831304,
+      "db_ms": 213.2558,
+      "bottleneck": "app",
+      "breaking_rps": 0.0
+    },
+    {
+      "endpoint": "GET /api/products",
+      "data_size": 100000,
+      "from_size": 1000,
+      "growth_terms": false,
+      "latency_ms": 34.0761998668313,
+      "app_ms": 31.943641866831303,
+      "db_ms": 2.132558,
+      "bottleneck": "app",
+      "breaking_rps": 28.290140560672544
+    },
+    {
+      "endpoint": "GET /api/products",
+      "data_size": 1000000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 34076.1998668313,
+      "app_ms": 31943.6418668313,
+      "db_ms": 2132.558,
+      "bottleneck": "app",
+      "breaking_rps": 0.0
+    },
+    {
+      "endpoint": "GET /api/products",
+      "data_size": 1000000,
+      "from_size": 1000,
+      "growth_terms": false,
+      "latency_ms": 34.0761998668313,
+      "app_ms": 31.943641866831303,
+      "db_ms": 2.132558,
+      "bottleneck": "app",
+      "breaking_rps": 28.290140560672544
+    }
+  ]
+}

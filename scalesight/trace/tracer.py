@@ -3,6 +3,7 @@
 import http.client
 import json
 import re
+import statistics
 import time
 import urllib.error
 import urllib.parse
@@ -13,7 +14,7 @@ from typing import NamedTuple
 from tqdm import tqdm
 
 from scalesight import config
-from scalesight.models import AppMap, Endpoint, Trace, TracedQuery
+from scalesight.models import AppMap, Endpoint, Service, Trace, TracedQuery
 from scalesight.trace.docker_runner import STATS_DATABASE, Run
 from scalesight.trace.explain_plans import parse_plans
 from scalesight.trace.seed import LiveTable, seed
@@ -62,7 +63,10 @@ def trace_app(
     for size in sizes:
         chosen, skipped = calls(app, seed(run, size), run, requests)
         for call in tqdm(chosen, desc=f"tracing at {size:,} rows", unit="endpoint"):
-            traces.append(trace_once(run, size, call))
+            trace = trace_once(run, size, call)
+            if 0 < trace.status < 400 and not trace.app_restarts:
+                trace.service = measure_service(run, call)
+            traces.append(trace)
     return traces, skipped
 
 
@@ -70,14 +74,14 @@ def trace_once(run: Run, size: int, call: Call) -> Trace:
     endpoint, method, path, body = call
     url = run.base_url + path
     restarts = run.app_restarts()
-    _send(method, url, body)  # warm-up: first calls pay for compilation and connection setup
+    send(method, url, body)  # warm-up: first calls pay for compilation and connection setup
     if run.app_restarts() != restarts:
         run.wait_for_app()  # the warm-up crashed the app; measure the next call, not its restart
     run.psql("SELECT pg_stat_statements_reset()", database=STATS_DATABASE)
     marker, since = uuid.uuid4().hex, time.time() - 2
     run.psql(f"DO $$BEGIN RAISE LOG 'scalesight-start {marker}'; END$$")
     started = time.perf_counter()
-    status, payload = _send(method, url, body)
+    status, payload = send(method, url, body)
     latency_ms = (time.perf_counter() - started) * 1000
     run.psql(f"DO $$BEGIN RAISE LOG 'scalesight-end {marker}'; END$$")
     log = run.db_logs(since)
@@ -100,7 +104,26 @@ def trace_once(run: Run, size: int, call: Call) -> Trace:
     )
 
 
-def _send(method: str, url: str, body: dict | None) -> tuple[int, int]:
+def measure_service(run: Run, call: Call) -> Service | None:
+    """CPU per request in each container, and the median latency, over a series of calls in a row."""
+    url = run.base_url + call.path
+    latencies: list[float] = []
+    before, started = run.cpu_ns(), time.monotonic()
+    while len(latencies) < config.SERVICE_SAMPLES and time.monotonic() - started < config.SERVICE_SECONDS:
+        sent = time.perf_counter()
+        status, _ = send(call.method, url, call.body)
+        if not 0 < status < 400:
+            return None
+        latencies.append((time.perf_counter() - sent) * 1000)
+    after = run.cpu_ns()
+    return Service(
+        samples=len(latencies),
+        median_latency_ms=statistics.median(latencies),
+        cpu_ms={role: (after[role] - before[role]) / 1e6 / len(latencies) for role in after},
+    )
+
+
+def send(method: str, url: str, body: dict | None) -> tuple[int, int]:
     """(status, response size in bytes). Error statuses are results too; 0 means no answer at all
     (connection dropped or timed out). The body is counted in chunks, never held whole."""
     data = json.dumps(body).encode() if body is not None else None
