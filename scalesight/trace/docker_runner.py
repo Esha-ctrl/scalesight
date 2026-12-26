@@ -1,4 +1,4 @@
-"""Build an app's image and run it with its database on a private Docker network (CLAUDE.md §0.7).
+"""Build an app's image and run it with its database on a private Docker network.
 
 Layout of one run:
     db     postgres, internal network only

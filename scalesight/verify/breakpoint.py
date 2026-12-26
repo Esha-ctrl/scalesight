@@ -1,4 +1,4 @@
-"""Breaking points from load-test steps (CLAUDE.md §5.4: p95 over 1 s or more than 1% errors)."""
+"""Breaking points from load-test steps (p95 over 1 s or more than 1% errors)."""
 
 import math
 from statistics import median

@@ -34,7 +34,7 @@ READY_TIMEOUT_S = 180
 REQUEST_TIMEOUT_S = 60
 
 
-# Load tests (CLAUDE.md §5.6). An endpoint breaks at the first step whose p95 or error rate is over the limit.
+# Load tests. An endpoint breaks at the first step whose p95 or error rate is over the limit.
 
 P95_LIMIT_MS = 1000
 
