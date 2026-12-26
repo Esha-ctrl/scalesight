@@ -1,0 +1,209 @@
+# ScaleSight — Will Your AI-Built App Scale?
+
+**Reads an AI-built web app, predicts where its design will break under load, explains why in plain language — and then checks its own predictions with real load tests.**
+
+> **Status:** work in progress. Every result number below is a placeholder (`TBD`) until the experiments have run. A CI check fails the build if the README contains a number that does not come from a file in `results/`.
+>
+> *ScaleSight is a working name.*
+
+AI coding tools (Cursor, Claude Code, Bolt, Lovable) write apps that work on the first try with ten test users. Whether they still work with a thousand users depends on design choices nobody reviewed: a database query inside a loop, a missing index, a list endpoint with no limit, a paid AI API call with no rate limit. The people shipping these apps often can't spot these problems, and AI code reviewers flag them inconsistently.
+
+ScaleSight acts like a senior engineer reviewing the design:
+
+1. **Analyse** — read the code and database schema, find the endpoints and the design problems in them.
+2. **Trace** — run the app locally in Docker, call every endpoint once with realistic data, and record what really happens (queries per request, query plans, payload sizes, external calls).
+3. **Predict** — estimate, for every endpoint, the load at which it breaks (p95 latency over 1 s or more than 1% errors), and which endpoint breaks first.
+4. **Explain** — describe each problem in plain language, linked to the exact lines of code and the measured evidence, with a suggested fix.
+5. **Verify** — run a stepped load test against the local copy and compare the measured breaking point with the prediction.
+
+The deterministic analysers and the measured traces decide what is reported. The LLM only explains findings and suggests fixes; it never decides that a problem exists.
+
+### Design problems covered (v1)
+
+| Problem | What goes wrong | How it is detected | Verified by load test |
+|---|---|---|---|
+| **N+1 queries** | One query per item in a list; cost grows with data size | Queries per request grow with result size (trace) + query inside loop (code) | ✅ |
+| **Missing index** | Filtering or sorting a large table scans every row | `EXPLAIN` shows a sequential scan on a large table (trace) | ✅ |
+| **Unbounded query** | List endpoint returns every row, no pagination | No `LIMIT` / page size on a growing table (code + trace) | ✅ |
+| **Over-fetching** | `SELECT *` or full objects sent when a few fields are used | Payload size vs. fields used by the frontend (code + trace) | ✅ |
+| **No caching of hot reads** | Same expensive read repeated on every request | Identical expensive queries across requests (trace) | ✅ |
+| **Connection per request** | A new database connection for every request, pool exhausted | Connection count and setup time (trace) | ✅ |
+| **Slow external call in the request path** | Request waits on an outside API with no timeout | External call without timeout inside handler (code + trace) | ✅ |
+| **No rate limit on paid calls** | One user can run up the AI or API bill | Paid API called from an endpoint without a limit (code) | ⚠️ cost estimate only |
+| **No retry or fallback on a dependency** | One outside service down takes the feature down | External call without retry, fallback or circuit breaker (code) | ⚠️ checked by fault injection, not load |
+| **No backups / single database copy** | One mistake or failure loses the data | Configuration review (code) | ❌ design-level flag only |
+
+Problems marked ⚠️ or ❌ are reported separately and never counted as load-test-verified.
+
+### Supported apps (v1)
+
+TypeScript or JavaScript back ends on **Node.js (Next.js API routes, Next.js route handlers or Express) with PostgreSQL**, accessed through Prisma, Drizzle or `pg`. Apps using the Supabase client are not supported yet, because running Supabase locally needs non-official Docker images. Other stacks are out of scope for v1 and are reported as unsupported rather than analysed badly.
+
+*Demo GIF: TBD*
+
+---
+
+## How the predictions are checked
+
+### Reviewers compared
+
+| Reviewer | What it uses |
+|---|---|
+| **LLM-only review** | A frontier LLM reads the code and lists scalability problems. No traces, no measurements. |
+| **Code analysis only** | ScaleSight's code analysers, no running app. |
+| **Code + trace** | Code analysers plus one traced request per endpoint. |
+| **Full ScaleSight** | Code + trace + capacity prediction. |
+| **Ground truth** | Stepped load tests on the local copy, plus manual labelling of every app. |
+
+### Benchmark
+
+About 30 small apps (bookings, shop, blog, team to-do list, AI chat with a paid API), built with Cursor, Claude Code and Bolt from fixed prompts stored in `benchmark/prompts/`, plus open-source repos whose licence allows it. Each app has:
+
+- a manifest with its endpoints and manually confirmed problems,
+- a seeded data generator at three sizes (1k, 100k, 1M rows), because many problems only appear with data,
+- paired variants: the same app **with and without** a problem, so the effect of each problem can be measured on its own.
+
+Planted problems and naturally occurring problems are reported separately.
+
+### Load tests
+
+All load tests run on one laptop (4 cores, 32 GB RAM) in Docker with fixed CPU and memory limits per container, so results are **relative**: they rank endpoints and designs reliably, but they are not production capacity numbers. Each test ramps requests per second in steps until p95 latency exceeds 1 s or errors exceed 1%. Every app is tested three times.
+
+---
+
+## Results
+
+*All numbers TBD.*
+
+### 1. Finding the problems
+
+| Reviewer | Precision | Recall | Recall, planted | Recall, natural |
+|---|---|---|---|---|
+| LLM-only review | TBD | TBD | TBD | TBD |
+| Code analysis only | TBD | TBD | TBD | TBD |
+| Code + trace | TBD | TBD | TBD | TBD |
+| Full ScaleSight | TBD | TBD | TBD | TBD |
+
+### 2. Predicting where it breaks
+
+| Metric | Value |
+|---|---|
+| Breaking point predicted within 2× of measured | TBD |
+| Median prediction error (measured ÷ predicted) | TBD |
+| Correct "breaks first" endpoint | TBD |
+| Rank correlation of endpoint capacity (Spearman) | TBD |
+
+### 3. Do the suggested fixes work?
+
+| Metric | Value |
+|---|---|
+| Fixes that raised the measured breaking point | TBD |
+| Median capacity gain after fix | TBD |
+| Fixes that broke a functional test | TBD |
+
+### 4. Explanations
+
+| Metric | Value |
+|---|---|
+| Explanations judged correct (manual review) | TBD |
+| Claims linked to code and evidence | TBD |
+
+Intervals are bootstrap 95% CIs over apps; reviewer comparisons use paired tests on the same apps.
+
+### What this shows
+
+*TBD — written after the results are in. Negative or surprising results are reported as they are.*
+
+---
+
+## Design notes
+
+**Measure first, then predict.** Reading code alone misses problems that depend on data (an index that only matters at 100k rows). Each endpoint is called once with realistic data and the database's own statistics, so predictions start from measured query counts and times, not guesses.
+
+**A simple, explainable capacity model.** Capacity is estimated from measured time per request and the resources available (database connections, CPU), with per-problem growth terms (e.g. N+1 cost grows with result size). A simple model whose errors can be explained beats a black box nobody can check. *Ablation: with vs. without growth terms — TBD.*
+
+**The LLM explains, it does not decide.** Findings come from analysers and measurements. The LLM turns them into plain language and suggests fixes, and each explanation must cite the code lines and the evidence it is based on.
+
+**Say what was not checked.** Every report lists the checks that ran, the ones that passed, and what is out of scope. ScaleSight never says an app "will scale" — only what it found and measured.
+
+**Local only.** ScaleSight runs apps in isolated local Docker containers and load-tests only those. It cannot point a load test at a public URL.
+
+Design decisions and the alternatives considered are recorded in [`docs/design.md`](docs/design.md).
+
+---
+
+## Dashboard
+
+```bash
+streamlit run app.py
+```
+
+- **📊 Results** — the tables above with confidence intervals.
+- **🔎 App explorer** — pick a benchmark app and see its endpoints, findings, explanations and evidence.
+- **📈 Predicted vs. measured** — predicted and measured breaking points per endpoint, before and after fixes.
+
+---
+
+## Run it
+
+Requirements: Python 3.11, Docker (on Windows via WSL2).
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env                       # LLM API key for explanations
+
+python scripts/08_smoke_test.py            # one small app, all stages, a few minutes
+
+scalesight review path/to/app              # analyse + trace + predict + explain → report
+scalesight verify path/to/app              # also run the load test
+
+python scripts/01_prepare_benchmark.py
+python scripts/02_trace.py
+python scripts/03_predict.py
+python scripts/04_llm_review_baseline.py
+python scripts/05_load_test.py
+python scripts/06_fix_and_retest.py
+python scripts/07_stats_and_plots.py
+```
+
+---
+
+## Layout
+
+```
+scalesight/
+  cli.py            review / verify commands
+  config.py         settings, thresholds, resource limits, seeds
+  discover/         endpoints, database schema, data access layer
+  analyze/          one module per design problem
+  trace/            Docker runner, seeding, single-request traces, EXPLAIN
+  predict/          capacity model, breaking-point estimate
+  verify/           stepped load tests (Locust), breaking-point detection
+  explain/          LLM explanations and fix suggestions, grounded in evidence
+  report/           Markdown/HTML report
+  metrics.py        detection, prediction and fix metrics, bootstrap
+benchmark/
+  prompts/          prompts used to generate apps
+  apps/             benchmark apps (with licence notes)
+  manifests/        endpoints and confirmed problems per app
+scripts/            01–07 pipeline, 08 smoke test, check_readme_numbers.py
+tests/
+results/            metrics, plots, reports
+docs/               design.md, figures
+app.py              Streamlit dashboard
+```
+
+---
+
+## Limitations
+
+- **Relative, not absolute.** Laptop load tests rank designs and endpoints; they do not predict production capacity on other hardware.
+- **One stack.** v1 supports Node.js + PostgreSQL back ends only.
+- **Benchmark size.** About 30 apps, partly with planted problems; results may not cover every way AI tools write code.
+- **Ground truth for design-level flags** (backups, retries) comes from manual review, not measurement.
+- **The LLM-only baseline** depends on the model and prompt used; both are fixed and recorded.
+
+## License
+
+MIT

@@ -1,0 +1,6 @@
+{
+  "name": "blog-express-drizzle",
+  "private": true,
+  "type": "module",
+  "dependencies": { "drizzle-orm": "0.38.3", "express": "4.21.2", "pg": "8.13.1" }
+}

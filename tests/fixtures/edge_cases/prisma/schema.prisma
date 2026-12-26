@@ -1,0 +1,30 @@
+datasource db {
+  provider = "postgresql"
+  url      = "postgresql://localhost/edge" // a URL with "//" must survive comment stripping
+}
+
+enum Plan {
+  FREE
+  PRO
+}
+
+model Account {
+  slug     String    @map(name: "account_slug")
+  region   String
+  plan     Plan      @default(FREE)
+  tags     String[]
+  invoices Invoice[]
+
+  @@id([slug, region])
+  @@map("accounts")
+}
+
+model Invoice {
+  id          Int     @id
+  paid        Boolean
+  accountSlug String
+  region      String
+  account     Account @relation(fields: [accountSlug, region], references: [slug, region], onDelete: Cascade)
+
+  @@index(fields: [paid(sort: Desc), region])
+}
