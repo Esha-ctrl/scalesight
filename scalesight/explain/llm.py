@@ -25,6 +25,7 @@ PROMPT_VERSION = "explain_v1"
 SYSTEM = (Path(__file__).parent / "prompts" / f"{PROMPT_VERSION}.md").read_text(encoding="utf-8")
 CONTEXT_LINES = 3  # shown above and below each code reference
 REDACTED = "<redacted>"
+FINDING_FIELDS = ("problem", "confidence", "source")  # sent beside the evidence; citable as evidence:<field>
 MIN_ENV_VALUE = 8  # shorter .env values (ports, "true") are not secrets and would redact ordinary text
 
 SECRET_PATTERNS = [
@@ -96,7 +97,8 @@ def request(finding: Finding, app_dir: Path, extra_evidence: dict, secrets: set[
 
 
 def ungrounded(output: LLMExplanation, sent: dict) -> list[str]:
-    """Sentences with no source, or citing a code line or evidence field that was not sent."""
+    """Sentences with no source, or citing a code line or evidence field that was not sent. The finding's
+    own problem, confidence and source count as evidence fields."""
     lines = {(c["file"], n) for c in sent["code"] for n in range(c["start_line"], c["end_line"] + 1)}
 
     def valid(source: str) -> bool:
@@ -104,7 +106,7 @@ def ungrounded(output: LLMExplanation, sent: dict) -> list[str]:
         if kind == "code":
             file, _, line = where.rpartition(":")
             return line.isdigit() and (file, int(line)) in lines
-        node = sent["evidence"]
+        node = {field: sent[field] for field in FINDING_FIELDS} | sent["evidence"]
         for key in where.split(".") if kind == "evidence" else [None]:
             if isinstance(node, dict) and key in node:
                 node = node[key]

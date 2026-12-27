@@ -90,6 +90,9 @@ def test_request_sends_numbered_lines_with_context_and_nothing_outside_the_app(t
 
 
 SENT = {
+    "problem": "over_fetching",
+    "confidence": "possible",
+    "source": "code+trace",
     "evidence": {"trace": {"sizes": {"1000": {"payload_bytes": 9}}, "calls": [{"library": "fetch"}]}},
     "code": [{"file": "api.ts", "start_line": 7, "end_line": 14, "code": ""}],
 }
@@ -105,6 +108,12 @@ def test_sentences_citing_lines_and_fields_that_were_sent_are_grounded():
         ["code:api.ts:7"], ["evidence:trace.sizes.1000.payload_bytes"], ["evidence:trace.calls.0.library"]
     )
     assert llm.ungrounded(cited, SENT) == []
+
+
+def test_the_findings_own_problem_confidence_and_source_count_as_evidence():
+    assert (
+        llm.ungrounded(output(["evidence:confidence"], ["evidence:problem", "evidence:source"]), SENT) == []
+    )
 
 
 @pytest.mark.parametrize(
