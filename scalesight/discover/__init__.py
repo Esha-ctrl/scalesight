@@ -4,7 +4,7 @@ from pathlib import Path
 
 from scalesight.discover.routes import find_endpoints
 from scalesight.discover.schema import accessors, load_schema
-from scalesight.discover.stack import detect_stack
+from scalesight.discover.stack import backup_hints, detect_stack, package_dependencies
 from scalesight.models import AppMap, Schema
 
 
@@ -14,4 +14,10 @@ def discover(app_dir: Path) -> AppMap:
     if not stack.supported:
         return AppMap(stack=stack, endpoints=[], database=Schema(tables=[]))
     database = load_schema(app_dir)
-    return AppMap(stack=stack, endpoints=find_endpoints(app_dir, accessors(database)), database=database)
+    return AppMap(
+        stack=stack,
+        endpoints=find_endpoints(app_dir, accessors(database)),
+        database=database,
+        dependencies=sorted(package_dependencies(app_dir)),
+        backup_hints=backup_hints(app_dir),
+    )

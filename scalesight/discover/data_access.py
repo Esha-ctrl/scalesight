@@ -1,23 +1,30 @@
-"""Map handlers to the queries they can run (Prisma, Drizzle, pg), following calls into the app's files."""
+"""Map handlers to the queries they can run (Prisma, Drizzle, pg) and the other calls the design analysers
+check, following calls into the app's files."""
 
 import re
 from pathlib import Path
+from typing import NamedTuple
 
 from tree_sitter import Node
 
+from scalesight.discover.calls import cache_sign, client_creation, external_call, guards
 from scalesight.discover.syntax import (
     FUNCTION_TYPES,
+    LOOP_TYPES,
     Span,
+    call_arguments,
     code_ref,
-    declarators,
-    resolve,
+    member_call,
+    module_exports,
+    object_members,
     resolve_callee,
     span,
+    string_value,
     text,
     unquote,
     walk,
 )
-from scalesight.models import CodeRef, QueryCall
+from scalesight.models import ClientCreation, CodeRef, ExternalCall, QueryCall
 
 PRISMA_OPERATIONS = {
     "findUnique",
@@ -37,12 +44,14 @@ PRISMA_OPERATIONS = {
     "aggregate",
     "groupBy",
 }
+PRISMA_READS = {"findUnique", "findUniqueOrThrow", "findFirst", "findFirstOrThrow", "findMany"}
 PRISMA_RAW = {"$queryRaw", "$queryRawUnsafe", "$executeRaw", "$executeRawUnsafe"}
 DRIZZLE_STARTS = {"select", "selectDistinct", "selectDistinctOn", "insert", "update", "delete"}
 DRIZZLE_TABLE_METHODS = {"from", "insert", "update", "delete"}
 SQL_START = re.compile(r"\s*\(?\s*(select|insert|update|delete|with)\b", re.I)
 SQL_TABLE = re.compile(r'\b(?:from|into|update)\s+((?:"[^"]+"|\w+)(?:\.(?:"[^"]+"|\w+))?)', re.I)
 SQL_JOIN = re.compile(r"\bjoin\b", re.I)
+SQL_STAR = re.compile(r"\bselect\s+(?:distinct\s+)?(?:\w+\.)?\*", re.I)
 SQL_WHERE = re.compile(
     r"\bwhere\b(.*?)(?:\border\s+by\b|\bgroup\s+by\b|\blimit\b|\breturning\b|\boffset\b|$)", re.I | re.S
 )
@@ -52,31 +61,47 @@ SQL_COMPARED = re.compile(
     r"(?:=|<>|!=|<=|>=|<|>|\bin\b|\blike\b|\bilike\b|\bis\b|\bbetween\b)",
     re.I,
 )
-LOOP_TYPES = {"for_statement", "for_in_statement", "while_statement", "do_statement"}
 ITERATION_METHODS = {"map", "forEach", "flatMap", "filter", "reduce", "some", "every", "find", "findIndex"}
 
 
-def handler_queries(
+class HandlerFacts(NamedTuple):
+    queries: list[QueryCall]
+    external_calls: list[ExternalCall]
+    clients: list[ClientCreation]
+    caching: list[str]
+
+
+def handler_facts(
     handler: Node,
     path: Path,
     app_dir: Path,
     accessors: dict[str, str],
     skip: frozenset[Span] = frozenset(),
-) -> list[QueryCall]:
-    """Queries in `handler` (outside `skip`) and in the app functions it calls, in file and line order.
+) -> HandlerFacts:
+    """Queries, outside calls, database clients made and caching in `handler` (outside `skip`) and in the
+    app functions it calls; lists in file and line order.
 
     `accessors` maps client accessors to Table.model, e.g. {"orderItem": "OrderItem", "users": "users"}.
     """
     models = set(accessors.values())
-    queries, seen = [], set()
-    pending: list[tuple[Node, Path, frozenset[Span], CodeRef | None]] = [(handler, path, skip, None)]
+    facts = HandlerFacts([], [], [], [])
+    if "revalidate" in module_exports(path):  # Next.js caches the route's response
+        facts.caching.append("revalidate")
+    # (function, file, spans to skip, loop it runs in, (fallback, retry) its callers give it)
+    pending: list[tuple[Node, Path, frozenset[Span], CodeRef | None, tuple[bool, bool]]]
+    pending, seen = [(handler, path, skip, None, (False, False))], set()
     while pending:
-        node, file_path, node_skip, outer_loop = pending.pop()
-        if (file_path, span(node), outer_loop is None) in seen:
+        node, file_path, node_skip, outer_loop, outer_guards = pending.pop()
+        key = (file_path, span(node), outer_loop is None, outer_guards)
+        if key in seen:
             continue
-        seen.add((file_path, span(node), outer_loop is None))
+        seen.add(key)
         file = file_path.relative_to(app_dir).as_posix()
         for call in walk(node, node_skip):
+            if sign := cache_sign(call, file_path, app_dir):
+                facts.caching.append(sign)
+            if call.type == "new_expression" and (client := client_creation(call, file_path, app_dir, file)):
+                facts.clients.append(client)
             if call.type != "call_expression":
                 continue
             loop_node = _enclosing_loop(call, node)
@@ -88,15 +113,25 @@ def handler_queries(
             )
             if query:
                 query.loop = loop
-                queries.append(query)
+                facts.queries.append(query)
+            local = guards(call, node, file_path, app_dir)
+            call_guards = (local[0] or outer_guards[0], local[1] or outer_guards[1])
+            if not query and (external := external_call(call, file_path, app_dir, file)):
+                external.fallback, external.retry = call_guards[0], external.retry or call_guards[1]
+                external.loop = loop
+                facts.external_calls.append(external)
             callee = resolve_callee(call.child_by_field_name("function"), file_path, app_dir)
             if callee and callee[0].type in (*FUNCTION_TYPES, "call_expression"):
-                pending.append((*callee, frozenset(), loop))
-            for argument in _arguments(call):
+                pending.append((*callee, frozenset(), loop, call_guards))
+            for argument in call_arguments(call):
                 callback = resolve_callee(argument, file_path, app_dir)
                 if callback and callback[0].type in FUNCTION_TYPES:
-                    pending.append((*callback, frozenset(), loop))
-    return sorted(queries, key=lambda q: (q.code_ref.file, q.code_ref.start_line))
+                    pending.append((*callback, frozenset(), loop, call_guards))
+    for found in (facts.queries, facts.external_calls, facts.clients):
+        found.sort(key=lambda f: (f.code_ref.file, f.code_ref.start_line))
+    return HandlerFacts(
+        facts.queries, facts.external_calls, facts.clients, list(dict.fromkeys(facts.caching))
+    )
 
 
 def _enclosing_loop(node: Node, root: Node) -> Node | None:
@@ -108,34 +143,21 @@ def _enclosing_loop(node: Node, root: Node) -> Node | None:
             return current
         if child.type in FUNCTION_TYPES and current.type == "arguments":
             iteration = current.parent
-            member = _member(iteration) if iteration.type == "call_expression" else None
+            member = member_call(iteration) if iteration.type == "call_expression" else None
             if member and member[0] in ITERATION_METHODS:
                 return iteration
         child, current = current, current.parent
     return None
 
 
-def _arguments(call: Node) -> list[Node]:
-    arguments = call.child_by_field_name("arguments")
-    return [a for a in arguments.named_children if a.type != "comment"] if arguments else []
-
-
-def _member(call: Node) -> tuple[str, Node] | None:
-    """(method name, receiver) when the call is `receiver.method(...)`."""
-    function = call.child_by_field_name("function")
-    if function.type != "member_expression":
-        return None
-    return text(function.child_by_field_name("property")), function.child_by_field_name("object")
-
-
 def _prisma(call: Node, accessors: dict[str, str], file: str) -> QueryCall | None:
     """`prisma.user.findMany(...)`, `prisma.$queryRaw`...``; also Drizzle's `db.query.users.findMany(...)`."""
-    if (member := _member(call)) is None:
+    if (member := member_call(call)) is None:
         return None
     operation, receiver = member
     if operation in PRISMA_RAW:
         arguments = call.child_by_field_name("arguments")
-        raw = arguments if arguments.type == "template_string" else (_arguments(call) or [None])[0]
+        raw = arguments if arguments.type == "template_string" else (call_arguments(call) or [None])[0]
         sql = unquote(raw) if raw is not None and raw.type in ("string", "template_string") else None
         return _sql_query("prisma", operation, sql, call, file)
     if operation not in PRISMA_OPERATIONS or receiver.type != "member_expression":
@@ -145,7 +167,7 @@ def _prisma(call: Node, accessors: dict[str, str], file: str) -> QueryCall | Non
         return None
     owner = receiver.child_by_field_name("object")
     relational = owner.type == "member_expression" and text(owner.child_by_field_name("property")) == "query"
-    options = _object_members(_arguments(call)[0]) if _arguments(call) else {}
+    options = object_members(call_arguments(call)[0]) if call_arguments(call) else {}
     if relational:
         filters, sorts = (_member_fields(options.get(k), {model}) for k in ("where", "orderBy"))
     else:
@@ -160,21 +182,11 @@ def _prisma(call: Node, accessors: dict[str, str], file: str) -> QueryCall | Non
         args=list(options),
         filters=filters,
         sorts=sorts,
+        picks_columns=("columns" if relational else "select") in options
+        if operation in PRISMA_READS
+        else None,
         code_ref=code_ref(call, file),
     )
-
-
-def _object_members(node: Node) -> dict[str, Node]:
-    """Key -> value of an object literal; a shorthand property is its own value."""
-    if node.type != "object":
-        return {}
-    members = {}
-    for prop in node.named_children:
-        if prop.type == "pair":
-            members[unquote(prop.child_by_field_name("key"))] = prop.child_by_field_name("value")
-        elif prop.type == "shorthand_property_identifier":
-            members[text(prop)] = prop
-    return members
 
 
 def _prisma_where_fields(where: Node | None) -> list[str]:
@@ -182,7 +194,7 @@ def _prisma_where_fields(where: Node | None) -> list[str]:
     if where is None:
         return []
     fields = []
-    for key, value in _object_members(where).items():
+    for key, value in object_members(where).items():
         if key in ("AND", "OR", "NOT"):
             for part in value.named_children if value.type == "array" else [value]:
                 fields += _prisma_where_fields(part)
@@ -195,7 +207,7 @@ def _prisma_order_fields(order: Node | None) -> list[str]:
     if order is None:
         return []
     parts = order.named_children if order.type == "array" else [order]
-    return [key for part in parts for key in _object_members(part)]
+    return [key for part in parts for key in object_members(part)]
 
 
 def _member_fields(node: Node | None, owners: set[str]) -> list[str]:
@@ -223,10 +235,10 @@ def _drizzle(call: Node, models: set[str], file: str) -> QueryCall | None:
         return None  # an inner link of a longer chain
     methods, table, clauses = [], None, {}
     node = call
-    while node.type == "call_expression" and (member := _member(node)):
+    while node.type == "call_expression" and (member := member_call(node)):
         method, receiver = member
         methods.append(method)
-        arguments = _arguments(node)
+        arguments = call_arguments(node)
         if method in DRIZZLE_TABLE_METHODS and arguments and arguments[0].type == "identifier":
             table = text(arguments[0])
         clauses.setdefault(method, node.child_by_field_name("arguments"))
@@ -241,13 +253,14 @@ def _drizzle(call: Node, models: set[str], file: str) -> QueryCall | None:
         args=methods[1:],
         filters=_member_fields(clauses.get("where"), {table}),
         sorts=_member_fields(clauses.get("orderBy"), {table}),
+        picks_columns=bool(clauses[methods[0]].named_children) if methods[0].startswith("select") else None,
         code_ref=code_ref(call, file),
     )
 
 
 def _pg(call: Node, file: str, path: Path, app_dir: Path) -> QueryCall | None:
     """`pool.query("SELECT ...")` or `client.query({ text: "SELECT ..." })` with SQL the code spells out."""
-    member, arguments = _member(call), _arguments(call)
+    member, arguments = member_call(call), call_arguments(call)
     if member is None or member[0] != "query" or not arguments:
         return None
     statement = arguments[0]
@@ -260,7 +273,7 @@ def _pg(call: Node, file: str, path: Path, app_dir: Path) -> QueryCall | None:
             ),
             None,
         )
-    sql = _string_value(statement, path, app_dir) if statement is not None else None
+    sql = string_value(statement, path, app_dir) if statement is not None else None
     if not sql or not (start := SQL_START.match(sql)):
         return None
     return _sql_query("pg", start[1].lower(), sql, call, file)
@@ -276,6 +289,7 @@ def _sql_query(library: str, operation: str, sql: str | None, call: Node, file: 
         filters=filters,
         sorts=sorts,
         sql=sql,
+        picks_columns=not SQL_STAR.search(sql) if sql and operation in ("select", "with") else None,
         code_ref=code_ref(call, file),
     )
 
@@ -295,20 +309,3 @@ def sql_shape(sql: str) -> tuple[str | None, list[str], list[str]]:
 def _sql_identifier(name: str) -> str:
     """`t."userId"` -> `userId`."""
     return name.rsplit(".", 1)[-1].strip('"')
-
-
-def _string_value(node: Node, path: Path, app_dir: Path) -> str | None:
-    """A string literal, or a constant holding one declared in an enclosing scope or imported."""
-    if node.type in ("string", "template_string"):
-        return unquote(node)
-    if node.type != "identifier":
-        return None
-    name, scope = text(node), node.parent
-    while scope is not None:
-        for child in scope.named_children:
-            for target, value in declarators(child):
-                if text(target) == name and value is not None and value.type in ("string", "template_string"):
-                    return unquote(value)
-        scope = scope.parent
-    found = resolve(name, path, app_dir)
-    return unquote(found[0]) if found and found[0].type in ("string", "template_string") else None

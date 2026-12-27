@@ -25,10 +25,10 @@ The deterministic analysers and the measured traces decide what is reported. The
 | **N+1 queries** | One query per item in a list; cost grows with data size | Queries per request grow with result size (trace) + query inside loop (code) | ✅ |
 | **Missing index** | Filtering or sorting a large table scans every row | `EXPLAIN` shows a sequential scan on a large table (trace) | ✅ |
 | **Unbounded query** | List endpoint returns every row, no pagination | No `LIMIT` / page size on a growing table (code + trace) | ✅ |
-| **Over-fetching** | `SELECT *` or full objects sent when a few fields are used | Payload size vs. fields used by the frontend (code + trace) | ✅ |
-| **No caching of hot reads** | Same expensive read repeated on every request | Identical expensive queries across requests (trace) | ✅ |
+| **Over-fetching** | `SELECT *` or full objects sent when a few fields are used | List query reads whole rows (code) + bytes per row (trace) | ✅ |
+| **No caching of hot reads** | Same expensive read repeated on every request | Same read for every caller with no cache (code) + its database time (trace) | ✅ |
 | **Connection per request** | A new database connection for every request, pool exhausted | Connection count and setup time (trace) | ✅ |
-| **Slow external call in the request path** | Request waits on an outside API with no timeout | External call without timeout inside handler (code + trace) | ✅ |
+| **Slow external call in the request path** | Request waits on an outside API with no timeout | External call without timeout inside handler (code) | ⚠️ code only: test containers are offline |
 | **No rate limit on paid calls** | One user can run up the AI or API bill | Paid API called from an endpoint without a limit (code) | ⚠️ cost estimate only |
 | **No retry or fallback on a dependency** | One outside service down takes the feature down | External call without retry, fallback or circuit breaker (code) | ⚠️ checked by fault injection, not load |
 | **No backups / single database copy** | One mistake or failure loses the data | Configuration review (code) | ❌ design-level flag only |

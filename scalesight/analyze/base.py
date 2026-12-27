@@ -4,7 +4,7 @@ import re
 from abc import ABC, abstractmethod
 from typing import Literal
 
-from scalesight.models import AppMap, CodeRef, Endpoint, Finding, QueryCall, Table, Trace
+from scalesight.models import AppMap, CodeRef, Endpoint, ExternalCall, Finding, QueryCall, Table, Trace
 
 SQL_LIMIT = re.compile(r"\blimit\b|\bfetch\s+(first|next)\b", re.I)
 SQL_AGGREGATE_ONLY = re.compile(r"^\s*select\s+(count|sum|avg|min|max)\s*\((?!.*\bgroup\s+by\b)", re.I | re.S)
@@ -100,3 +100,11 @@ def measured(finding: Finding, evidence: dict, confirmed: bool) -> Finding:
 def mentions(sql: str, table: str) -> bool:
     """Whether SQL refers to a table, quoted ("Order") or bare (orders)."""
     return re.search(rf'"{re.escape(table)}"|\b{re.escape(table)}\b', sql) is not None
+
+
+def external_evidence(calls: list[ExternalCall]) -> dict:
+    return {
+        "calls": [
+            c.model_dump(include={"library", "target", "paid", "timeout", "retry", "fallback"}) for c in calls
+        ]
+    }

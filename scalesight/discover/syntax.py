@@ -74,6 +74,8 @@ FUNCTION_TYPES = (
     "method_definition",
 )
 _REFERENCE_TYPES = ("identifier", "shorthand_property_identifier")
+LOOP_TYPES = ("for_statement", "for_in_statement", "while_statement", "do_statement")
+STRING_TYPES = ("string", "template_string")
 
 
 def declarations(root: Node) -> Iterator[Node]:
@@ -177,13 +179,16 @@ def module_exports(path: Path) -> dict[str, Node]:
             if target == "module.exports":
                 exports["default"] = value
                 if value.type == "object":
-                    exports |= _object_members(value)
+                    exports |= object_members(value)
             elif target.startswith(("exports.", "module.exports.")):
                 exports[target.rsplit(".", 1)[1]] = value
     return exports
 
 
-def _object_members(node: Node) -> dict[str, Node]:
+def object_members(node: Node) -> dict[str, Node]:
+    """Key -> value of an object literal; a shorthand property is its own value."""
+    if node.type != "object":
+        return {}
     members = {}
     for part in node.named_children:
         if part.type == "pair":
@@ -213,9 +218,47 @@ def module_file(specifier: str, importer: Path, app_dir: Path) -> Path | None:
     return None
 
 
-def imported_from_package(name: str, path: Path, app_dir: Path) -> bool:
+def package_of(name: str, path: Path, app_dir: Path) -> str | None:
+    """The package a top-level name in `path` is imported from; None if it is not imported from one."""
     specifier = _imports(parse(path)).get(name, (None,))[0]
-    return specifier is not None and module_file(specifier, path, app_dir) is None
+    return specifier if specifier is not None and module_file(specifier, path, app_dir) is None else None
+
+
+def imported_from_package(name: str, path: Path, app_dir: Path) -> bool:
+    return package_of(name, path, app_dir) is not None
+
+
+def call_arguments(call: Node) -> list[Node]:
+    arguments = call.child_by_field_name("arguments")
+    return [a for a in arguments.named_children if a.type != "comment"] if arguments else []
+
+
+def member_call(call: Node) -> tuple[str, Node] | None:
+    """(method name, receiver) when the call is `receiver.method(...)`."""
+    function = call.child_by_field_name("function")
+    if function.type != "member_expression":
+        return None
+    return text(function.child_by_field_name("property")), function.child_by_field_name("object")
+
+
+def binding(name: str, node: Node, path: Path, app_dir: Path) -> Found | None:
+    """What `name`, used at `node`, is bound to: a variable in an enclosing scope, else a top-level name."""
+    scope = node.parent
+    while scope is not None:
+        for child in scope.named_children:
+            for target, value in declarators(child):
+                if target.type == "identifier" and text(target) == name and value is not None:
+                    return value, path
+        scope = scope.parent
+    return resolve(name, path, app_dir)
+
+
+def string_value(node: Node, path: Path, app_dir: Path) -> str | None:
+    """A string literal, or a constant holding one declared in an enclosing scope or imported."""
+    if node.type in STRING_TYPES:
+        return unquote(node)
+    found = binding(text(node), node, path, app_dir) if node.type == "identifier" else None
+    return unquote(found[0]) if found and found[0].type in STRING_TYPES else None
 
 
 def resolve(name: str, path: Path, app_dir: Path) -> Found | None:
@@ -262,7 +305,7 @@ def resolve_callee(node: Node, path: Path, app_dir: Path) -> Found | None:
     container = resolve(owner, path, app_dir)
     if container is None or container[0].type != "object":
         return None
-    value = _object_members(container[0]).get(member)
+    value = object_members(container[0]).get(member)
     if value is None:
         return None
     return (

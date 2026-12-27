@@ -19,8 +19,27 @@ class QueryCall(BaseModel):
     filters: list[str] = []  # fields or columns it filters on, as the code names them
     sorts: list[str] = []  # fields or columns it orders by
     sql: str | None = None  # literal SQL text, when the query is raw SQL
+    picks_columns: bool | None = None  # reads named columns only; False: whole rows; None: not a read
     code_ref: CodeRef
     loop: CodeRef | None = None  # loop or iteration callback it runs in, possibly in a calling function
+
+
+class ExternalCall(BaseModel):
+    library: str  # "fetch", "axios", "openai", ...
+    target: str | None  # the URL, when the code spells it out
+    paid: bool  # an API billed per call: AI models, SMS, email
+    timeout: bool  # a timeout or abort signal is set on the call or its client
+    retry: bool  # retried by the SDK itself, a retry helper or a retry loop
+    fallback: bool  # a failure is caught (try/catch or .catch) instead of failing the request
+    code_ref: CodeRef
+    loop: CodeRef | None = None
+
+
+class ClientCreation(BaseModel):
+    """A database client created while a request is handled, rather than once at start-up."""
+
+    library: str  # "pg Pool", "pg Client", "PrismaClient"
+    code_ref: CodeRef
 
 
 class Endpoint(BaseModel):
@@ -28,6 +47,9 @@ class Endpoint(BaseModel):
     path: str  # dynamic segments as {id}, catch-all as {slug*}
     handler: CodeRef
     queries: list[QueryCall]
+    external_calls: list[ExternalCall] = []
+    clients: list[ClientCreation] = []
+    caching: list[str] = []  # signs of a cache on the handler's path, e.g. "unstable_cache", "Cache-Control"
 
 
 class Finding(BaseModel):
@@ -82,6 +104,8 @@ class AppMap(BaseModel):
     stack: Stack
     endpoints: list[Endpoint]
     database: Schema
+    dependencies: list[str] = []  # package.json dependencies and devDependencies
+    backup_hints: list[str] = []  # "file: what" for signs of database backups or a managed database
 
 
 class PlanNode(BaseModel):

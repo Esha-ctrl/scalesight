@@ -5,7 +5,7 @@ from pathlib import Path
 
 from tree_sitter import Node
 
-from scalesight.discover.data_access import handler_queries
+from scalesight.discover.data_access import handler_facts
 from scalesight.discover.syntax import (
     FUNCTION_TYPES,
     SOURCE_SUFFIXES,
@@ -44,18 +44,27 @@ def find_endpoints(app_dir: Path, accessors: dict[str, str]) -> list[Endpoint]:
     app_dir = app_dir.resolve()
     files = app_files(app_dir, SOURCE_SUFFIXES)
     routes = _next_routes(files, app_dir) + _express_routes(files, app_dir)
-    return [
-        Endpoint(
-            method=method,
-            path=url,
-            handler=code_ref(shown[0], shown[1].relative_to(app_dir).as_posix()),
-            queries=sorted(
-                (q for node, path in nodes for q in handler_queries(node, path, app_dir, accessors, skip)),
-                key=lambda q: (q.code_ref.file, q.code_ref.start_line),
-            ),
+    endpoints = []
+    for url, (method, nodes, shown, skip) in routes:
+        facts = [handler_facts(node, path, app_dir, accessors, skip) for node, path in nodes]
+        endpoints.append(
+            Endpoint(
+                method=method,
+                path=url,
+                handler=code_ref(shown[0], shown[1].relative_to(app_dir).as_posix()),
+                queries=_in_order(f.queries for f in facts),
+                external_calls=_in_order(f.external_calls for f in facts),
+                clients=_in_order(f.clients for f in facts),
+                caching=list(dict.fromkeys(sign for f in facts for sign in f.caching)),
+            )
         )
-        for url, (method, nodes, shown, skip) in routes
-    ]
+    return endpoints
+
+
+def _in_order(lists):
+    return sorted(
+        (item for found in lists for item in found), key=lambda f: (f.code_ref.file, f.code_ref.start_line)
+    )
 
 
 # Next.js

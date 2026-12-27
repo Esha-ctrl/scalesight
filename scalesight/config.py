@@ -46,6 +46,9 @@ HOLD_MAX_RPS = 100
 HOLD_SECONDS = 20
 IDLE_SECONDS = 10
 
+# A read that costs this much database time on every request is worth caching (docs/design.md, ADR-011).
+EXPENSIVE_READ_MS = 10
+
 
 # Load tests. An endpoint breaks at the first step whose p95 or error rate is over the limit.
 

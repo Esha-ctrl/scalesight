@@ -104,3 +104,21 @@
 **Known gap.** Docker's 1-CPU limit is a quota across all cores: with many database processes running at once the quota runs out early in each 100 ms period and the container stalls for the rest of it. In the same experiment p95 rose steeply from about 50% busy, which a single-server queue does not predict. This change does not model that, and after it the two database-bound endpoints are still predicted 2.0× and 2.6× too high (123 and 160 rps against 62).
 
 **At 100× scale.** Measure at two or three rates and model how CPU per request grows with concurrency.
+
+## ADR-011: Rules for the seven design analysers
+
+**Decision.** Discovery follows each handler into the app's own functions, as it does for queries, and also records outside calls, database clients created and signs of caching. The analysers use these facts as follows.
+
+- **Over-fetching** (possible): a list query reads whole rows (`findMany` without `select`, `db.select()` with no columns, `SELECT *`). A filter on a unique key means one row and is skipped. The trace adds bytes per row but never confirms, because which fields the client uses is not visible from the back end.
+- **No caching** (possible): a GET endpoint with no path parameters runs a read with no filter, so every caller gets the same answer, and nothing on its path caches: no cache package, no object named `cache`, no `unstable_cache`, no `Cache-Control` header and no `revalidate` export. Confirmed when the trace shows at least 10 ms of database time per request at the largest size: at that cost one database CPU serves about 100 requests per second, within what the load tests reach.
+- **Connection per request** (likely): `new Pool()`, `new Client()` or `new PrismaClient()` on the handler's path, unless the result is kept for reuse (`pool ??= new Pool()`, an assignment, `x || new PrismaClient()`). Confirmed when the traced call, which follows a warm-up call, opens a database connection.
+- **Slow external call** (likely): `fetch`, axios, got, ky or a paid SDK call with no timeout or abort signal on the call or its client.
+- **No rate limit** (likely; possible if a rate-limit package is installed): a paid API on the handler's path. Paid means a known SDK (OpenAI, Anthropic, Gemini, Mistral, Groq, Cohere, Replicate, the Vercel AI SDK, Twilio, SendGrid, Resend) or `fetch` to their API hosts.
+- **No retry** (possible): an outside call with no retry (the SDK's own retries, a retry helper such as `p-retry`, a loop around a `try`, or `axios-retry` for axios) and no fallback (`try`/`catch` or `.catch()`).
+- **No backups** (possible, whole app): no dump tool in scripts, compose files or CI, and no managed database host in an env template. Only templates such as `.env.example` are read, never `.env`.
+
+**Alternatives considered.** Trace evidence for outside calls through stub services; checking how the frontend uses each field; scanning every request for repeated identical queries.
+
+**Reason.** Running containers have no network and outside services are not stubbed, so the three outside-call problems are checked from the code only and are not counted as load-verified. The rules are simple on purpose: each one can be explained in a sentence and tested on a small example. Known gaps: any loop around a `try` counts as a retry, even a loop over items; a rate-limit package is not checked to cover the route; caching is judged by signs, not by whether the cache is ever hit.
+
+**At 100× scale.** Follow calls into packages, recognise more SDKs from a maintained list, and stub outside services so the wait and the failure can be measured.
