@@ -14,10 +14,12 @@ from typing import NamedTuple
 from tqdm import tqdm
 
 from scalesight import config
-from scalesight.models import AppMap, Endpoint, Service, Trace, TracedQuery
+from scalesight.models import AppMap, Endpoint, HeldLoad, LoadStep, Service, Trace, TracedQuery
+from scalesight.predict.capacity import hold_rate
 from scalesight.trace.docker_runner import STATS_DATABASE, Run
 from scalesight.trace.explain_plans import parse_plans
 from scalesight.trace.seed import LiveTable, seed
+from scalesight.verify.loadtest import generator
 
 PATH_PARAMETER = re.compile(r"\{(\w+)\*?\}")
 STATEMENTS = f"""
@@ -25,6 +27,7 @@ SELECT coalesce(json_agg(json_build_object('sql', s.query, 'calls', s.calls, 'to
                                            'rows', s.rows) ORDER BY s.total_exec_time DESC), '[]')
 FROM pg_stat_statements s JOIN pg_roles r ON r.oid = s.userid WHERE r.rolname = '{config.DB_USER}'
 """
+GENERATOR_START_S = 2  # the load generator's start-up (importing Locust) before its settle period begins
 
 
 class Call(NamedTuple):
@@ -66,6 +69,8 @@ def trace_app(
             trace = trace_once(run, size, call)
             if 0 < trace.status < 400 and not trace.app_restarts:
                 trace.service = measure_service(run, call)
+                if trace.service and (rate := hold_rate(trace.service)):
+                    trace.service.load = measure_load(run, call, rate)
             traces.append(trace)
     return traces, skipped
 
@@ -120,6 +125,39 @@ def measure_service(run: Run, call: Call) -> Service | None:
         samples=len(latencies),
         median_latency_ms=statistics.median(latencies),
         cpu_ms={role: (after[role] - before[role]) / 1e6 / len(latencies) for role in after},
+    )
+
+
+def measure_load(run: Run, call: Call, rate: int) -> HeldLoad | None:
+    """CPU per request in each container while the endpoint is held at `rate` requests per second,
+    minus what each container uses with no requests at all. None if the app crashed or nothing answered."""
+    before, started = run.cpu_ns(), time.monotonic()
+    time.sleep(config.IDLE_SECONDS)
+    after = run.cpu_ns()
+    idle = {role: (after[role] - before[role]) / 1e6 / (time.monotonic() - started) for role in after}
+    restarts = run.app_restarts()
+    with generator(run, call, [rate], config.HOLD_SECONDS) as child:
+        time.sleep(GENERATOR_START_S + config.STEP_SETTLE_S)
+        before, started = run.cpu_ns(), time.monotonic()
+        line = child.stdout.readline()
+        after, seconds = run.cpu_ns(), time.monotonic() - started
+    if not line or run.app_restarts() != restarts:
+        run.wait_for_app()
+        return None
+    step = LoadStep.model_validate_json(line)
+    answered = step.achieved_rps * seconds  # the rate is steady, so this counts the CPU window's requests
+    if not answered:
+        return None
+    return HeldLoad(
+        offered_rps=rate,
+        achieved_rps=step.achieved_rps,
+        p95_ms=step.p95_ms,
+        error_rate=step.error_rate,
+        cpu_ms={
+            role: max(0.0, (after[role] - before[role]) / 1e6 - idle[role] * seconds) / answered
+            for role in after
+        },
+        idle_cpu_ms_per_s=idle,
     )
 
 

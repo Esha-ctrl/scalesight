@@ -1,0 +1,56 @@
+[
+  {
+    "problem": "unbounded_query",
+    "endpoint": "GET /todos",
+    "code_refs": [
+      {
+        "file": "routes/todos.js",
+        "start_line": 9,
+        "end_line": 9
+      }
+    ],
+    "evidence": {
+      "table": "todos",
+      "operation": "select",
+      "filters": [],
+      "trace": {
+        "payload_bytes": {
+          "1000": 115818,
+          "100000": 12179632
+        },
+        "failed_at_sizes": []
+      }
+    },
+    "source": "code+trace",
+    "confidence": "confirmed",
+    "verifiable_by_load": true
+  },
+  {
+    "problem": "unbounded_query",
+    "endpoint": "GET /todos/user/{userId}",
+    "code_refs": [
+      {
+        "file": "controllers/todos.js",
+        "start_line": 12,
+        "end_line": 12
+      }
+    ],
+    "evidence": {
+      "table": "todos",
+      "operation": "select",
+      "filters": [
+        "user_id"
+      ],
+      "trace": {
+        "payload_bytes": {
+          "1000": 110,
+          "100000": 110
+        },
+        "failed_at_sizes": []
+      }
+    },
+    "source": "code+trace",
+    "confidence": "possible",
+    "verifiable_by_load": true
+  }
+]

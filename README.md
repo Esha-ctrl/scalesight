@@ -199,6 +199,7 @@ app.py              Streamlit dashboard
 ## Limitations
 
 - **Relative, not absolute.** Laptop load tests rank designs and endpoints; they do not predict production capacity on other hardware.
+- **Optimistic for database-heavy endpoints.** Docker's 1-CPU limit is a quota spread across all cores, so a busy database stalls in bursts and slows down well before it is fully used. The capacity model's single-server queue does not include this, so it overestimates endpoints where the database does most of the work (`docs/design.md`, ADR-010).
 - **One stack.** v1 supports Node.js + PostgreSQL back ends only.
 - **Benchmark size.** About 30 apps, partly with planted problems; results may not cover every way AI tools write code.
 - **Ground truth for design-level flags** (backups, retries) comes from manual review, not measurement.

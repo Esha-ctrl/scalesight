@@ -1,0 +1,469 @@
+{
+  "sizes": [
+    1000,
+    100000
+  ],
+  "skipped": [
+    "DELETE /todos/{id}: changes data and the manifest gives no request for it"
+  ],
+  "traces": [
+    {
+      "endpoint": "GET /health",
+      "data_size": 1000,
+      "url": "/health",
+      "status": 200,
+      "latency_ms": 4.993600072339177,
+      "payload_bytes": 2,
+      "connections_opened": 0,
+      "queries": [],
+      "plans": [],
+      "app_restarts": 0,
+      "service": {
+        "samples": 100,
+        "median_latency_ms": 4.939300008118153,
+        "cpu_ms": {
+          "app": 1.21787,
+          "db": 0.00545,
+          "proxy": 1.84805
+        },
+        "load": {
+          "offered_rps": 100,
+          "achieved_rps": 100.0,
+          "p95_ms": 82.0,
+          "error_rate": 0.0,
+          "cpu_ms": {
+            "app": 0.2260807242351755,
+            "db": 0.0,
+            "proxy": 0.12719834089541832
+          },
+          "idle_cpu_ms_per_s": {
+            "app": 3.917555577725105,
+            "db": 0.5594656564672441,
+            "proxy": 2.1356793938876995
+          }
+        }
+      }
+    },
+    {
+      "endpoint": "GET /todos",
+      "data_size": 1000,
+      "url": "/todos",
+      "status": 200,
+      "latency_ms": 13.675000052899122,
+      "payload_bytes": 115818,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "SELECT * FROM todos ORDER BY created_at DESC",
+          "calls": 1,
+          "total_ms": 0.9691110000000001,
+          "rows": 1000
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT * FROM todos ORDER BY created_at DESC",
+          "duration_ms": 0.969,
+          "shared_hit_blocks": 9,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Sort",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 1000.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Seq Scan",
+              "relation": "todos",
+              "index": null,
+              "filter": null,
+              "actual_rows": 1000.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": {
+        "samples": 100,
+        "median_latency_ms": 9.789150091819465,
+        "cpu_ms": {
+          "app": 5.71009,
+          "db": 1.17205,
+          "proxy": 1.5206899999999999
+        },
+        "load": {
+          "offered_rps": 70,
+          "achieved_rps": 70.0,
+          "p95_ms": 360.0,
+          "error_rate": 0.0,
+          "cpu_ms": {
+            "app": 5.496323243624012,
+            "db": 1.1747565690607906,
+            "proxy": 0.3783513960414091
+          },
+          "idle_cpu_ms_per_s": {
+            "app": 0.11602596105959923,
+            "db": 4.466600099895914,
+            "proxy": 0.0
+          }
+        }
+      }
+    },
+    {
+      "endpoint": "GET /todos/{id}",
+      "data_size": 1000,
+      "url": "/todos/1",
+      "status": 200,
+      "latency_ms": 5.274799885228276,
+      "payload_bytes": 108,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "SELECT * FROM todos WHERE id = $1",
+          "calls": 1,
+          "total_ms": 0.023025999999999998,
+          "rows": 1
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT * FROM todos WHERE id = $1",
+          "duration_ms": 0.023,
+          "shared_hit_blocks": 3,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Index Scan",
+              "relation": "todos",
+              "index": "todos_pkey",
+              "filter": "(id = '1'::bigint)",
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": {
+        "samples": 100,
+        "median_latency_ms": 4.453450092114508,
+        "cpu_ms": {
+          "app": 0.9778600000000001,
+          "db": 0.34813000000000005,
+          "proxy": 1.08498
+        },
+        "load": {
+          "offered_rps": 100,
+          "achieved_rps": 100.0,
+          "p95_ms": 69.0,
+          "error_rate": 0.0,
+          "cpu_ms": {
+            "app": 0.48815562097762116,
+            "db": 0.26244426520262015,
+            "proxy": 0.1665385706167541
+          },
+          "idle_cpu_ms_per_s": {
+            "app": 6.7370943585312215,
+            "db": 2.6908637044708605,
+            "proxy": 0.0
+          }
+        }
+      }
+    },
+    {
+      "endpoint": "GET /todos/user/{userId}",
+      "data_size": 1000,
+      "url": "/todos/user/1",
+      "status": 200,
+      "latency_ms": 5.3928999695926905,
+      "payload_bytes": 110,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "SELECT * FROM todos WHERE user_id = $1 ORDER BY created_at DESC",
+          "calls": 1,
+          "total_ms": 0.034019,
+          "rows": 1
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT * FROM todos WHERE user_id = $1 ORDER BY created_at DESC",
+          "duration_ms": 0.034,
+          "shared_hit_blocks": 3,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Sort",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Index Scan",
+              "relation": "todos",
+              "index": "todos_user_id_title_key",
+              "filter": "(user_id = 1)",
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": {
+        "samples": 100,
+        "median_latency_ms": 4.751899978145957,
+        "cpu_ms": {
+          "app": 1.1376,
+          "db": 0.39834,
+          "proxy": 1.13555
+        },
+        "load": {
+          "offered_rps": 100,
+          "achieved_rps": 102.3,
+          "p95_ms": 62.0,
+          "error_rate": 0.0,
+          "cpu_ms": {
+            "app": 0.47773807025323484,
+            "db": 0.27844581808358526,
+            "proxy": 0.15015948447769328
+          },
+          "idle_cpu_ms_per_s": {
+            "app": 0.3323682108605801,
+            "db": 3.3472444089251456,
+            "proxy": 0.0
+          }
+        }
+      }
+    },
+    {
+      "endpoint": "GET /health",
+      "data_size": 100000,
+      "url": "/health",
+      "status": 200,
+      "latency_ms": 3.8940999656915665,
+      "payload_bytes": 2,
+      "connections_opened": 0,
+      "queries": [],
+      "plans": [],
+      "app_restarts": 0,
+      "service": {
+        "samples": 100,
+        "median_latency_ms": 3.766349982470274,
+        "cpu_ms": {
+          "app": 0.73158,
+          "db": 0.0014199999999999998,
+          "proxy": 1.09775
+        },
+        "load": {
+          "offered_rps": 100,
+          "achieved_rps": 102.3,
+          "p95_ms": 76.0,
+          "error_rate": 0.0,
+          "cpu_ms": {
+            "app": 0.2556643996928778,
+            "db": 0.01061039713278333,
+            "proxy": 0.14114848027893773
+          },
+          "idle_cpu_ms_per_s": {
+            "app": 0.011481629393167686,
+            "db": 0.02286341853074261,
+            "proxy": 0.0
+          }
+        }
+      }
+    },
+    {
+      "endpoint": "GET /todos",
+      "data_size": 100000,
+      "url": "/todos",
+      "status": 200,
+      "latency_ms": 495.53570011630654,
+      "payload_bytes": 12179632,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "SELECT * FROM todos ORDER BY created_at DESC",
+          "calls": 1,
+          "total_ms": 103.168359,
+          "rows": 100000
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT * FROM todos ORDER BY created_at DESC",
+          "duration_ms": 103.168,
+          "shared_hit_blocks": 100225,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Index Scan",
+              "relation": "todos",
+              "index": "todos_created_idx",
+              "filter": null,
+              "actual_rows": 100000.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": {
+        "samples": 28,
+        "median_latency_ms": 545.1440500328317,
+        "cpu_ms": {
+          "app": 549.8062142857143,
+          "db": 101.25207142857143,
+          "proxy": 17.4085
+        },
+        "load": null
+      }
+    },
+    {
+      "endpoint": "GET /todos/{id}",
+      "data_size": 100000,
+      "url": "/todos/1",
+      "status": 200,
+      "latency_ms": 4.200000083073974,
+      "payload_bytes": 108,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "SELECT * FROM todos WHERE id = $1",
+          "calls": 1,
+          "total_ms": 0.024999,
+          "rows": 1
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT * FROM todos WHERE id = $1",
+          "duration_ms": 0.025,
+          "shared_hit_blocks": 3,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Index Scan",
+              "relation": "todos",
+              "index": "todos_pkey",
+              "filter": "(id = '1'::bigint)",
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": {
+        "samples": 100,
+        "median_latency_ms": 4.424850107170641,
+        "cpu_ms": {
+          "app": 0.9959,
+          "db": 0.36011000000000004,
+          "proxy": 1.07319
+        },
+        "load": {
+          "offered_rps": 100,
+          "achieved_rps": 100.0,
+          "p95_ms": 82.0,
+          "error_rate": 0.0,
+          "cpu_ms": {
+            "app": 0.3848289335118771,
+            "db": 0.26741420984027536,
+            "proxy": 0.16594779039872276
+          },
+          "idle_cpu_ms_per_s": {
+            "app": 13.885771343127562,
+            "db": 1.0598102845839814,
+            "proxy": 0.0
+          }
+        }
+      }
+    },
+    {
+      "endpoint": "GET /todos/user/{userId}",
+      "data_size": 100000,
+      "url": "/todos/user/1",
+      "status": 200,
+      "latency_ms": 4.961700178682804,
+      "payload_bytes": 110,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "SELECT * FROM todos WHERE user_id = $1 ORDER BY created_at DESC",
+          "calls": 1,
+          "total_ms": 0.029341,
+          "rows": 1
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT * FROM todos WHERE user_id = $1 ORDER BY created_at DESC",
+          "duration_ms": 0.029,
+          "shared_hit_blocks": 3,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Sort",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Index Scan",
+              "relation": "todos",
+              "index": "todos_user_id_title_key",
+              "filter": "(user_id = 1)",
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": {
+        "samples": 100,
+        "median_latency_ms": 4.5975500252097845,
+        "cpu_ms": {
+          "app": 1.03684,
+          "db": 0.37965000000000004,
+          "proxy": 1.0581399999999999
+        },
+        "load": {
+          "offered_rps": 100,
+          "achieved_rps": 100.8,
+          "p95_ms": 66.0,
+          "error_rate": 0.0,
+          "cpu_ms": {
+            "app": 0.4773429780242285,
+            "db": 0.31531438418881014,
+            "proxy": 0.15704448246364414
+          },
+          "idle_cpu_ms_per_s": {
+            "app": 0.43894158761285756,
+            "db": 3.341387918079314,
+            "proxy": 0.0
+          }
+        }
+      }
+    }
+  ]
+}

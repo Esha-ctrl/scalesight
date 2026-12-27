@@ -1,0 +1,80 @@
+{
+  "load": "results\\20261227-135116_load",
+  "settings": {
+    "size": 100000,
+    "repeats": 3,
+    "step_seconds": 60,
+    "settle_seconds": 5,
+    "targets": [
+      1,
+      2,
+      3,
+      5,
+      8,
+      12,
+      18,
+      27,
+      41,
+      62,
+      93,
+      140,
+      210,
+      315,
+      473
+    ],
+    "p95_limit_ms": 1000,
+    "error_rate_limit": 0.01,
+    "limits": {
+      "app": [
+        1.0,
+        "2g"
+      ],
+      "db": [
+        1.0,
+        "2g"
+      ],
+      "proxy": [
+        0.5,
+        "256m"
+      ],
+      "loadgen": [
+        1.0,
+        "2g"
+      ]
+    }
+  },
+  "endpoints": [
+    {
+      "endpoint": "GET /health",
+      "predicted_rps": 3539.341663971488,
+      "bottleneck": "proxy",
+      "measured": "held above 473",
+      "measured_over_predicted": null,
+      "within_2x": true
+    },
+    {
+      "endpoint": "GET /todos",
+      "predicted_rps": 0.0,
+      "bottleneck": "app",
+      "measured": "3 (spread 2-3)",
+      "measured_over_predicted": 3.0,
+      "within_2x": false
+    },
+    {
+      "endpoint": "GET /todos/{id}",
+      "predicted_rps": 2595.524777262439,
+      "bottleneck": "app",
+      "measured": "held above 473",
+      "measured_over_predicted": null,
+      "within_2x": true
+    },
+    {
+      "endpoint": "GET /todos/user/{userId}",
+      "predicted_rps": 2091.8965674198985,
+      "bottleneck": "app",
+      "measured": "held above 473",
+      "measured_over_predicted": null,
+      "within_2x": true
+    }
+  ]
+}

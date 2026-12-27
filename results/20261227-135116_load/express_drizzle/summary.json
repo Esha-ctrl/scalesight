@@ -1,0 +1,43 @@
+{
+  "endpoints": {
+    "GET /healthz": {
+      "repeats": 3,
+      "never_broke": 3,
+      "median_rps": null,
+      "min_rps": null,
+      "max_rps": null
+    },
+    "GET /api/v1/posts": {
+      "repeats": 3,
+      "never_broke": 3,
+      "median_rps": null,
+      "min_rps": null,
+      "max_rps": null
+    },
+    "GET /api/v1/posts/{slug}": {
+      "repeats": 3,
+      "never_broke": 3,
+      "median_rps": null,
+      "min_rps": null,
+      "max_rps": null
+    },
+    "GET /api/v1/users": {
+      "repeats": 3,
+      "never_broke": 0,
+      "median_rps": 2,
+      "min_rps": 2,
+      "max_rps": 2
+    },
+    "GET /api/v1/users/{id}/posts": {
+      "repeats": 3,
+      "never_broke": 0,
+      "median_rps": 62,
+      "min_rps": 62,
+      "max_rps": 62
+    }
+  },
+  "skipped": [
+    "POST /api/v1/users/{id}/posts: changes data and the manifest gives no request for it",
+    "GET /api/v1/users/{id}: answers 401 to a single request"
+  ]
+}

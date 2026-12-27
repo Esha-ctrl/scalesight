@@ -111,10 +111,20 @@ class TracedQuery(BaseModel):
     rows: int
 
 
+class HeldLoad(BaseModel):
+    offered_rps: int
+    achieved_rps: float
+    p95_ms: float
+    error_rate: float
+    cpu_ms: dict[str, float]  # CPU per request by container role, idle background subtracted
+    idle_cpu_ms_per_s: dict[str, float]  # each container's CPU with no requests, just before
+
+
 class Service(BaseModel):
     samples: int  # calls measured in a row
     median_latency_ms: float
     cpu_ms: dict[str, float]  # CPU per request by container role: app, db, proxy
+    load: HeldLoad | None = None  # the same endpoint held at a steady rate; None: too slow, or not measured
 
 
 class Trace(BaseModel):
@@ -161,6 +171,7 @@ class Prediction(BaseModel):
     growth_terms: bool
     latency_ms: float  # median of one request at a time
     cpu_ms: dict[str, float]  # CPU per request by container role
+    cpu_from: Literal["load", "one_at_a_time"]  # which measurement cpu_ms starts from
     bottleneck: str  # the role whose CPU share per request is largest
     service_ms: float  # the bottleneck's CPU per request divided by its CPU limit
     breaking_rps: float  # 0: over the p95 limit even with no queueing

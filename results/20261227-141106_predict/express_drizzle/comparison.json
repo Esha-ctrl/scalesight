@@ -1,0 +1,88 @@
+{
+  "load": "results\\20261227-135116_load",
+  "settings": {
+    "size": 100000,
+    "repeats": 3,
+    "step_seconds": 60,
+    "settle_seconds": 5,
+    "targets": [
+      1,
+      2,
+      3,
+      5,
+      8,
+      12,
+      18,
+      27,
+      41,
+      62,
+      93,
+      140,
+      210,
+      315,
+      473
+    ],
+    "p95_limit_ms": 1000,
+    "error_rate_limit": 0.01,
+    "limits": {
+      "app": [
+        1.0,
+        "2g"
+      ],
+      "db": [
+        1.0,
+        "2g"
+      ],
+      "proxy": [
+        0.5,
+        "256m"
+      ],
+      "loadgen": [
+        1.0,
+        "2g"
+      ]
+    }
+  },
+  "endpoints": [
+    {
+      "endpoint": "GET /healthz",
+      "predicted_rps": 514.4337820421187,
+      "bottleneck": "proxy",
+      "measured": "held above 473",
+      "measured_over_predicted": null,
+      "within_2x": true
+    },
+    {
+      "endpoint": "GET /api/v1/posts",
+      "predicted_rps": 500.48440507918633,
+      "bottleneck": "proxy",
+      "measured": "held above 473",
+      "measured_over_predicted": null,
+      "within_2x": true
+    },
+    {
+      "endpoint": "GET /api/v1/posts/{slug}",
+      "predicted_rps": 475.317271923919,
+      "bottleneck": "proxy",
+      "measured": "held above 473",
+      "measured_over_predicted": null,
+      "within_2x": true
+    },
+    {
+      "endpoint": "GET /api/v1/users",
+      "predicted_rps": 0.4887216647321081,
+      "bottleneck": "app",
+      "measured": "2 (spread 2-2)",
+      "measured_over_predicted": 2.0,
+      "within_2x": true
+    },
+    {
+      "endpoint": "GET /api/v1/users/{id}/posts",
+      "predicted_rps": 177.57308593899555,
+      "bottleneck": "db",
+      "measured": "62 (spread 62-62)",
+      "measured_over_predicted": 0.3491520106898397,
+      "within_2x": false
+    }
+  ]
+}

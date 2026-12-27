@@ -92,3 +92,15 @@
 **Reason.** The localhost guard in `verify/loadtest.py` can check every target before any request is sent, and no extra container needs network access to the app. Locust is single-process, so it uses about one core, close to the configured 1 CPU, but that is not enforced. It runs in a child process because it patches the standard library on import, which must not touch the process that drives Docker. One user per request per second is a closed model: once responses take over a second, users fall behind, which is also where the p95 limit is crossed.
 
 **At 100× scale.** A load-generator container with enforced limits inside the run's internal network, and open-loop arrival rates.
+
+## ADR-010: CPU per request is measured under load
+
+**Decision.** After the one-at-a-time measurement, each endpoint is held at a steady rate for 20 s (after Locust's 5 s settle), and the capacity model uses the CPU per request from that hold. The rate is where the one-at-a-time numbers say the busiest container would be 40% busy, capped at 100 rps. Endpoints that would break under 2 rps are not held, because at that rate requests barely overlap. Each container's idle CPU, measured for 10 s just before, is subtracted. A hold with more than 1% errors is not used.
+
+**Alternatives considered.** Keep the one-at-a-time measurement; fit a factor for how early a database saturates; give the database a pinned core instead of a CPU quota.
+
+**Reason.** The first predicted-vs-measured comparison overestimated both database-bound endpoints about three times (221 vs. 62 rps and 178 vs. 62 rps). Holding them at a steady rate, with idle CPU subtracted, showed the database spending 6–8 ms of CPU per request against 4–5 ms one at a time: the app's ~9 pooled connections scan the same table at once, which a sequential measurement never sees. (A first experiment without the idle subtraction put it at 9–18 ms; background work after seeding inflated that.) Light endpoints went the other way: one at a time, each request opened a new connection, while Locust reuses them, so the proxy's cost per request fell from about 1 ms to 0.2 ms. A fitted factor would tune the model to the same apps it is tested on. The 40% rule was fixed before the new runs, from the model's own numbers, not from the load-test results.
+
+**Known gap.** Docker's 1-CPU limit is a quota across all cores: with many database processes running at once the quota runs out early in each 100 ms period and the container stalls for the rest of it. In the same experiment p95 rose steeply from about 50% busy, which a single-server queue does not predict. This change does not model that, and after it the two database-bound endpoints are still predicted 2.0× and 2.6× too high (123 and 160 rps against 62).
+
+**At 100× scale.** Measure at two or three rates and model how CPU per request grows with concurrency.

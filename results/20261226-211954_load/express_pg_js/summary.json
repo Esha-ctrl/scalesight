@@ -1,0 +1,35 @@
+{
+  "endpoints": {
+    "GET /health": {
+      "repeats": 3,
+      "never_broke": 3,
+      "median_rps": null,
+      "min_rps": null,
+      "max_rps": null
+    },
+    "GET /todos": {
+      "repeats": 3,
+      "never_broke": 0,
+      "median_rps": 2,
+      "min_rps": 1,
+      "max_rps": 3
+    },
+    "GET /todos/{id}": {
+      "repeats": 3,
+      "never_broke": 3,
+      "median_rps": null,
+      "min_rps": null,
+      "max_rps": null
+    },
+    "GET /todos/user/{userId}": {
+      "repeats": 3,
+      "never_broke": 3,
+      "median_rps": null,
+      "min_rps": null,
+      "max_rps": null
+    }
+  },
+  "skipped": [
+    "DELETE /todos/{id}: changes data and the manifest gives no request for it"
+  ]
+}

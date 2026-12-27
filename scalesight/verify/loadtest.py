@@ -44,25 +44,29 @@ def check_target(url: str, allowed_ports: set[int]) -> None:
         raise ValueError(f"refusing load-test target {url!r}: only 127.0.0.1/localhost on this run's port")
 
 
+def generator(run: Run, call: Call, rates: list[int], step_seconds: int) -> subprocess.Popen:
+    """Start the load generator: it offers each rate in turn and prints one LoadStep JSON line per rate."""
+    spec = {
+        "url": run.base_url + call.path,
+        "allowed_ports": [run.port],
+        "method": call.method,
+        "body": call.body,
+        "targets": rates,
+        "step_seconds": step_seconds,
+        "settle_seconds": config.STEP_SETTLE_S,
+    }
+    # -W ignore: Locust's dependencies print deprecation warnings that would bury the step lines.
+    command = [sys.executable, "-W", "ignore", "-m", "scalesight.verify.loadtest", json.dumps(spec)]
+    return subprocess.Popen(command, stdout=subprocess.PIPE, text=True, cwd=PROJECT_ROOT)
+
+
 def load_test(
     run: Run, call: Call, data_size: int, repeat: int, step_seconds: int = config.STEP_SECONDS
 ) -> LoadTest:
     """Offer rising request rates to one endpoint until it breaks, the generator saturates or MAX_RPS."""
-    url = run.base_url + call.path
-    spec = {
-        "url": url,
-        "allowed_ports": [run.port],
-        "method": call.method,
-        "body": call.body,
-        "targets": targets(),
-        "step_seconds": step_seconds,
-        "settle_seconds": config.STEP_SETTLE_S,
-    }
     restarts = run.app_restarts()
     steps, stopped, breaking = [], "max_rps", None
-    # -W ignore: Locust's dependencies print deprecation warnings that would bury the step lines.
-    command = [sys.executable, "-W", "ignore", "-m", "scalesight.verify.loadtest", json.dumps(spec)]
-    with subprocess.Popen(command, stdout=subprocess.PIPE, text=True, cwd=PROJECT_ROOT) as child:
+    with generator(run, call, targets(), step_seconds) as child:
         try:
             for line in child.stdout:
                 step = LoadStep.model_validate_json(line)
@@ -81,7 +85,7 @@ def load_test(
         finally:
             child.terminate()
     if not steps:
-        raise RuntimeError(f"load generator failed for {url} (exit {child.returncode})")
+        raise RuntimeError(f"load generator failed for {call.path} (exit {child.returncode})")
     return LoadTest(
         endpoint=call.endpoint,
         url=call.path,

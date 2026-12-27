@@ -3,8 +3,8 @@ import math
 import pytest
 
 from scalesight import config
-from scalesight.models import CodeRef, Finding, Service, Trace, TracedQuery
-from scalesight.predict.capacity import P95_PER_MEAN, breaking_rps, predict
+from scalesight.models import CodeRef, Finding, HeldLoad, Service, Trace, TracedQuery
+from scalesight.predict.capacity import P95_PER_MEAN, breaking_rps, hold_rate, predict
 
 
 def p95_ms(rate, latency_ms, service_ms):
@@ -87,3 +87,48 @@ def test_without_growth_terms_or_for_possible_findings_nothing_grows():
     possible = finding("unbounded_query", "GET /items", "items", confidence="possible")
     assert predict(base, [possible], 100_000).latency_ms == 30
     assert math.isclose(predict(base, [unbounded], 1_000).latency_ms, 30)
+
+
+def service(latency, cpu):
+    return Service(samples=100, median_latency_ms=latency, cpu_ms=cpu)
+
+
+@pytest.mark.parametrize(
+    ("latency", "cpu", "rate"),
+    [
+        (10, {"app": 2.0, "db": 10.0, "proxy": 1.0}, 40),  # 40% of 1000 / 10 ms
+        (10, {"app": 2.0, "db": 1.0, "proxy": 1.0}, 100),  # 200 rps, capped
+        (10, {"app": 2.0, "db": 1.0, "proxy": 5.0}, 40),  # the proxy's half CPU makes 5 ms count as 10
+        (200, {"app": 199.0, "db": 1.0, "proxy": 1.0}, 2),  # breaks at just over 2 rps
+        (400, {"app": 350.0, "db": 1.0, "proxy": 1.0}, None),  # too slow alone: nothing would overlap
+    ],
+)
+def test_hold_rate_aims_at_the_busy_share_up_to_the_cap(latency, cpu, rate):
+    assert hold_rate(service(latency, cpu)) == rate
+
+
+def held(cpu, error_rate=0.0):
+    return HeldLoad(
+        offered_rps=40,
+        achieved_rps=40.0,
+        p95_ms=50.0,
+        error_rate=error_rate,
+        cpu_ms=cpu,
+        idle_cpu_ms_per_s={},
+    )
+
+
+def test_cpu_under_load_replaces_one_at_a_time_cpu():
+    base = trace("GET /orders", 10, {"app": 2.0, "db": 4.0, "proxy": 1.0})
+    base.service.load = held({"app": 2.0, "db": 12.0, "proxy": 1.0})
+    result = predict(base, [], 1_000)
+    assert (result.cpu_from, result.bottleneck, result.service_ms) == ("load", "db", 12.0)
+    assert result.latency_ms == 10  # one request alone is as fast as measured; load adds only queueing
+    assert result.breaking_rps == pytest.approx(breaking_rps(10, 12))
+
+
+def test_a_hold_with_errors_is_not_used():
+    base = trace("GET /orders", 10, {"app": 2.0, "db": 4.0, "proxy": 1.0})
+    base.service.load = held({"app": 0.1, "db": 0.1, "proxy": 0.1}, error_rate=0.5)
+    result = predict(base, [], 1_000)
+    assert (result.cpu_from, result.service_ms) == ("one_at_a_time", 4.0)

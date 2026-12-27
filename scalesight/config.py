@@ -36,6 +36,15 @@ REQUEST_TIMEOUT_S = 60
 # (fewer if they take longer than SERVICE_SECONDS; the first calls run slower while Node compiles).
 SERVICE_SAMPLES = 100
 SERVICE_SECONDS = 15
+# Service time under load (docs/design.md, ADR-010): each endpoint is held for HOLD_SECONDS at the rate
+# where its one-at-a-time CPU says the busiest container would be HOLD_BUSY busy, at most HOLD_MAX_RPS;
+# endpoints that would break under HOLD_MIN_RPS are not held. Idle CPU, measured for IDLE_SECONDS just
+# before, is subtracted.
+HOLD_BUSY = 0.4
+HOLD_MIN_RPS = 2
+HOLD_MAX_RPS = 100
+HOLD_SECONDS = 20
+IDLE_SECONDS = 10
 
 
 # Load tests. An endpoint breaks at the first step whose p95 or error rate is over the limit.

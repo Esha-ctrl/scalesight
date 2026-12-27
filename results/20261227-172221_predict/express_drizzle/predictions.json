@@ -1,0 +1,325 @@
+{
+  "traces": "results\\20261227-170326_trace\\express_drizzle",
+  "predictions": [
+    {
+      "endpoint": "GET /healthz",
+      "data_size": 1000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 3.5608999896794558,
+      "cpu_ms": {
+        "app": 0.14217959067980968,
+        "db": 0.00399197307228944,
+        "proxy": 0.15129122017367197
+      },
+      "cpu_from": "load",
+      "bottleneck": "proxy",
+      "service_ms": 0.30258244034734394,
+      "breaking_rps": 3301.8591815671975
+    },
+    {
+      "endpoint": "GET /api/v1/posts",
+      "data_size": 1000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 6.057450082153082,
+      "cpu_ms": {
+        "app": 0.7071481880601459,
+        "db": 0.24985878327222075,
+        "proxy": 0.18338195368810367
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 0.7071481880601459,
+      "breaking_rps": 1411.0862232516802
+    },
+    {
+      "endpoint": "GET /api/v1/posts/{slug}",
+      "data_size": 1000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 5.509449983946979,
+      "cpu_ms": {
+        "app": 0.8537246224131264,
+        "db": 0.48341814268527844,
+        "proxy": 0.17124087210497035
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 0.8537246224131264,
+      "breaking_rps": 1168.2997868433722
+    },
+    {
+      "endpoint": "GET /api/v1/users",
+      "data_size": 1000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 6.518149981275202,
+      "cpu_ms": {
+        "app": 3.3268759851823115,
+        "db": 0.6760498021056593,
+        "proxy": 0.33797599337784173
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 3.3268759851823115,
+      "breaking_rps": 297.5576408211385
+    },
+    {
+      "endpoint": "GET /api/v1/users/{id}/posts",
+      "data_size": 1000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 4.724300000816584,
+      "cpu_ms": {
+        "app": 0.6049969187371013,
+        "db": 0.37728899508895913,
+        "proxy": 0.17494377818208642
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 0.6049969187371013,
+      "breaking_rps": 1649.8678177051731
+    },
+    {
+      "endpoint": "GET /healthz",
+      "data_size": 100000,
+      "from_size": 100000,
+      "growth_terms": true,
+      "latency_ms": 3.4987000981345773,
+      "cpu_ms": {
+        "app": 0.24709821471726925,
+        "db": 0.004353654232482611,
+        "proxy": 0.13290822718758855
+      },
+      "cpu_from": "load",
+      "bottleneck": "proxy",
+      "service_ms": 0.2658164543751771,
+      "breaking_rps": 3758.9693226546683
+    },
+    {
+      "endpoint": "GET /api/v1/posts",
+      "data_size": 100000,
+      "from_size": 100000,
+      "growth_terms": true,
+      "latency_ms": 5.008449894376099,
+      "cpu_ms": {
+        "app": 0.7184287622453216,
+        "db": 0.3201272205946751,
+        "proxy": 0.18010484320870498
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 0.7184287622453216,
+      "breaking_rps": 1388.8917207888157
+    },
+    {
+      "endpoint": "GET /api/v1/posts/{slug}",
+      "data_size": 100000,
+      "from_size": 100000,
+      "growth_terms": true,
+      "latency_ms": 5.090899998322129,
+      "cpu_ms": {
+        "app": 0.8177696109215867,
+        "db": 0.47159391344629603,
+        "proxy": 0.1621072326945737
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 0.8177696109215867,
+      "breaking_rps": 1219.8037206276783
+    },
+    {
+      "endpoint": "GET /api/v1/users",
+      "data_size": 100000,
+      "from_size": 100000,
+      "growth_terms": true,
+      "latency_ms": 273.6505001084879,
+      "cpu_ms": {
+        "app": 256.2188333333333,
+        "db": 31.92601851851852,
+        "proxy": 17.185555555555556
+      },
+      "cpu_from": "one_at_a_time",
+      "bottleneck": "app",
+      "service_ms": 256.2188333333333,
+      "breaking_rps": 0.7421230395601929
+    },
+    {
+      "endpoint": "GET /api/v1/users/{id}/posts",
+      "data_size": 100000,
+      "from_size": 100000,
+      "growth_terms": true,
+      "latency_ms": 9.42255009431392,
+      "cpu_ms": {
+        "app": 0.7950548028022983,
+        "db": 7.915872552295689,
+        "proxy": 0.1891111096399485
+      },
+      "cpu_from": "load",
+      "bottleneck": "db",
+      "service_ms": 7.915872552295689,
+      "breaking_rps": 123.31914625257798
+    },
+    {
+      "endpoint": "GET /healthz",
+      "data_size": 100000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 3.5608999896794558,
+      "cpu_ms": {
+        "app": 0.14217959067980968,
+        "db": 0.00399197307228944,
+        "proxy": 0.15129122017367197
+      },
+      "cpu_from": "load",
+      "bottleneck": "proxy",
+      "service_ms": 0.30258244034734394,
+      "breaking_rps": 3301.8591815671975
+    },
+    {
+      "endpoint": "GET /healthz",
+      "data_size": 100000,
+      "from_size": 1000,
+      "growth_terms": false,
+      "latency_ms": 3.5608999896794558,
+      "cpu_ms": {
+        "app": 0.14217959067980968,
+        "db": 0.00399197307228944,
+        "proxy": 0.15129122017367197
+      },
+      "cpu_from": "load",
+      "bottleneck": "proxy",
+      "service_ms": 0.30258244034734394,
+      "breaking_rps": 3301.8591815671975
+    },
+    {
+      "endpoint": "GET /api/v1/posts",
+      "data_size": 100000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 6.057450082153082,
+      "cpu_ms": {
+        "app": 0.7071481880601459,
+        "db": 0.24985878327222075,
+        "proxy": 0.18338195368810367
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 0.7071481880601459,
+      "breaking_rps": 1411.0862232516802
+    },
+    {
+      "endpoint": "GET /api/v1/posts",
+      "data_size": 100000,
+      "from_size": 1000,
+      "growth_terms": false,
+      "latency_ms": 6.057450082153082,
+      "cpu_ms": {
+        "app": 0.7071481880601459,
+        "db": 0.24985878327222075,
+        "proxy": 0.18338195368810367
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 0.7071481880601459,
+      "breaking_rps": 1411.0862232516802
+    },
+    {
+      "endpoint": "GET /api/v1/posts/{slug}",
+      "data_size": 100000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 5.509449983946979,
+      "cpu_ms": {
+        "app": 0.8537246224131264,
+        "db": 0.48341814268527844,
+        "proxy": 0.17124087210497035
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 0.8537246224131264,
+      "breaking_rps": 1168.2997868433722
+    },
+    {
+      "endpoint": "GET /api/v1/posts/{slug}",
+      "data_size": 100000,
+      "from_size": 1000,
+      "growth_terms": false,
+      "latency_ms": 5.509449983946979,
+      "cpu_ms": {
+        "app": 0.8537246224131264,
+        "db": 0.48341814268527844,
+        "proxy": 0.17124087210497035
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 0.8537246224131264,
+      "breaking_rps": 1168.2997868433722
+    },
+    {
+      "endpoint": "GET /api/v1/users",
+      "data_size": 100000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 436.2674262671906,
+      "cpu_ms": {
+        "app": 332.68759851823114,
+        "db": 67.60498021056594,
+        "proxy": 33.79759933778417
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 332.68759851823114,
+      "breaking_rps": 0.0
+    },
+    {
+      "endpoint": "GET /api/v1/users",
+      "data_size": 100000,
+      "from_size": 1000,
+      "growth_terms": false,
+      "latency_ms": 6.518149981275202,
+      "cpu_ms": {
+        "app": 3.3268759851823115,
+        "db": 0.6760498021056593,
+        "proxy": 0.33797599337784173
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 3.3268759851823115,
+      "breaking_rps": 297.5576408211385
+    },
+    {
+      "endpoint": "GET /api/v1/users/{id}/posts",
+      "data_size": 100000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 42.075910514623544,
+      "cpu_ms": {
+        "app": 0.6049969187371013,
+        "db": 37.728899508895914,
+        "proxy": 0.17494377818208642
+      },
+      "cpu_from": "load",
+      "bottleneck": "db",
+      "service_ms": 37.728899508895914,
+      "breaking_rps": 23.46962234373719
+    },
+    {
+      "endpoint": "GET /api/v1/users/{id}/posts",
+      "data_size": 100000,
+      "from_size": 1000,
+      "growth_terms": false,
+      "latency_ms": 4.724300000816584,
+      "cpu_ms": {
+        "app": 0.6049969187371013,
+        "db": 0.37728899508895913,
+        "proxy": 0.17494377818208642
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 0.6049969187371013,
+      "breaking_rps": 1649.8678177051731
+    }
+  ]
+}
