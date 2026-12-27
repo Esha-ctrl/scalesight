@@ -193,7 +193,7 @@ def test_estimate_counts_only_uncached_calls(cache, monkeypatch):
     client = SimpleNamespace(messages=FakeMessages(answer()))
     llm.explain(finding([]), SENT, client, "model-x")
     other = SENT | {"evidence": {"calls": 9}}
-    calls, tokens, cost = llm.estimate(client, "model-x", [SENT, other])
+    calls, tokens, cost = llm.estimate(client, "model-x", llm.SYSTEM, [llm.message(SENT), llm.message(other)])
     assert (calls, tokens) == (1, 1_000)
     assert cost == pytest.approx((1_000 * 4.0 + config.LLM_EXPECTED_OUTPUT_TOKENS * 20.0) / 1e6)
 

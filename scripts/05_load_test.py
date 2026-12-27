@@ -14,12 +14,10 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-import yaml
-
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from scalesight import config  # noqa: E402
+from scalesight import benchmark, config  # noqa: E402
 from scalesight.discover import discover  # noqa: E402
 from scalesight.models import LoadTest  # noqa: E402
 from scalesight.trace.docker_runner import Run, run_spec  # noqa: E402
@@ -34,14 +32,14 @@ def main() -> None:
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     parser.add_argument(
-        "apps", nargs="*", type=Path, help="app folders (default: every app in benchmark/apps)"
+        "apps", nargs="*", type=Path, help="app folders (default: every app with a benchmark manifest)"
     )
     parser.add_argument("--size", type=int, default=config.LOAD_DATA_SIZE, help="rows per table")
     parser.add_argument("--repeats", type=int, default=config.LOAD_REPEATS)
     parser.add_argument("--step-seconds", type=int, default=config.STEP_SECONDS)
     parser.add_argument("--resume", type=Path, help="results folder of an earlier run to continue")
     args = parser.parse_args()
-    apps = args.apps or sorted(p for p in (ROOT / "benchmark" / "apps").iterdir() if p.is_dir())
+    apps = args.apps or [benchmark.folder(m) for m in benchmark.every()]
     out = args.resume or ROOT / "results" / f"{datetime.now():%Y%m%d-%H%M%S}_load"
     out.mkdir(parents=True, exist_ok=True)
     settings = {
@@ -72,10 +70,9 @@ def main() -> None:
             else []
         )
         done = {(t.endpoint, t.repeat) for t in tests}
-        manifest = ROOT / "benchmark" / "manifests" / f"{app_dir.name}.yaml"
-        details = yaml.safe_load(manifest.read_text(encoding="utf-8")) if manifest.is_file() else {}
-        with Run(app_dir, run_spec(app_dir, app.stack, details.get("run"))) as run:
-            chosen, skipped = calls(app, seed(run, args.size), run, details.get("requests", {}))
+        details = benchmark.load(app_dir)
+        with Run(app_dir, run_spec(app_dir, app.stack, details and details.run)) as run:
+            chosen, skipped = calls(app, seed(run, args.size), run, details.requests if details else {})
             for call in list(chosen):
                 status, _ = send(call.method, run.base_url + call.path, call.body)
                 if not 0 < status < 400:

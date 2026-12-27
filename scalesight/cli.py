@@ -23,11 +23,14 @@ from scalesight.discover import discover
 from scalesight.explain.llm import (
     PROMPT_VERSION,
     ROOT,
+    SYSTEM,
+    check_budget,
     client_and_model,
     env_values,
-    estimate,
     explain,
+    message,
     request,
+    spent,
 )
 from scalesight.models import AppMap, Explanation, Finding, Prediction, Trace
 from scalesight.report.render import render
@@ -79,42 +82,21 @@ def explain_all(
     reviewed: list[Reviewed], spend_over_budget: bool
 ) -> tuple[list[dict[int, Explanation]], dict]:
     client, model = client_and_model()
-    if model not in config.LLM_PRICES:
-        raise SystemExit(f"No price for {model} in config.LLM_PRICES, so the cost cannot be estimated.")
     work = []
     for number, item in enumerate(reviewed):
         secrets = env_values(item.app_dir)
         for index, finding in enumerate(item.findings):
-            work.append(
-                (
-                    number,
-                    index,
-                    finding,
-                    request(finding, item.app_dir, capacity_evidence(finding, item), secrets),
-                )
-            )
-    calls, tokens, cost = estimate(client, model, [sent for *_, sent in work])
-    print(
-        f"{len(work)} findings, {calls} not cached: {tokens:,} input tokens, about ${cost:.2f} with {model}"
-    )
-    if cost > config.LLM_BUDGET_USD and not spend_over_budget:
-        raise SystemExit(
-            f"That is over the ${config.LLM_BUDGET_USD:.2f} budget: rerun with --yes once it is agreed."
-        )
+            sent = request(finding, item.app_dir, capacity_evidence(finding, item), secrets)
+            work.append((number, index, finding, sent))
+    check_budget(client, model, SYSTEM, [message(sent) for *_, sent in work], spend_over_budget)
     results: list[dict[int, Explanation]] = [{} for _ in reviewed]
-    spent = {"api_calls": 0, "input_tokens": 0, "output_tokens": 0}
+    usages = []
     for number, index, finding, sent in tqdm(work, desc="explaining", unit="finding"):
-        explanation, usage = explain(finding, sent, client, model)
-        results[number][index] = explanation
-        spent["api_calls"] += bool(usage["input_tokens"])
-        spent["input_tokens"] += usage["input_tokens"]
-        spent["output_tokens"] += usage["output_tokens"]
-    price_in, price_out = config.LLM_PRICES[model]
-    spent["cost_usd"] = round(
-        (spent["input_tokens"] * price_in + spent["output_tokens"] * price_out) / 1e6, 4
-    )
-    print(f"spent: {spent}")
-    return results, {"model": model, "prompt_version": PROMPT_VERSION, "effort": config.LLM_EFFORT} | spent
+        results[number][index], usage = explain(finding, sent, client, model)
+        usages.append(usage)
+    used = spent(model, usages)
+    print(f"spent: {used}")
+    return results, {"model": model, "prompt_version": PROMPT_VERSION, "effort": config.LLM_EFFORT} | used
 
 
 def main() -> None:

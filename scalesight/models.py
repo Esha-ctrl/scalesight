@@ -2,7 +2,7 @@
 
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, model_validator
 
 
 class CodeRef(BaseModel):
@@ -221,3 +221,69 @@ class Explanation(BaseModel):
     output: LLMExplanation | None  # None: no usable answer (see error)
     ungrounded: list[str] = []  # sentences citing no code line or evidence field that was sent
     error: str | None = None
+
+
+Problem = Literal[
+    "n_plus_one",
+    "missing_index",
+    "unbounded_query",
+    "over_fetching",
+    "no_cache",
+    "connection_per_request",
+    "slow_external_call",
+    "no_rate_limit",
+    "no_retry",
+    "no_backup",
+]
+
+
+class Label(BaseModel):
+    """A problem confirmed by hand in a benchmark app: the ground truth reviewers are scored against."""
+
+    problem: Problem
+    endpoint: str  # "GET /api/orders", or "(whole app)"
+    origin: Literal["planted", "natural"]
+    confirmed_by: str  # what was read and measured to confirm it
+    code_refs: list[CodeRef] = []
+
+
+class Source(BaseModel):
+    kind: Literal["generated", "repo"]
+    licence: str
+    tool: str | None = None  # generated: Cursor, Claude Code or Bolt, with version and model
+    prompt: str | None = None  # generated: file in benchmark/prompts
+    url: str | None = None  # repo
+    commit: str | None = None  # repo: the exact commit downloaded
+
+
+class Manifest(BaseModel):
+    """benchmark/manifests/<app>.yaml. An app from benchmark/apps has a source; a paired variant
+    instead names its base app and the patch that makes it, and is built in benchmark/variants."""
+
+    app: str
+    source: Source | None = None
+    base: str | None = None
+    patch: str | None = None  # file in benchmark/patches
+    run: dict = {}  # overrides of the detected install, build, start and migrate commands
+    requests: dict[str, dict] = {}  # request to send to an endpoint that changes data
+    problems: list[Label] = []
+
+    @model_validator(mode="after")
+    def source_or_base(self) -> "Manifest":
+        if (self.source is None) == (self.base is None) or (self.base is None) != (self.patch is None):
+            raise ValueError("give either source, or base and patch")
+        return self
+
+
+class BaselineFinding(BaseModel):
+    problem: Problem
+    endpoint: str  # copied from the endpoint list given, or "(whole app)"
+    file: str
+    line: int
+    reason: str
+
+
+class BaselineReview(BaseModel):
+    """What the LLM-only reviewer returns for one app."""
+
+    findings: list[BaselineFinding]

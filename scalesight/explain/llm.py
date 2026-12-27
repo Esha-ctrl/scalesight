@@ -11,6 +11,7 @@ import os
 import re
 from collections.abc import Iterable
 from pathlib import Path
+from typing import TypeVar
 
 import anthropic
 import pydantic
@@ -19,6 +20,7 @@ from dotenv import load_dotenv
 from scalesight import config
 from scalesight.models import Explanation, Finding, LLMExplanation
 
+T = TypeVar("T", bound=pydantic.BaseModel)
 ROOT = Path(__file__).resolve().parents[2]
 CACHE = ROOT / "data" / "llm_cache"
 PROMPT_VERSION = "explain_v1"
@@ -71,6 +73,11 @@ def env_values(app_dir: Path) -> set[str]:
     return values
 
 
+def numbered_lines(lines: list[str], start: int, end: int) -> str:
+    """Lines start..end (counted from 1), each prefixed with its number, as sent to the model."""
+    return "\n".join(f"{n} | {lines[n - 1]}" for n in range(start, end + 1))
+
+
 def request(finding: Finding, app_dir: Path, extra_evidence: dict, secrets: set[str]) -> dict:
     """The JSON object sent about one finding."""
     code = []
@@ -81,7 +88,7 @@ def request(finding: Finding, app_dir: Path, extra_evidence: dict, secrets: set[
             continue
         lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
         start, end = max(1, ref.start_line - CONTEXT_LINES), min(len(lines), ref.end_line + CONTEXT_LINES)
-        numbered = "\n".join(f"{n} | {lines[n - 1]}" for n in range(start, end + 1))
+        numbered = numbered_lines(lines, start, end)
         code.append(
             {"file": ref.file, "start_line": start, "end_line": end, "code": redact(numbered, secrets)}
         )
@@ -126,14 +133,14 @@ def client_and_model() -> tuple[anthropic.Anthropic, str]:
     load_dotenv(ROOT / ".env")
     key, model = os.environ.get("LLM_API_KEY"), os.environ.get("LLM_MODEL")
     if not key or not model:
-        raise SystemExit(
-            "Set LLM_API_KEY and LLM_MODEL in .env (copy .env.example) to generate explanations."
-        )
+        raise SystemExit("Set LLM_API_KEY and LLM_MODEL in .env (copy .env.example) to call the LLM.")
+    if model not in config.LLM_PRICES:
+        raise SystemExit(f"No price for {model} in config.LLM_PRICES, so the cost cannot be estimated.")
     return anthropic.Anthropic(api_key=key), model
 
 
-def cache_path(model: str, content: str) -> Path:
-    key = hashlib.sha256("\n".join((model, SYSTEM, content)).encode()).hexdigest()
+def cache_path(model: str, system: str, content: str) -> Path:
+    key = hashlib.sha256("\n".join((model, system, content)).encode()).hexdigest()
     return CACHE / f"{key}.json"
 
 
@@ -141,50 +148,86 @@ def message(sent: dict) -> str:
     return json.dumps(sent, indent=1, sort_keys=True)  # sorted, so the same finding gives the same cache key
 
 
-def estimate(client: anthropic.Anthropic, model: str, requests: list[dict]) -> tuple[int, int, float]:
+def estimate(
+    client: anthropic.Anthropic, model: str, system: str, contents: list[str]
+) -> tuple[int, int, float]:
     """(uncached calls, their input tokens, estimated USD) before anything is spent; counting is free."""
-    pending = [message(r) for r in requests if not cache_path(model, message(r)).is_file()]
+    pending = [c for c in contents if not cache_path(model, system, c).is_file()]
     tokens = sum(
         client.messages.count_tokens(
-            model=model, system=SYSTEM, messages=[{"role": "user", "content": c}]
+            model=model, system=system, messages=[{"role": "user", "content": c}]
         ).input_tokens
         for c in pending
     )
+    return len(pending), tokens, cost_usd(model, tokens, len(pending) * config.LLM_EXPECTED_OUTPUT_TOKENS)
+
+
+def cost_usd(model: str, input_tokens: int, output_tokens: int) -> float:
     price_in, price_out = config.LLM_PRICES[model]
-    cost = (tokens * price_in + len(pending) * config.LLM_EXPECTED_OUTPUT_TOKENS * price_out) / 1e6
-    return len(pending), tokens, cost
+    return (input_tokens * price_in + output_tokens * price_out) / 1e6
+
+
+def check_budget(
+    client: anthropic.Anthropic, model: str, system: str, contents: list[str], over_budget_agreed: bool
+) -> None:
+    """Print the estimate and stop if it is over config.LLM_BUDGET_USD and not agreed (--yes)."""
+    calls, tokens, cost = estimate(client, model, system, contents)
+    print(
+        f"{len(contents)} requests, {calls} not cached: {tokens:,} input tokens, about ${cost:.2f}, {model}"
+    )
+    if cost > config.LLM_BUDGET_USD and not over_budget_agreed:
+        raise SystemExit(
+            f"That is over the ${config.LLM_BUDGET_USD:.2f} budget: rerun with --yes once it is agreed."
+        )
+
+
+def spent(model: str, usages: list[dict]) -> dict:
+    """What a run's calls used; cached answers count as no call."""
+    input_tokens, output_tokens = (sum(u[key] for u in usages) for key in ("input_tokens", "output_tokens"))
+    return {
+        "api_calls": sum(bool(u["input_tokens"]) for u in usages),
+        "input_tokens": input_tokens,
+        "output_tokens": output_tokens,
+        "cost_usd": round(cost_usd(model, input_tokens, output_tokens), 4),
+    }
+
+
+def ask(
+    system: str, content: str, schema: type[T], client: anthropic.Anthropic, model: str
+) -> tuple[T | None, str | None, dict]:
+    """(answer, error, token usage) for one request, from the cache or one API call. Only usable
+    answers are cached, so a rerun tries again after a refusal or an off-schema answer."""
+    cached = cache_path(model, system, content)
+    usage = {"input_tokens": 0, "output_tokens": 0}
+    if cached.is_file():
+        return schema.model_validate_json(cached.read_text(encoding="utf-8")), None, usage
+    try:
+        response = client.messages.parse(
+            model=model,
+            max_tokens=config.LLM_MAX_TOKENS,
+            system=system,
+            messages=[{"role": "user", "content": content}],
+            output_config={"effort": config.LLM_EFFORT},
+            output_format=schema,
+        )
+    except (pydantic.ValidationError, json.JSONDecodeError) as error:  # output cut off or off-schema
+        return None, f"unusable answer: {error.__class__.__name__}", usage
+    usage = {"input_tokens": response.usage.input_tokens, "output_tokens": response.usage.output_tokens}
+    if response.stop_reason != "end_turn" or response.parsed_output is None:
+        return None, f"no usable answer: {response.stop_reason}", usage  # e.g. refusal
+    CACHE.mkdir(parents=True, exist_ok=True)
+    cached.write_text(response.parsed_output.model_dump_json(indent=1), encoding="utf-8")
+    return response.parsed_output, None, usage
 
 
 def explain(
     finding: Finding, sent: dict, client: anthropic.Anthropic, model: str
 ) -> tuple[Explanation, dict]:
     """The explanation of one finding, from the cache or one API call, and that call's token usage."""
-    content = message(sent)
-    cached = cache_path(model, content)
-    usage = {"input_tokens": 0, "output_tokens": 0}
-    result = Explanation(finding=finding, model=model, prompt_version=PROMPT_VERSION, output=None)
-    if cached.is_file():
-        result.output = LLMExplanation.model_validate_json(cached.read_text(encoding="utf-8"))
-    else:
-        try:
-            response = client.messages.parse(
-                model=model,
-                max_tokens=config.LLM_MAX_TOKENS,
-                system=SYSTEM,
-                messages=[{"role": "user", "content": content}],
-                output_config={"effort": config.LLM_EFFORT},
-                output_format=LLMExplanation,
-            )
-        except (pydantic.ValidationError, json.JSONDecodeError) as error:  # output cut off or off-schema
-            result.error = f"unusable answer: {error.__class__.__name__}"
-            return result, usage
-        usage = {"input_tokens": response.usage.input_tokens, "output_tokens": response.usage.output_tokens}
-        if response.stop_reason != "end_turn" or response.parsed_output is None:
-            # e.g. refusal or schema_enforcement_failed; not cached, so a rerun tries again
-            result.error = f"no usable answer: {response.stop_reason}"
-            return result, usage
-        result.output = response.parsed_output
-        CACHE.mkdir(parents=True, exist_ok=True)
-        cached.write_text(result.output.model_dump_json(indent=1), encoding="utf-8")
-    result.ungrounded = ungrounded(result.output, sent)
+    output, error, usage = ask(SYSTEM, message(sent), LLMExplanation, client, model)
+    result = Explanation(
+        finding=finding, model=model, prompt_version=PROMPT_VERSION, output=output, error=error
+    )
+    if output:
+        result.ungrounded = ungrounded(output, sent)
     return result, usage

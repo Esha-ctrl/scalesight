@@ -132,3 +132,13 @@
 **Reason.** Current models reject a temperature setting, so the same request can be worded differently on a new call; caching every answer makes reruns return exactly the same text, which is what the evaluation needs. Building the explanation from cited sentences makes the grounding check exact rather than a guess about which parts of free text are claims. The model is fixed for the whole study and recorded with every explanation, so a refused request is reported as not explained rather than answered by a different model. The prompt version is part of every record; changing the prompt means a new version file.
 
 **At 100× scale.** Use the Message Batches API at half the price, and cache the shared system prompt.
+
+## ADR-013: Benchmark manifests, paired variants and the LLM-only baseline
+
+**Decision.** Each benchmark app has a YAML manifest checked by a pydantic model: where it came from, the requests to send to endpoints that change data, and its labels (problem, endpoint, planted or natural, how it was confirmed). A paired variant is a manifest that names a base app and a patch; it is built once as a copy in `benchmark/variants`, so the original is never changed, and a patch that does not apply leaves no copy behind. Labels are frozen by recording a hash of all of them; scoring refuses to run if the labels are not frozen or have changed since. Generated apps come from five fixed prompts that describe the product and the stack and nothing about performance; they ask for no login, so every endpoint can be called by the tracer, and spread the stacks over Next.js route handlers, Next.js API routes and Express with Prisma, Drizzle and `pg`. The LLM-only baseline gets the app's whole back-end code with numbered lines and secrets redacted, the same ten problem definitions the labels use, and the list of the app's endpoints, and must name each problem's endpoint from that list.
+
+**Alternatives considered.** Labels kept in a spreadsheet; variants as full hand-made copies; letting the baseline name endpoints freely and matching them afterwards.
+
+**Reason.** One file per app keeps the labels next to what is needed to run it, and the hash makes "frozen before results" checkable instead of a promise. Patches keep each variant's difference small and reviewable. Giving the baseline the endpoint list means both reviewers are scored on the same names; it also gives the baseline the result of ScaleSight's discovery, which can only help it, so the comparison does not favour ScaleSight.
+
+**At 100× scale.** Generate the variants' patches from templates per problem and stack, and have two people label each app independently, reporting their agreement.
