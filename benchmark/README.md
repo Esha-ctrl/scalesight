@@ -62,7 +62,7 @@ problems:                  # the labels
     code_refs: [{file: src/orders.ts, start_line: 28, end_line: 34}]
 ```
 
-The ten problems are defined in `scalesight/explain/prompts/baseline_v1.md`; labels use the same definitions. Labels are frozen with `python scripts/01_prepare_benchmark.py --freeze` before ScaleSight or the LLM-only baseline is scored on them. Changing a label after that needs agreement.
+The ten problems are defined in `scalesight/explain/prompts/baseline_v1.md`; labels use the same definitions. Labels come from reading the code only: candidates are drafted from the code without running ScaleSight on the app, and each is confirmed or rejected by hand. Trace and load-test results never add, remove or change a label. A planted problem is labelled by its patch. Labels are frozen with `python scripts/01_prepare_benchmark.py --freeze` before ScaleSight or the LLM-only baseline is scored on them. Changing a label after that needs agreement.
 
 ## Paired variants
 
