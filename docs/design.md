@@ -122,3 +122,13 @@
 **Reason.** Running containers have no network and outside services are not stubbed, so the three outside-call problems are checked from the code only and are not counted as load-verified. The rules are simple on purpose: each one can be explained in a sentence and tested on a small example. Known gaps: any loop around a `try` counts as a retry, even a loop over items; a rate-limit package is not checked to cover the route; caching is judged by signs, not by whether the cache is ever hit.
 
 **At 100× scale.** Follow calls into packages, recognise more SDKs from a maintained list, and stub outside services so the wait and the failure can be measured.
+
+## ADR-012: LLM explanations are grounded, cached and use no temperature setting
+
+**Decision.** Each finding is explained by one call to Claude Opus 5.6 (`claude-opus-5-6`, set in `.env` with the key), at effort `medium`, with a structured output: explanation sentences, impact sentences and a fix diff. Only the finding, its code lines (three lines either side) and its evidence are sent, with the endpoint's predicted and measured breaking point added when known. Secrets are redacted first: known key formats, credentials in connection strings, quoted values of names such as `apiKey` or `password`, and every value in the app's `.env` files. Every sentence must cite a code line or evidence field that was sent; any that does not, or cites one that was not, is listed as ungrounded and shown with a warning. Answers are cached on disk under `data/llm_cache/`, keyed by model, prompt and request. The cost is estimated with the free token-counting endpoint before anything is spent, and a run over $2 stops unless confirmed.
+
+**Alternatives considered.** Temperature 0, as first planned; free-text answers checked afterwards; letting the API fall back to another model when a request is refused.
+
+**Reason.** Current models reject a temperature setting, so the same request can be worded differently on a new call; caching every answer makes reruns return exactly the same text, which is what the evaluation needs. Building the explanation from cited sentences makes the grounding check exact rather than a guess about which parts of free text are claims. The model is fixed for the whole study and recorded with every explanation, so a refused request is reported as not explained rather than answered by a different model. The prompt version is part of every record; changing the prompt means a new version file.
+
+**At 100× scale.** Use the Message Batches API at half the price, and cache the shared system prompt.

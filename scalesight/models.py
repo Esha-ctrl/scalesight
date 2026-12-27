@@ -199,3 +199,25 @@ class Prediction(BaseModel):
     bottleneck: str  # the role whose CPU share per request is largest
     service_ms: float  # the bottleneck's CPU per request divided by its CPU limit
     breaking_rps: float  # 0: over the p95 limit even with no queueing
+
+
+class Sentence(BaseModel):
+    text: str
+    sources: list[str]  # "code:<file>:<line>" or "evidence:<dotted.path>"
+
+
+class LLMExplanation(BaseModel):
+    """What the LLM returns for one finding; every sentence names where it comes from."""
+
+    explanation: list[Sentence]  # plain language, for someone who is not an expert
+    impact: list[Sentence]  # what users would notice, and roughly when
+    fix_diff: str  # unified diff against the files shown; empty if the code shown is not enough
+
+
+class Explanation(BaseModel):
+    finding: Finding
+    model: str
+    prompt_version: str
+    output: LLMExplanation | None  # None: no usable answer (see error)
+    ungrounded: list[str] = []  # sentences citing no code line or evidence field that was sent
+    error: str | None = None

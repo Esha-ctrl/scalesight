@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ScaleSight report: {{ app_name }}</title>
+<style>
+body { font-family: system-ui, sans-serif; max-width: 60rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; color: #1f2328; }
+table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.9rem; }
+th, td { border: 1px solid #d0d7de; padding: 0.3rem 0.5rem; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+code, pre { font-family: ui-monospace, monospace; font-size: 0.85rem; }
+pre { background: #f6f8fa; padding: 0.75rem; overflow-x: auto; }
+.finding { border-top: 1px solid #d0d7de; padding-top: 0.5rem; margin-top: 1.5rem; }
+.warning { border-left: 4px solid #bf8700; background: #fff8c5; padding: 0.5rem 1rem; }
+.muted { color: #59636e; font-style: italic; }
+</style>
+</head>
+<body>
+<h1>ScaleSight report: {{ app_name }}</h1>
+<p>{{ stack.frameworks | join(", ") }} with {{ stack.data_access | join(", ") }}. Traced with {{ sizes | map("thousands") | join(", ") }} rows per table.</p>
+<p>This report lists design problems found in the code and measured in traces, and where each endpoint is predicted to slow down under load. It does not say whether the app will cope with real traffic.</p>
+
+<h2>Findings, most serious first</h2>
+{% if rows %}
+<table>
+<tr><th>#</th><th>Problem</th><th>Endpoint</th><th>Confidence</th><th>Checked by</th><th>Predicted breaking point</th></tr>
+{% for row in rows %}
+<tr><td><a href="#f{{ loop.index }}">{{ loop.index }}</a></td><td>{{ row.name }}</td><td><code>{{ row.finding.endpoint }}</code></td><td>{{ row.finding.confidence }}</td><td>{{ row.finding.source }}{{ "" if row.finding.verifiable_by_load else " (not load-tested)" }}</td><td>{{ row.capacity | rps if row.capacity is not none else "-" }}</td></tr>
+{% endfor %}
+</table>
+{% for row in rows %}
+<div class="finding" id="f{{ loop.index }}">
+<h3>{{ loop.index }}. {{ row.name }}: <code>{{ row.finding.endpoint }}</code></h3>
+<p><strong>Confidence:</strong> {{ row.finding.confidence }} ({{ row.finding.source }}).{% if not row.finding.verifiable_by_load %} Checked from the code only, not by a load test.{% endif %}</p>
+{% if row.refs %}
+<p><strong>Code:</strong> {% for ref in row.refs %}<a href="{{ ref.href }}">{{ ref.label }}</a>{{ ", " if not loop.last }}{% endfor %}</p>
+{% endif %}
+{% if row.explanation and row.explanation.output %}
+<p>{% for s in row.explanation.output.explanation %}{{ s.text }} {% endfor %}</p>
+<p><strong>Impact:</strong> {% for s in row.explanation.output.impact %}{{ s.text }} {% endfor %}</p>
+{% if row.explanation.ungrounded %}
+<div class="warning"><strong>Warning: ungrounded.</strong> These sentences cite no code line or evidence field that was given to the model, so treat them with care:
+<ul>{% for text in row.explanation.ungrounded %}<li>{{ text }}</li>{% endfor %}</ul></div>
+{% endif %}
+{% if row.explanation.output.fix_diff %}
+<p><strong>Suggested fix</strong> (not applied or tested):</p>
+<pre>{{ row.explanation.output.fix_diff }}</pre>
+{% endif %}
+<p class="muted">Explained by {{ row.explanation.model }}, prompt {{ row.explanation.prompt_version }}.</p>
+{% elif row.explanation %}
+<p class="muted">Explanation not available: {{ row.explanation.error }}.</p>
+{% elif not row.explained %}
+<p class="muted">No explanation generated for this report.</p>
+{% endif %}
+<details><summary>Evidence</summary><pre>{{ row.evidence }}</pre></details>
+</div>
+{% endfor %}
+{% else %}
+<p>No problems were found by the checks listed in this report. That is not the same as the app having none: see "Not checked".</p>
+{% endif %}
+
+<h2>Predicted and measured breaking points</h2>
+<p>The breaking point is the request rate at which 95% of responses are no longer under 1 second, or more than 1% fail.</p>
+{% if predictions %}
+<table>
+<tr><th>Endpoint</th><th>Rows</th><th>Predicted (rps)</th><th>Bottleneck</th><th>Measured (rps)</th><th>Within 2x</th></tr>
+{% for p in predictions %}
+{% set measured = comparison.get(p.endpoint) %}
+<tr><td><code>{{ p.endpoint }}</code></td><td>{{ p.data_size | thousands }}</td><td>{{ "%.1f" | format(p.breaking_rps) }}</td><td>{{ p.bottleneck }}</td><td>{{ measured.measured if measured else "not load-tested" }}</td><td>{{ ("yes" if measured.within_2x else ("no" if measured.within_2x is false else "cannot tell")) if measured else "-" }}</td></tr>
+{% endfor %}
+</table>
+{% else %}
+<p>No predictions for this report.</p>
+{% endif %}
+
+<h2>Endpoints</h2>
+<table>
+<tr><th>Method</th><th>Path</th><th>Handler</th><th>Queries</th><th>Outside calls</th></tr>
+{% for e in endpoints %}
+<tr><td>{{ e.method }}</td><td><code>{{ e.path }}</code></td><td>{{ e.handler.file }}:{{ e.handler.start_line }}</td><td>{{ e.queries | length }}</td><td>{{ e.external_calls | length }}</td></tr>
+{% endfor %}
+</table>
+
+<h2>Not checked</h2>
+<ul>
+{% for item in not_checked %}
+<li>{{ item }}</li>
+{% endfor %}
+</ul>
+</body>
+</html>

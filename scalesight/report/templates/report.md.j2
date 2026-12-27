@@ -1,0 +1,96 @@
+# ScaleSight report: {{ app_name }}
+
+{{ stack.frameworks | join(", ") }} with {{ stack.data_access | join(", ") }}. Traced with {{ sizes | map("thousands") | join(", ") }} rows per table.
+
+This report lists design problems found in the code and measured in traces, and where each endpoint is predicted to slow down under load. It does not say whether the app will cope with real traffic.
+
+## Findings, most serious first
+
+{% if rows %}
+| # | Problem | Endpoint | Confidence | Checked by | Predicted breaking point |
+|---|---|---|---|---|---|
+{% for row in rows %}
+| {{ loop.index }} | {{ row.name }} | `{{ row.finding.endpoint }}` | {{ row.finding.confidence }} | {{ row.finding.source }}{{ "" if row.finding.verifiable_by_load else " (not load-tested)" }} | {{ row.capacity | rps if row.capacity is not none else "-" }} |
+{% endfor %}
+
+{% for row in rows %}
+### {{ loop.index }}. {{ row.name }}: `{{ row.finding.endpoint }}`
+
+**Confidence:** {{ row.finding.confidence }} ({{ row.finding.source }}).{% if not row.finding.verifiable_by_load %} Checked from the code only, not by a load test.{% endif %}
+
+
+{% if row.refs %}
+**Code:** {% for ref in row.refs %}[{{ ref.label }}]({{ ref.href }}){{ ", " if not loop.last }}{% endfor %}
+
+
+{% endif %}
+{% if row.explanation and row.explanation.output %}
+{% for s in row.explanation.output.explanation %}{{ s.text }} {% endfor %}
+
+**Impact:** {% for s in row.explanation.output.impact %}{{ s.text }} {% endfor %}
+
+{% if row.explanation.ungrounded %}
+> **Warning: ungrounded.** These sentences cite no code line or evidence field that was given to the model, so treat them with care:
+{% for text in row.explanation.ungrounded %}
+> - {{ text }}
+{% endfor %}
+
+{% endif %}
+{% if row.explanation.output.fix_diff %}
+**Suggested fix** (not applied or tested):
+
+```diff
+{{ row.explanation.output.fix_diff.rstrip() }}
+```
+
+{% endif %}
+*Explained by {{ row.explanation.model }}, prompt {{ row.explanation.prompt_version }}.*
+
+{% elif row.explanation %}
+*Explanation not available: {{ row.explanation.error }}.*
+
+{% elif not row.explained %}
+*No explanation generated for this report.*
+
+{% endif %}
+<details><summary>Evidence</summary>
+
+```json
+{{ row.evidence }}
+```
+
+</details>
+
+{% endfor %}
+{% else %}
+No problems were found by the checks listed in this report. That is not the same as the app having none: see "Not checked".
+
+{% endif %}
+## Predicted and measured breaking points
+
+The breaking point is the request rate at which 95% of responses are no longer under 1 second, or more than 1% fail.
+
+{% if predictions %}
+| Endpoint | Rows | Predicted (rps) | Bottleneck | Measured (rps) | Within 2x |
+|---|---|---|---|---|---|
+{% for p in predictions %}
+{% set measured = comparison.get(p.endpoint) %}
+| `{{ p.endpoint }}` | {{ p.data_size | thousands }} | {{ "%.1f" | format(p.breaking_rps) }} | {{ p.bottleneck }} | {{ measured.measured if measured else "not load-tested" }} | {{ ("yes" if measured.within_2x else ("no" if measured.within_2x is false else "cannot tell")) if measured else "-" }} |
+{% endfor %}
+{% else %}
+No predictions for this report.
+{% endif %}
+
+## Endpoints
+
+| Method | Path | Handler | Queries | Outside calls |
+|---|---|---|---|---|
+{% for e in endpoints %}
+| {{ e.method }} | `{{ e.path }}` | {{ e.handler.file }}:{{ e.handler.start_line }} | {{ e.queries | length }} | {{ e.external_calls | length }} |
+{% endfor %}
+
+## Not checked
+
+{% for item in not_checked %}
+- {{ item }}
+{% endfor %}

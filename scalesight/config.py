@@ -71,7 +71,19 @@ LOAD_REPEATS = 3
 LOAD_DATA_SIZE = 100_000
 
 # A step that sends less than this share of its target with healthy latency is limited by the load
-
 # generator, not the app, and ends the test without a breaking point.
 
 GENERATOR_SHORTFALL = 0.8
+
+
+# LLM explanations (docs/design.md, ADR-012). The model and key come from .env.
+LLM_EFFORT = "medium"
+LLM_MAX_TOKENS = 16_000
+LLM_BUDGET_USD = 2.0  # ask before a run expected to cost more
+LLM_EXPECTED_OUTPUT_TOKENS = 3_000  # per call, thinking included; only for the cost estimate
+# USD per million tokens (input, output), from Anthropic's price list on 2026-12-27.
+LLM_PRICES = {
+    "claude-opus-5-6": (4.0, 20.0),
+    "claude-sonnet-5-6": (2.0, 10.0),
+    "claude-haiku-5-5": (0.10, 0.50),
+}
