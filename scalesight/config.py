@@ -83,6 +83,7 @@ LLM_BUDGET_USD = 2.0  # ask before a run expected to cost more
 LLM_EXPECTED_OUTPUT_TOKENS = 3_000  # per call, thinking included; only for the cost estimate
 # USD per million tokens (input, output), from Anthropic's price list on 2026-12-27.
 LLM_PRICES = {
+    "claude-opus-5-5": (4.0, 20.0),
     "claude-opus-5-6": (4.0, 20.0),
     "claude-sonnet-5-6": (2.0, 10.0),
     "claude-haiku-5-5": (0.10, 0.50),
