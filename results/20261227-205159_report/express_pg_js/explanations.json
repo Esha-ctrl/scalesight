@@ -1,0 +1,474 @@
+[
+ {
+  "finding": {
+   "problem": "unbounded_query",
+   "endpoint": "GET /todos",
+   "code_refs": [
+    {
+     "file": "routes/todos.js",
+     "start_line": 9,
+     "end_line": 9
+    }
+   ],
+   "evidence": {
+    "table": "todos",
+    "operation": "select",
+    "filters": [],
+    "trace": {
+     "payload_bytes": {
+      "1000": 115818,
+      "100000": 12179632
+     },
+     "failed_at_sizes": []
+    }
+   },
+   "source": "code+trace",
+   "confidence": "confirmed",
+   "verifiable_by_load": true
+  },
+  "model": "claude-opus-5-5",
+  "prompt_version": "explain_v1",
+  "output": {
+   "explanation": [
+    {
+     "text": "This endpoint loads every todo in the database with one query and sends them all back in a single response, with no limit on how many rows it returns.",
+     "sources": [
+      "code:routes/todos.js:9",
+      "code:routes/todos.js:10"
+     ]
+    },
+    {
+     "text": "As the todos table grows, each request does more work and sends more data, so the endpoint gets slower and heavier with every todo added.",
+     "sources": [
+      "code:routes/todos.js:9",
+      "evidence:trace.payload_bytes"
+     ]
+    },
+    {
+     "text": "The measured response grew from about 116 KB at 1,000 rows to about 12 MB at 100,000 rows, roughly 100 times larger.",
+     "sources": [
+      "evidence:trace.payload_bytes.1000",
+      "evidence:trace.payload_bytes.100000"
+     ]
+    },
+    {
+     "text": "At 100,000 rows the app server itself was the bottleneck, meaning the slow part was the app building and sending the response.",
+     "sources": [
+      "evidence:capacity.bottleneck",
+      "evidence:capacity.rows_per_table"
+     ]
+    }
+   ],
+   "impact": [
+    {
+     "text": "With 100,000 todos, this endpoint handled only about 3 requests per second (measured range 2 to 3) before it broke, so a handful of users opening the list at once would see slow loads or errors.",
+     "sources": [
+      "evidence:capacity.measured_breaking_rps",
+      "evidence:capacity.rows_per_table"
+     ]
+    },
+    {
+     "text": "Each page load would also download about 12 MB, which is slow on mobile connections and keeps growing as more todos are added.",
+     "sources": [
+      "evidence:trace.payload_bytes.100000"
+     ]
+    }
+   ],
+   "fix_diff": "--- a/routes/todos.js\n+++ b/routes/todos.js\n@@ -8,4 +8,6 @@\n router.get(\"/\", async (req, res) => {\n-  const { rows } = await db.query(\"SELECT * FROM todos ORDER BY created_at DESC\");\n+  const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 50, 1), 100);\n+  const offset = Math.max(parseInt(req.query.offset, 10) || 0, 0);\n+  const { rows } = await db.query(\"SELECT * FROM todos ORDER BY created_at DESC LIMIT $1 OFFSET $2\", [limit, offset]);\n   res.json(rows);\n });\n"
+  },
+  "ungrounded": [],
+  "error": null
+ },
+ {
+  "finding": {
+   "problem": "unbounded_query",
+   "endpoint": "GET /todos/user/{userId}",
+   "code_refs": [
+    {
+     "file": "controllers/todos.js",
+     "start_line": 12,
+     "end_line": 12
+    }
+   ],
+   "evidence": {
+    "table": "todos",
+    "operation": "select",
+    "filters": [
+     "user_id"
+    ],
+    "trace": {
+     "payload_bytes": {
+      "1000": 110,
+      "100000": 110
+     },
+     "failed_at_sizes": []
+    }
+   },
+   "source": "code+trace",
+   "confidence": "possible",
+   "verifiable_by_load": true
+  },
+  "model": "claude-opus-5-5",
+  "prompt_version": "explain_v1",
+  "output": {
+   "explanation": [
+    {
+     "text": "This endpoint fetches every todo belonging to one user, newest first, and sends them all back in one response, with no upper limit on how many rows it returns (an 'unbounded query').",
+     "sources": [
+      "code:controllers/todos.js:11",
+      "code:controllers/todos.js:12",
+      "code:controllers/todos.js:13"
+     ]
+    },
+    {
+     "text": "As a user adds more todos, each request makes the database read, and the server send, more and more data, so the response gets slower and heavier over time.",
+     "sources": [
+      "code:controllers/todos.js:11",
+      "code:controllers/todos.js:13"
+     ]
+    },
+    {
+     "text": "In the test, the response stayed at 110 bytes whether the table had 1,000 or 100,000 rows, likely because the tested user owned few todos, so the risk is real but has not yet shown up in measurements.",
+     "sources": [
+      "evidence:trace.payload_bytes.1000",
+      "evidence:trace.payload_bytes.100000"
+     ]
+    }
+   ],
+   "impact": [
+    {
+     "text": "With 100,000 rows in the table, the endpoint held up above 473 requests per second, and the predicted breaking point was about 2,092 requests per second, with the app server as the bottleneck.",
+     "sources": [
+      "evidence:capacity.measured_breaking_rps",
+      "evidence:capacity.predicted_breaking_rps",
+      "evidence:capacity.rows_per_table",
+      "evidence:capacity.bottleneck"
+     ]
+    },
+    {
+     "text": "Users with many todos would see this page load more slowly as their list grows, because every request returns the whole list; the evidence has no number for when this happens.",
+     "sources": [
+      "code:controllers/todos.js:11",
+      "code:controllers/todos.js:13"
+     ]
+    }
+   ],
+   "fix_diff": "--- a/controllers/todos.js\n+++ b/controllers/todos.js\n@@ -10,5 +10,7 @@\n exports.byUser = async (req, res) => {\n-  const sql = `SELECT * FROM todos WHERE user_id = $1 ORDER BY created_at DESC`;\n-  const { rows } = await db.query({ text: sql, values: [req.params.userId] });\n+  const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 50, 1), 100);\n+  const offset = Math.max(parseInt(req.query.offset, 10) || 0, 0);\n+  const sql = `SELECT * FROM todos WHERE user_id = $1 ORDER BY created_at DESC LIMIT $2 OFFSET $3`;\n+  const { rows } = await db.query({ text: sql, values: [req.params.userId, limit, offset] });\n   res.json(rows);\n };\n"
+  },
+  "ungrounded": [],
+  "error": null
+ },
+ {
+  "finding": {
+   "problem": "over_fetching",
+   "endpoint": "GET /todos",
+   "code_refs": [
+    {
+     "file": "routes/todos.js",
+     "start_line": 9,
+     "end_line": 9
+    }
+   ],
+   "evidence": {
+    "table": "todos",
+    "columns": [
+     "id",
+     "user_id",
+     "title",
+     "done",
+     "created_at",
+     "priority"
+    ],
+    "operation": "select",
+    "includes_relations": false,
+    "trace": {
+     "sizes": {
+      "1000": {
+       "payload_bytes": 115818,
+       "rows": 1000,
+       "bytes_per_row": 116
+      },
+      "100000": {
+       "payload_bytes": 12179632,
+       "rows": 100000,
+       "bytes_per_row": 122
+      }
+     }
+    }
+   },
+   "source": "code+trace",
+   "confidence": "possible",
+   "verifiable_by_load": true
+  },
+  "model": "claude-opus-5-5",
+  "prompt_version": "explain_v1",
+  "output": {
+   "explanation": [
+    {
+     "text": "This endpoint asks the database for every todo in the table, newest first, and sends all of them back in one response. There is no limit on how many rows come back.",
+     "sources": [
+      "code:routes/todos.js:9",
+      "code:routes/todos.js:10"
+     ]
+    },
+    {
+     "text": "As the table grows, each request has to load, convert to JSON (the text format sent to the browser) and send more data. This is called over-fetching: sending far more than one screen can show.",
+     "sources": [
+      "code:routes/todos.js:9",
+      "evidence:problem"
+     ]
+    },
+    {
+     "text": "In the measurements, the response was about 116 KB with 1,000 todos but about 12 MB with 100,000 todos, because every row came back each time.",
+     "sources": [
+      "evidence:trace.sizes.1000.payload_bytes",
+      "evidence:trace.sizes.100000.payload_bytes",
+      "evidence:trace.sizes.100000.rows"
+     ]
+    }
+   ],
+   "impact": [
+    {
+     "text": "With 100,000 todos the app server became the bottleneck and stopped keeping up at about 3 requests per second. Users would see the todo list load slowly or fail once a handful of people open it at the same time.",
+     "sources": [
+      "evidence:capacity.rows_per_table",
+      "evidence:capacity.measured_breaking_rps",
+      "evidence:capacity.bottleneck"
+     ]
+    },
+    {
+     "text": "Each visitor would also download roughly 12 MB for the list at that size, which is especially slow on mobile connections.",
+     "sources": [
+      "evidence:trace.sizes.100000.payload_bytes"
+     ]
+    }
+   ],
+   "fix_diff": "--- a/routes/todos.js\n+++ b/routes/todos.js\n@@ -8,4 +8,6 @@\n router.get(\"/\", async (req, res) => {\n-  const { rows } = await db.query(\"SELECT * FROM todos ORDER BY created_at DESC\");\n+  const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 50, 1), 100);\n+  const offset = Math.max(parseInt(req.query.offset, 10) || 0, 0);\n+  const { rows } = await db.query(\"SELECT * FROM todos ORDER BY created_at DESC LIMIT $1 OFFSET $2\", [limit, offset]);\n   res.json(rows);\n });\n"
+  },
+  "ungrounded": [],
+  "error": null
+ },
+ {
+  "finding": {
+   "problem": "over_fetching",
+   "endpoint": "GET /todos/user/{userId}",
+   "code_refs": [
+    {
+     "file": "controllers/todos.js",
+     "start_line": 12,
+     "end_line": 12
+    }
+   ],
+   "evidence": {
+    "table": "todos",
+    "columns": [
+     "id",
+     "user_id",
+     "title",
+     "done",
+     "created_at",
+     "priority"
+    ],
+    "operation": "select",
+    "includes_relations": false,
+    "trace": {
+     "sizes": {
+      "1000": {
+       "payload_bytes": 110,
+       "rows": 1,
+       "bytes_per_row": 110
+      },
+      "100000": {
+       "payload_bytes": 110,
+       "rows": 1,
+       "bytes_per_row": 110
+      }
+     }
+    }
+   },
+   "source": "code+trace",
+   "confidence": "possible",
+   "verifiable_by_load": true
+  },
+  "model": "claude-opus-5-5",
+  "prompt_version": "explain_v1",
+  "output": {
+   "explanation": [
+    {
+     "text": "This endpoint asks the database for every column of every todo belonging to one user (`SELECT *`, meaning \"give me all columns\") and sends the whole result straight back to the browser.",
+     "sources": [
+      "code:controllers/todos.js:11",
+      "code:controllers/todos.js:12",
+      "code:controllers/todos.js:13"
+     ]
+    },
+    {
+     "text": "The todos table has six columns, including `user_id`, which the caller already knows because it is in the URL. Sending columns the page may not use is called over-fetching.",
+     "sources": [
+      "evidence:columns",
+      "code:controllers/todos.js:11"
+     ]
+    },
+    {
+     "text": "The query also has no `LIMIT` (a cap on how many rows come back), so each response grows with every todo a user adds.",
+     "sources": [
+      "code:controllers/todos.js:11"
+     ]
+    },
+    {
+     "text": "In the test, each user had only one todo, so the response stayed at 110 bytes whether the table held 1,000 or 100,000 rows. That is why this finding is marked only as possible.",
+     "sources": [
+      "evidence:trace.sizes.1000.payload_bytes",
+      "evidence:trace.sizes.100000.payload_bytes",
+      "evidence:trace.sizes.100000.rows",
+      "evidence:confidence"
+     ]
+    }
+   ],
+   "impact": [
+    {
+     "text": "With 100,000 rows in the table, the endpoint kept up at above 473 requests per second in measurement, and the app server is predicted to become the bottleneck at about 2,092 requests per second.",
+     "sources": [
+      "evidence:capacity.rows_per_table",
+      "evidence:capacity.measured_breaking_rps",
+      "evidence:capacity.predicted_breaking_rps",
+      "evidence:capacity.bottleneck"
+     ]
+    },
+    {
+     "text": "The evidence has no measurement for heavy users, but each todo adds about 110 bytes to the response. A user with many todos would therefore wait longer for a larger download and use more server memory.",
+     "sources": [
+      "evidence:trace.sizes.100000.bytes_per_row",
+      "code:controllers/todos.js:11",
+      "code:controllers/todos.js:13"
+     ]
+    }
+   ],
+   "fix_diff": ""
+  },
+  "ungrounded": [],
+  "error": null
+ },
+ {
+  "finding": {
+   "problem": "no_cache",
+   "endpoint": "GET /todos",
+   "code_refs": [
+    {
+     "file": "routes/todos.js",
+     "start_line": 9,
+     "end_line": 9
+    }
+   ],
+   "evidence": {
+    "reads": [
+     "select todos"
+    ],
+    "trace": {
+     "db_ms": {
+      "1000": 0.97,
+      "100000": 103.17
+     }
+    }
+   },
+   "source": "code+trace",
+   "confidence": "confirmed",
+   "verifiable_by_load": true
+  },
+  "model": "claude-opus-5-5",
+  "prompt_version": "explain_v1",
+  "output": {
+   "explanation": [
+    {
+     "text": "Every request to GET /todos runs a fresh database query that reads every todo, sorted newest first, and sends all of them back.",
+     "sources": [
+      "code:routes/todos.js:8",
+      "code:routes/todos.js:9",
+      "code:routes/todos.js:10"
+     ]
+    },
+    {
+     "text": "Nothing keeps a cache (a saved copy of a recent result), so the same full read is repeated for each visitor, and each read gets bigger as the table grows.",
+     "sources": [
+      "code:routes/todos.js:9",
+      "evidence:reads"
+     ]
+    },
+    {
+     "text": "The measured database time rose from about 1 ms with 1,000 rows to about 103 ms with 100,000 rows, roughly a hundredfold increase for a hundredfold more data.",
+     "sources": [
+      "evidence:trace.db_ms.1000",
+      "evidence:trace.db_ms.100000"
+     ]
+    },
+    {
+     "text": "At 100,000 rows the app server itself was the bottleneck, because it has to handle and send all those rows on every request.",
+     "sources": [
+      "evidence:capacity.bottleneck",
+      "evidence:capacity.rows_per_table"
+     ]
+    }
+   ],
+   "impact": [
+    {
+     "text": "With 100,000 todos the endpoint broke at only about 3 requests per second (measured range 2 to 3), so a handful of people loading the list at once would see slow pages or errors.",
+     "sources": [
+      "evidence:capacity.measured_breaking_rps",
+      "evidence:capacity.rows_per_table"
+     ]
+    }
+   ],
+   "fix_diff": ""
+  },
+  "ungrounded": [],
+  "error": null
+ },
+ {
+  "finding": {
+   "problem": "no_backup",
+   "endpoint": "(whole app)",
+   "code_refs": [],
+   "evidence": {
+    "looked_for": "dump tools in scripts, compose files and CI; a managed database host"
+   },
+   "source": "code",
+   "confidence": "possible",
+   "verifiable_by_load": false
+  },
+  "model": "claude-opus-5-5",
+  "prompt_version": "explain_v1",
+  "output": {
+   "explanation": [
+    {
+     "text": "We searched the project for any sign that the database gets backed up, meaning a saved copy of your data you could restore if something went wrong.",
+     "sources": [
+      "evidence:looked_for"
+     ]
+    },
+    {
+     "text": "We looked for dump tools (programs that export the whole database to a file) in your scripts, compose files and CI setup, and for a managed database host that might make backups for you, and found none of these in the code.",
+     "sources": [
+      "evidence:looked_for"
+     ]
+    },
+    {
+     "text": "This is marked as possible rather than certain, because backups could be set up outside the code we can see, for example in a hosting dashboard.",
+     "sources": [
+      "evidence:looked_for"
+     ]
+    }
+   ],
+   "impact": [
+    {
+     "text": "If the database server fails, a bad migration runs, or data is deleted by mistake, there may be no copy to restore from, and the risk grows as more users and records accumulate; the evidence gives no number for when this would happen, because it can happen at any time.",
+     "sources": [
+      "evidence:looked_for"
+     ]
+    }
+   ],
+   "fix_diff": ""
+  },
+  "ungrounded": [],
+  "error": null
+ }
+]

@@ -1,0 +1,11 @@
+{
+ "model": "claude-opus-5-5",
+ "prompt_version": "explain_v1",
+ "effort": "medium",
+ "api_calls": 23,
+ "input_tokens": 36332,
+ "output_tokens": 25755,
+ "cost_usd": 0.6604,
+ "trace": "results\\20261227-170326_trace",
+ "predict": "results\\20261227-172221_predict"
+}

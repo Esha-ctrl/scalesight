@@ -1,0 +1,760 @@
+[
+ {
+  "finding": {
+   "problem": "missing_index",
+   "endpoint": "GET /api/v1/users/{id}/posts",
+   "code_refs": [
+    {
+     "file": "src/controllers/users.ts",
+     "start_line": 14,
+     "end_line": 18
+    }
+   ],
+   "evidence": {
+    "table": "posts",
+    "columns": [
+     "author_id"
+    ],
+    "used_for": "filter",
+    "operation": "select",
+    "existing_keys": [
+     [
+      "id"
+     ],
+     [
+      "slug"
+     ],
+     [
+      "created_at"
+     ]
+    ],
+    "trace": {
+     "scans": {
+      "1000": {
+       "seq_scan": true,
+       "index_scan": false,
+       "rows_removed_by_filter": 1000.0
+      },
+      "100000": {
+       "seq_scan": true,
+       "index_scan": false,
+       "rows_removed_by_filter": 99998.0
+      }
+     }
+    }
+   },
+   "source": "code+trace",
+   "confidence": "confirmed",
+   "verifiable_by_load": true
+  },
+  "model": "claude-opus-5-5",
+  "prompt_version": "explain_v1",
+  "output": {
+   "explanation": [
+    {
+     "text": "This endpoint fetches all posts by one author: it asks the database for every post whose author_id matches the user in the URL, then sorts them by creation date.",
+     "sources": [
+      "code:src/controllers/users.ts:14",
+      "code:src/controllers/users.ts:17",
+      "code:src/controllers/users.ts:18"
+     ]
+    },
+    {
+     "text": "The posts table has no index (a lookup structure, like a book's index) on author_id, only on id, slug and created_at, so the database has to read the whole table to find one author's posts.",
+     "sources": [
+      "evidence:existing_keys",
+      "evidence:columns",
+      "evidence:table"
+     ]
+    },
+    {
+     "text": "The trace confirms this full-table read (a 'sequential scan'): with 100,000 posts it checked every row and threw away 99,998 of them to return just 2.",
+     "sources": [
+      "evidence:trace.scans.100000.seq_scan",
+      "evidence:trace.scans.100000.rows_removed_by_filter"
+     ]
+    },
+    {
+     "text": "The wasted work grows with the table: at 1,000 posts it discarded 1,000 rows, and at 100,000 posts it discarded 99,998.",
+     "sources": [
+      "evidence:trace.scans.1000.rows_removed_by_filter",
+      "evidence:trace.scans.100000.rows_removed_by_filter"
+     ]
+    }
+   ],
+   "impact": [
+    {
+     "text": "With 100,000 posts, the database became the bottleneck and this endpoint broke at about 62 requests per second, so above that load users opening an author's posts would see slow pages or errors.",
+     "sources": [
+      "evidence:capacity.measured_breaking_rps",
+      "evidence:capacity.rows_per_table",
+      "evidence:capacity.bottleneck"
+     ]
+    },
+    {
+     "text": "Because each request reads the whole posts table, that limit will keep dropping as more posts are added.",
+     "sources": [
+      "evidence:trace.scans.100000.seq_scan",
+      "evidence:trace.scans.1000.seq_scan"
+     ]
+    }
+   ],
+   "fix_diff": ""
+  },
+  "ungrounded": [],
+  "error": null
+ },
+ {
+  "finding": {
+   "problem": "unbounded_query",
+   "endpoint": "GET /api/v1/users",
+   "code_refs": [
+    {
+     "file": "src/controllers/users.ts",
+     "start_line": 6,
+     "end_line": 6
+    }
+   ],
+   "evidence": {
+    "table": "users",
+    "operation": "select",
+    "filters": [],
+    "trace": {
+     "payload_bytes": {
+      "1000": 116875,
+      "100000": 11949054
+     },
+     "failed_at_sizes": []
+    }
+   },
+   "source": "code+trace",
+   "confidence": "confirmed",
+   "verifiable_by_load": true
+  },
+  "model": "claude-opus-5-5",
+  "prompt_version": "explain_v1",
+  "output": {
+   "explanation": [
+    {
+     "text": "This endpoint loads every row of the users table in one query and sends all of them back in a single response, with no limit (a cap on how many rows are returned) and no paging (splitting results into smaller pages).",
+     "sources": [
+      "code:src/controllers/users.ts:6",
+      "evidence:operation",
+      "evidence:table",
+      "evidence:filters"
+     ]
+    },
+    {
+     "text": "As more users sign up, each request has to read, convert and send more data, so it gets slower and heavier with no upper bound.",
+     "sources": [
+      "code:src/controllers/users.ts:6"
+     ]
+    },
+    {
+     "text": "The measured response grew from about 117 KB with 1,000 users to about 12 MB with 100,000 users.",
+     "sources": [
+      "evidence:trace.payload_bytes.1000",
+      "evidence:trace.payload_bytes.100000"
+     ]
+    },
+    {
+     "text": "With 100,000 rows per table, the app server itself was the bottleneck and could handle only about 2 requests per second before breaking.",
+     "sources": [
+      "evidence:capacity.rows_per_table",
+      "evidence:capacity.bottleneck",
+      "evidence:capacity.measured_breaking_rps"
+     ]
+    }
+   ],
+   "impact": [
+    {
+     "text": "At around 100,000 users, every call to the users list downloads roughly 12 MB, so pages that show it will load slowly, especially on mobile connections.",
+     "sources": [
+      "evidence:trace.payload_bytes.100000",
+      "evidence:capacity.rows_per_table"
+     ]
+    },
+    {
+     "text": "At that size, the endpoint started failing at about 2 requests per second (the predicted limit was 0.7), so just a few people opening the list at the same time could make it time out or stop responding.",
+     "sources": [
+      "evidence:capacity.measured_breaking_rps",
+      "evidence:capacity.predicted_breaking_rps"
+     ]
+    }
+   ],
+   "fix_diff": "--- a/src/controllers/users.ts\n+++ b/src/controllers/users.ts\n@@ -5,3 +5,5 @@\n-export const list = async (_req: any, res: any) => {\n-  res.json(await db.select().from(users));\n+export const list = async (req: any, res: any) => {\n+  const limit = Math.min(Math.max(Number(req.query?.limit) || 50, 1), 100);\n+  const offset = Math.max(Number(req.query?.offset) || 0, 0);\n+  res.json(await db.select().from(users).limit(limit).offset(offset));\n };\n"
+  },
+  "ungrounded": [],
+  "error": null
+ },
+ {
+  "finding": {
+   "problem": "unbounded_query",
+   "endpoint": "GET /api/v1/users/{id}/posts",
+   "code_refs": [
+    {
+     "file": "src/controllers/users.ts",
+     "start_line": 14,
+     "end_line": 18
+    }
+   ],
+   "evidence": {
+    "table": "posts",
+    "operation": "select",
+    "filters": [
+     "author_id"
+    ],
+    "trace": {
+     "payload_bytes": {
+      "1000": 2,
+      "100000": 349
+     },
+     "failed_at_sizes": []
+    }
+   },
+   "source": "code+trace",
+   "confidence": "possible",
+   "verifiable_by_load": true
+  },
+  "model": "claude-opus-5-5",
+  "prompt_version": "explain_v1",
+  "output": {
+   "explanation": [
+    {
+     "text": "This endpoint loads every post written by one user from the posts table, sorted by creation date, and sends all of them back in a single response.",
+     "sources": [
+      "code:src/controllers/users.ts:14",
+      "code:src/controllers/users.ts:16",
+      "code:src/controllers/users.ts:17",
+      "code:src/controllers/users.ts:18",
+      "code:src/controllers/users.ts:19"
+     ]
+    },
+    {
+     "text": "There is no limit on how many rows come back, which makes this an 'unbounded query'. The more posts a user writes, the more work the database does and the bigger the response gets.",
+     "sources": [
+      "code:src/controllers/users.ts:15",
+      "code:src/controllers/users.ts:18",
+      "evidence:table",
+      "evidence:filters"
+     ]
+    },
+    {
+     "text": "In testing, the response grew from 2 bytes with 1,000 rows in the table to 349 bytes with 100,000 rows.",
+     "sources": [
+      "evidence:trace.payload_bytes.1000",
+      "evidence:trace.payload_bytes.100000"
+     ]
+    },
+    {
+     "text": "The database was the bottleneck, meaning the part that ran out of capacity first.",
+     "sources": [
+      "evidence:capacity.bottleneck"
+     ]
+    }
+   ],
+   "impact": [
+    {
+     "text": "With 100,000 rows per table, this endpoint started failing at about 62 requests per second in measurement, below the predicted 123.3. Past that point, users loading someone's posts would see slow or failed pages.",
+     "sources": [
+      "evidence:capacity.measured_breaking_rps",
+      "evidence:capacity.predicted_breaking_rps",
+      "evidence:capacity.rows_per_table",
+      "evidence:capacity.bottleneck"
+     ]
+    },
+    {
+     "text": "Users with many posts get ever larger responses, because every one of their posts is returned at once.",
+     "sources": [
+      "code:src/controllers/users.ts:17",
+      "code:src/controllers/users.ts:19",
+      "evidence:trace.payload_bytes.100000"
+     ]
+    }
+   ],
+   "fix_diff": "--- a/src/controllers/users.ts\n+++ b/src/controllers/users.ts\n@@ -13,8 +13,12 @@\n export async function postsOf(req: any, res: any) {\n+  const limit = Math.min(Math.max(Number(req.query.limit) || 50, 1), 100);\n+  const offset = Math.max(Number(req.query.offset) || 0, 0);\n   const rows = await db\n     .select()\n     .from(posts)\n     .where(eq(posts.authorId, Number(req.params.id)))\n-    .orderBy(posts.createdAt);\n+    .orderBy(posts.createdAt)\n+    .limit(limit)\n+    .offset(offset);\n   res.json(rows);\n }\n"
+  },
+  "ungrounded": [],
+  "error": null
+ },
+ {
+  "finding": {
+   "problem": "over_fetching",
+   "endpoint": "GET /api/v1/posts",
+   "code_refs": [
+    {
+     "file": "src/routes/posts.ts",
+     "start_line": 9,
+     "end_line": 9
+    }
+   ],
+   "evidence": {
+    "table": "posts",
+    "columns": [
+     "id",
+     "author_id",
+     "slug",
+     "body",
+     "created_at"
+    ],
+    "operation": "select",
+    "includes_relations": false,
+    "trace": {
+     "sizes": {
+      "1000": {
+       "payload_bytes": 3171,
+       "rows": 20,
+       "bytes_per_row": 159
+      },
+      "100000": {
+       "payload_bytes": 3270,
+       "rows": 20,
+       "bytes_per_row": 164
+      }
+     }
+    }
+   },
+   "source": "code+trace",
+   "confidence": "possible",
+   "verifiable_by_load": true
+  },
+  "model": "claude-opus-5-5",
+  "prompt_version": "explain_v1",
+  "output": {
+   "explanation": [
+    {
+     "text": "The post list endpoint asks the database for every column of each post, including the full `body`, even though a list usually only needs titles or slugs.",
+     "sources": [
+      "code:src/routes/posts.ts:9",
+      "evidence:columns"
+     ]
+    },
+    {
+     "text": "This is called over-fetching, which means pulling more data than the page uses, so each response carries extra bytes the app must read, convert to JSON and send.",
+     "sources": [
+      "code:src/routes/posts.ts:9",
+      "evidence:operation"
+     ]
+    },
+    {
+     "text": "The `.limit(20)` caps the list at 20 rows, so the measured response stayed about 3.2 KB, roughly 160 bytes per row, at both 1,000 and 100,000 posts.",
+     "sources": [
+      "code:src/routes/posts.ts:9",
+      "evidence:trace.sizes.1000.payload_bytes",
+      "evidence:trace.sizes.100000.payload_bytes",
+      "evidence:trace.sizes.100000.bytes_per_row"
+     ]
+    },
+    {
+     "text": "Because each post's `body` is included, responses will grow as authors write longer posts, even though the number of rows stays the same.",
+     "sources": [
+      "evidence:columns",
+      "evidence:trace.sizes.1000.bytes_per_row",
+      "evidence:trace.sizes.100000.bytes_per_row"
+     ]
+    }
+   ],
+   "impact": [
+    {
+     "text": "At 100,000 posts, this endpoint held above 473 requests per second in testing and is predicted to slow down around 1,389 requests per second, with the app server, not the database, as the limit.",
+     "sources": [
+      "evidence:capacity.measured_breaking_rps",
+      "evidence:capacity.predicted_breaking_rps",
+      "evidence:capacity.rows_per_table",
+      "evidence:capacity.bottleneck"
+     ]
+    },
+    {
+     "text": "Sending the full body of every post makes each request heavier for the app, which can bring that slowdown point closer as posts get longer.",
+     "sources": [
+      "evidence:columns",
+      "evidence:capacity.bottleneck"
+     ]
+    }
+   ],
+   "fix_diff": "--- a/src/routes/posts.ts\n+++ b/src/routes/posts.ts\n@@ -8,3 +8,13 @@\n postsRouter.get(\"/\", async (_req, res) => {\n-  res.json(await db.select().from(posts).limit(20));\n+  res.json(\n+    await db\n+      .select({\n+        id: posts.id,\n+        authorId: posts.author_id,\n+        slug: posts.slug,\n+        createdAt: posts.created_at,\n+      })\n+      .from(posts)\n+      .limit(20)\n+  );\n });\n"
+  },
+  "ungrounded": [],
+  "error": null
+ },
+ {
+  "finding": {
+   "problem": "over_fetching",
+   "endpoint": "GET /api/v1/users",
+   "code_refs": [
+    {
+     "file": "src/controllers/users.ts",
+     "start_line": 6,
+     "end_line": 6
+    }
+   ],
+   "evidence": {
+    "table": "users",
+    "columns": [
+     "id",
+     "email",
+     "display_name"
+    ],
+    "operation": "select",
+    "includes_relations": false,
+    "trace": {
+     "sizes": {
+      "1000": {
+       "payload_bytes": 116875,
+       "rows": 1000,
+       "bytes_per_row": 117
+      },
+      "100000": {
+       "payload_bytes": 11949054,
+       "rows": 100000,
+       "bytes_per_row": 119
+      }
+     }
+    }
+   },
+   "source": "code+trace",
+   "confidence": "possible",
+   "verifiable_by_load": true
+  },
+  "model": "claude-opus-5-5",
+  "prompt_version": "explain_v1",
+  "output": {
+   "explanation": [
+    {
+     "text": "This endpoint loads every row of the users table and sends all of it back in a single response, with no limit and no paging (returning results a page at a time).",
+     "sources": [
+      "code:src/controllers/users.ts:6",
+      "evidence:table",
+      "evidence:operation"
+     ]
+    },
+    {
+     "text": "Because nothing caps the result, the response grows with every new user, so the server spends more time and memory building and sending it as the app grows.",
+     "sources": [
+      "code:src/controllers/users.ts:6",
+      "evidence:trace.sizes.1000.rows",
+      "evidence:trace.sizes.100000.rows"
+     ]
+    },
+    {
+     "text": "The trace shows the response growing from about 117 KB at 1,000 users to about 12 MB at 100,000 users, at roughly 117 to 119 bytes per user.",
+     "sources": [
+      "evidence:trace.sizes.1000.payload_bytes",
+      "evidence:trace.sizes.100000.payload_bytes",
+      "evidence:trace.sizes.1000.bytes_per_row",
+      "evidence:trace.sizes.100000.bytes_per_row"
+     ]
+    }
+   ],
+   "impact": [
+    {
+     "text": "With 100,000 users, this endpoint stopped keeping up at about 2 requests per second in testing (the prediction was 0.7), with the app server as the bottleneck, so even light traffic can make it slow or time out.",
+     "sources": [
+      "evidence:capacity.rows_per_table",
+      "evidence:capacity.measured_breaking_rps",
+      "evidence:capacity.predicted_breaking_rps",
+      "evidence:capacity.bottleneck"
+     ]
+    },
+    {
+     "text": "Each visitor who loads this list would also download about 12 MB, which is slow on mobile connections.",
+     "sources": [
+      "evidence:trace.sizes.100000.payload_bytes"
+     ]
+    }
+   ],
+   "fix_diff": "--- a/src/controllers/users.ts\n+++ b/src/controllers/users.ts\n@@ -5,3 +5,5 @@\n-export const list = async (_req: any, res: any) => {\n-  res.json(await db.select().from(users));\n+export const list = async (req: any, res: any) => {\n+  const limit = Math.min(Math.max(Number(req.query?.limit) || 50, 1), 100);\n+  const offset = Math.max(Number(req.query?.offset) || 0, 0);\n+  res.json(await db.select().from(users).orderBy(users.id).limit(limit).offset(offset));\n };\n"
+  },
+  "ungrounded": [],
+  "error": null
+ },
+ {
+  "finding": {
+   "problem": "over_fetching",
+   "endpoint": "GET /api/v1/users/{id}/posts",
+   "code_refs": [
+    {
+     "file": "src/controllers/users.ts",
+     "start_line": 14,
+     "end_line": 18
+    }
+   ],
+   "evidence": {
+    "table": "posts",
+    "columns": [
+     "id",
+     "author_id",
+     "slug",
+     "body",
+     "created_at"
+    ],
+    "operation": "select",
+    "includes_relations": false,
+    "trace": {
+     "sizes": {
+      "1000": {
+       "payload_bytes": 2,
+       "rows": 0,
+       "bytes_per_row": null
+      },
+      "100000": {
+       "payload_bytes": 349,
+       "rows": 2,
+       "bytes_per_row": 174
+      }
+     }
+    }
+   },
+   "source": "code+trace",
+   "confidence": "possible",
+   "verifiable_by_load": true
+  },
+  "model": "claude-opus-5-5",
+  "prompt_version": "explain_v1",
+  "output": {
+   "explanation": [
+    {
+     "text": "This endpoint loads every column of each post written by one user, including the full post body, and sends all of it back as JSON. This is called over-fetching: pulling more data than the page needs.",
+     "sources": [
+      "code:src/controllers/users.ts:14",
+      "code:src/controllers/users.ts:15",
+      "code:src/controllers/users.ts:16",
+      "code:src/controllers/users.ts:17",
+      "code:src/controllers/users.ts:19",
+      "evidence:columns"
+     ]
+    },
+    {
+     "text": "There is also no limit on how many posts come back, so a user with many long posts makes the database read and the server send ever larger responses.",
+     "sources": [
+      "code:src/controllers/users.ts:17",
+      "code:src/controllers/users.ts:18",
+      "code:src/controllers/users.ts:19"
+     ]
+    },
+    {
+     "text": "In the test with 100,000 rows per table, each returned post averaged 174 bytes and the response was 349 bytes for 2 posts. The test users had few posts, which is why this finding is only marked possible.",
+     "sources": [
+      "evidence:trace.sizes.100000.bytes_per_row",
+      "evidence:trace.sizes.100000.payload_bytes",
+      "evidence:trace.sizes.100000.rows",
+      "evidence:confidence"
+     ]
+    }
+   ],
+   "impact": [
+    {
+     "text": "With 100,000 rows per table, this endpoint started failing at about 62 requests per second, and the database was the part that ran out of room first.",
+     "sources": [
+      "evidence:capacity.measured_breaking_rps",
+      "evidence:capacity.rows_per_table",
+      "evidence:capacity.bottleneck"
+     ]
+    },
+    {
+     "text": "Because every post body is sent each time, response size grows with each post a user writes and with the length of each post. Users with many or long posts would see this list load more slowly.",
+     "sources": [
+      "code:src/controllers/users.ts:15",
+      "code:src/controllers/users.ts:19",
+      "evidence:columns"
+     ]
+    }
+   ],
+   "fix_diff": "--- a/src/controllers/users.ts\n+++ b/src/controllers/users.ts\n@@ -13,8 +13,13 @@\n export async function postsOf(req: any, res: any) {\n   const rows = await db\n-    .select()\n+    .select({\n+      id: posts.id,\n+      authorId: posts.authorId,\n+      slug: posts.slug,\n+      createdAt: posts.createdAt,\n+    })\n     .from(posts)\n     .where(eq(posts.authorId, Number(req.params.id)))\n     .orderBy(posts.createdAt);\n   res.json(rows);\n }\n"
+  },
+  "ungrounded": [
+   "In the test with 100,000 rows per table, each returned post averaged 174 bytes and the response was 349 bytes for 2 posts. The test users had few posts, which is why this finding is only marked possible."
+  ],
+  "error": null
+ },
+ {
+  "finding": {
+   "problem": "no_cache",
+   "endpoint": "GET /api/v1/posts",
+   "code_refs": [
+    {
+     "file": "src/routes/posts.ts",
+     "start_line": 9,
+     "end_line": 9
+    }
+   ],
+   "evidence": {
+    "reads": [
+     "select posts"
+    ],
+    "trace": {
+     "db_ms": {
+      "1000": 0.03,
+      "100000": 0.02
+     }
+    }
+   },
+   "source": "code+trace",
+   "confidence": "possible",
+   "verifiable_by_load": true
+  },
+  "model": "claude-opus-5-5",
+  "prompt_version": "explain_v1",
+  "output": {
+   "explanation": [
+    {
+     "text": "Every time someone opens the posts list, this code asks the database for the first 20 posts again, even though the answer is usually the same for everyone.",
+     "sources": [
+      "code:src/routes/posts.ts:8",
+      "code:src/routes/posts.ts:9"
+     ]
+    },
+    {
+     "text": "There is no cache (a short-term saved copy of a recent answer), so each visitor costs a fresh database query plus the work of turning the result into JSON.",
+     "sources": [
+      "code:src/routes/posts.ts:9",
+      "evidence:reads"
+     ]
+    },
+    {
+     "text": "The query itself is very fast, about 0.03 ms with 1,000 rows and 0.02 ms with 100,000 rows, so the limit comes from repeated per-request work in the app server, which the test named as the bottleneck.",
+     "sources": [
+      "evidence:trace.db_ms.1000",
+      "evidence:trace.db_ms.100000",
+      "evidence:capacity.bottleneck"
+     ]
+    }
+   ],
+   "impact": [
+    {
+     "text": "The test held up above 473 requests per second, and the app is predicted to stop keeping up at about 1,389 requests per second with 100,000 rows per table, after which users would see the posts page slow down or fail.",
+     "sources": [
+      "evidence:capacity.measured_breaking_rps",
+      "evidence:capacity.predicted_breaking_rps",
+      "evidence:capacity.rows_per_table",
+      "evidence:capacity.bottleneck"
+     ]
+    }
+   ],
+   "fix_diff": "--- a/src/routes/posts.ts\n+++ b/src/routes/posts.ts\n@@ -6,5 +6,10 @@\n export const postsRouter = express.Router();\n \n+let postsCache: { data: unknown; expires: number } | null = null;\n+\n postsRouter.get(\"/\", async (_req, res) => {\n-  res.json(await db.select().from(posts).limit(20));\n+  if (!postsCache || postsCache.expires < Date.now()) {\n+    postsCache = { data: await db.select().from(posts).limit(20), expires: Date.now() + 30_000 };\n+  }\n+  res.json(postsCache.data);\n });\n"
+  },
+  "ungrounded": [],
+  "error": null
+ },
+ {
+  "finding": {
+   "problem": "no_cache",
+   "endpoint": "GET /api/v1/users",
+   "code_refs": [
+    {
+     "file": "src/controllers/users.ts",
+     "start_line": 6,
+     "end_line": 6
+    }
+   ],
+   "evidence": {
+    "reads": [
+     "select users"
+    ],
+    "trace": {
+     "db_ms": {
+      "1000": 0.64,
+      "100000": 28.96
+     }
+    }
+   },
+   "source": "code+trace",
+   "confidence": "confirmed",
+   "verifiable_by_load": true
+  },
+  "model": "claude-opus-5-5",
+  "prompt_version": "explain_v1",
+  "output": {
+   "explanation": [
+    {
+     "text": "The users list endpoint loads every row of the users table from the database and sends it back on every single request, with no cache (a saved copy reused for a short time) in between.",
+     "sources": [
+      "code:src/controllers/users.ts:5",
+      "code:src/controllers/users.ts:6"
+     ]
+    },
+    {
+     "text": "Because the same full query runs on each request, the work grows with both the number of users and the amount of traffic.",
+     "sources": [
+      "code:src/controllers/users.ts:6",
+      "evidence:reads"
+     ]
+    },
+    {
+     "text": "The measured database time for this query rose from 0.64 ms with 1,000 rows to 28.96 ms with 100,000 rows.",
+     "sources": [
+      "evidence:trace.db_ms.1000",
+      "evidence:trace.db_ms.100000"
+     ]
+    },
+    {
+     "text": "The test found the app server, not the database, to be the bottleneck, which means turning all those rows into a response is costly too.",
+     "sources": [
+      "evidence:capacity.bottleneck"
+     ]
+    }
+   ],
+   "impact": [
+    {
+     "text": "With 100,000 rows per table, this endpoint stopped keeping up at about 2 requests per second in testing (predicted 0.7), so a handful of people opening the users page at once would see it slow down or fail.",
+     "sources": [
+      "evidence:capacity.rows_per_table",
+      "evidence:capacity.measured_breaking_rps",
+      "evidence:capacity.predicted_breaking_rps"
+     ]
+    }
+   ],
+   "fix_diff": "--- a/src/controllers/users.ts\n+++ b/src/controllers/users.ts\n@@ -3,7 +3,13 @@\n import { posts, users } from \"../db/schema\";\n \n+let usersCache: { data: unknown; expires: number } | null = null;\n+const USERS_CACHE_TTL_MS = 30_000;\n+\n export const list = async (_req: any, res: any) => {\n-  res.json(await db.select().from(users));\n+  if (!usersCache || usersCache.expires < Date.now()) {\n+    usersCache = { data: await db.select().from(users), expires: Date.now() + USERS_CACHE_TTL_MS };\n+  }\n+  res.json(usersCache.data);\n };\n \n export async function show(req: any, res: any) {\n"
+  },
+  "ungrounded": [],
+  "error": null
+ },
+ {
+  "finding": {
+   "problem": "no_backup",
+   "endpoint": "(whole app)",
+   "code_refs": [],
+   "evidence": {
+    "looked_for": "dump tools in scripts, compose files and CI; a managed database host"
+   },
+   "source": "code",
+   "confidence": "possible",
+   "verifiable_by_load": false
+  },
+  "model": "claude-opus-5-5",
+  "prompt_version": "explain_v1",
+  "output": {
+   "explanation": [
+    {
+     "text": "We searched the project for any sign that the database gets backed up, meaning a saved copy of your data you could restore if something went wrong.",
+     "sources": [
+      "evidence:looked_for"
+     ]
+    },
+    {
+     "text": "We looked for dump tools (programs that export the whole database to a file) in your scripts, compose files and CI setup, and for a managed database host that might make backups for you, and found none of these in the code.",
+     "sources": [
+      "evidence:looked_for"
+     ]
+    },
+    {
+     "text": "This is marked as possible rather than certain, because backups could be set up outside the code we can see, for example in a hosting dashboard.",
+     "sources": [
+      "evidence:looked_for"
+     ]
+    }
+   ],
+   "impact": [
+    {
+     "text": "If the database server fails, a bad migration runs, or data is deleted by mistake, there may be no copy to restore from, and the risk grows as more users and records accumulate; the evidence gives no number for when this would happen, because it can happen at any time.",
+     "sources": [
+      "evidence:looked_for"
+     ]
+    }
+   ],
+   "fix_diff": ""
+  },
+  "ungrounded": [],
+  "error": null
+ }
+]

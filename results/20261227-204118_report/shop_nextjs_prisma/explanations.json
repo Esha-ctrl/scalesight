@@ -1,0 +1,847 @@
+[
+ {
+  "finding": {
+   "problem": "n_plus_one",
+   "endpoint": "GET /api/orders",
+   "code_refs": [
+    {
+     "file": "app/api/orders/route.ts",
+     "start_line": 14,
+     "end_line": 17
+    },
+    {
+     "file": "app/api/orders/route.ts",
+     "start_line": 15,
+     "end_line": 15
+    }
+   ],
+   "evidence": {
+    "table": "User",
+    "operation": "findUnique",
+    "list_query_in_handler": true,
+    "trace": {
+     "calls_per_request": {
+      "1000": 50,
+      "100000": 50
+     }
+    }
+   },
+   "source": "code+trace",
+   "confidence": "confirmed",
+   "verifiable_by_load": true
+  },
+  "model": "claude-opus-5-5",
+  "prompt_version": "explain_v1",
+  "output": {
+   "explanation": [
+    {
+     "text": "For each order in the list, the code runs a separate database lookup to fetch that order's user, one query at a time inside a loop.",
+     "sources": [
+      "code:app/api/orders/route.ts:14",
+      "code:app/api/orders/route.ts:15"
+     ]
+    },
+    {
+     "text": "This pattern is called an N+1 problem: one query to load the list, then one more query per item, so a single page load turns into many round trips to the database.",
+     "sources": [
+      "code:app/api/orders/route.ts:12",
+      "evidence:list_query_in_handler",
+      "evidence:operation",
+      "evidence:table"
+     ]
+    },
+    {
+     "text": "The trace measured 50 database calls on the User table for every single request, at both 1,000 and 100,000 rows.",
+     "sources": [
+      "evidence:trace.calls_per_request.1000",
+      "evidence:trace.calls_per_request.100000",
+      "evidence:table"
+     ]
+    },
+    {
+     "text": "Because every request carries that many queries, the database becomes the bottleneck as more people use the page at the same time.",
+     "sources": [
+      "evidence:capacity.bottleneck",
+      "evidence:trace.calls_per_request.100000"
+     ]
+    }
+   ],
+   "impact": [
+    {
+     "text": "With 100,000 rows per table, this endpoint stopped keeping up at about 41 requests per second in load testing (predicted around 34.5), so beyond that users would see the orders page slow down sharply or time out.",
+     "sources": [
+      "evidence:capacity.measured_breaking_rps",
+      "evidence:capacity.predicted_breaking_rps",
+      "evidence:capacity.rows_per_table"
+     ]
+    },
+    {
+     "text": "The limit comes from the database being flooded with 50 small queries per request, so more simultaneous visitors push it over the edge quickly.",
+     "sources": [
+      "evidence:capacity.bottleneck",
+      "evidence:trace.calls_per_request.100000"
+     ]
+    }
+   ],
+   "fix_diff": "--- a/app/api/orders/route.ts\n+++ b/app/api/orders/route.ts\n@@ -12,7 +12,6 @@\n   // Planted problem: N+1, one user query per order.\n-  const result: Array<(typeof orders)[number] & { userName?: string }> = [];\n-  for (const order of orders) {\n-    const user = await prisma.user.findUnique({ where: { id: order.userId } });\n-    result.push({ ...order, userName: user?.name });\n-  }\n+  const userIds = [...new Set(orders.map((order) => order.userId))];\n+  const users = await prisma.user.findMany({ where: { id: { in: userIds } }, select: { id: true, name: true } });\n+  const nameById = new Map(users.map((user) => [user.id, user.name]));\n+  const result = orders.map((order) => ({ ...order, userName: nameById.get(order.userId) }));\n   return NextResponse.json(result);\n"
+  },
+  "ungrounded": [],
+  "error": null
+ },
+ {
+  "finding": {
+   "problem": "missing_index",
+   "endpoint": "GET /api/orders",
+   "code_refs": [
+    {
+     "file": "app/api/orders/route.ts",
+     "start_line": 7,
+     "end_line": 10
+    }
+   ],
+   "evidence": {
+    "table": "Order",
+    "columns": [
+     "createdAt"
+    ],
+    "used_for": "sort",
+    "operation": "findMany",
+    "existing_keys": [
+     [
+      "id"
+     ]
+    ],
+    "trace": {
+     "scans": {
+      "1000": {
+       "seq_scan": true,
+       "index_scan": false,
+       "rows_removed_by_filter": 0.0
+      },
+      "100000": {
+       "seq_scan": true,
+       "index_scan": false,
+       "rows_removed_by_filter": 0.0
+      }
+     }
+    }
+   },
+   "source": "code+trace",
+   "confidence": "confirmed",
+   "verifiable_by_load": true
+  },
+  "model": "claude-opus-5-5",
+  "prompt_version": "explain_v1",
+  "output": {
+   "explanation": [
+    {
+     "text": "This endpoint asks the database for the 50 newest orders by sorting every order on its creation time (createdAt) and keeping the first 50.",
+     "sources": [
+      "code:app/api/orders/route.ts:7",
+      "code:app/api/orders/route.ts:8",
+      "code:app/api/orders/route.ts:9",
+      "evidence:columns",
+      "evidence:used_for"
+     ]
+    },
+    {
+     "text": "The Order table has no index on createdAt, only on id. An index is a pre-sorted lookup list that lets the database jump straight to the newest rows.",
+     "sources": [
+      "evidence:existing_keys",
+      "evidence:columns",
+      "evidence:table"
+     ]
+    },
+    {
+     "text": "Without that index, the trace shows a sequential scan (reading every row in the table) at both 1,000 and 100,000 orders. The work therefore grows with the total number of orders, even though only 50 are returned.",
+     "sources": [
+      "evidence:trace.scans.1000.seq_scan",
+      "evidence:trace.scans.100000.seq_scan",
+      "evidence:trace.scans.100000.index_scan",
+      "code:app/api/orders/route.ts:9"
+     ]
+    }
+   ],
+   "impact": [
+    {
+     "text": "With 100,000 orders, this endpoint stopped keeping up at about 41 requests per second in testing (about 34.5 was predicted), and the database was the limiting part.",
+     "sources": [
+      "evidence:capacity.rows_per_table",
+      "evidence:capacity.measured_breaking_rps",
+      "evidence:capacity.predicted_breaking_rps",
+      "evidence:capacity.bottleneck"
+     ]
+    },
+    {
+     "text": "Beyond that load, users opening the orders list would see slow responses or failures, and the limit drops further as more orders are added.",
+     "sources": [
+      "evidence:capacity.measured_breaking_rps",
+      "evidence:trace.scans.100000.seq_scan"
+     ]
+    }
+   ],
+   "fix_diff": ""
+  },
+  "ungrounded": [],
+  "error": null
+ },
+ {
+  "finding": {
+   "problem": "missing_index",
+   "endpoint": "GET /api/users/{id}/orders",
+   "code_refs": [
+    {
+     "file": "app/api/users/[id]/orders/route.ts",
+     "start_line": 6,
+     "end_line": 10
+    }
+   ],
+   "evidence": {
+    "table": "Order",
+    "columns": [
+     "userId"
+    ],
+    "used_for": "filter",
+    "operation": "findMany",
+    "existing_keys": [
+     [
+      "id"
+     ]
+    ],
+    "trace": {
+     "scans": {
+      "1000": {
+       "seq_scan": true,
+       "index_scan": false,
+       "rows_removed_by_filter": 998.0
+      },
+      "100000": {
+       "seq_scan": true,
+       "index_scan": false,
+       "rows_removed_by_filter": 99999.0
+      }
+     }
+    }
+   },
+   "source": "code+trace",
+   "confidence": "confirmed",
+   "verifiable_by_load": true
+  },
+  "model": "claude-opus-5-5",
+  "prompt_version": "explain_v1",
+  "output": {
+   "explanation": [
+    {
+     "text": "This endpoint looks up a user's 20 most recent orders by filtering the Order table on userId.",
+     "sources": [
+      "code:app/api/users/[id]/orders/route.ts:6",
+      "code:app/api/users/[id]/orders/route.ts:7",
+      "code:app/api/users/[id]/orders/route.ts:9"
+     ]
+    },
+    {
+     "text": "The table has no index (a lookup structure, like a book's index) on userId, only on id, so the database has to read every row to find the matching ones.",
+     "sources": [
+      "evidence:columns",
+      "evidence:existing_keys",
+      "evidence:used_for"
+     ]
+    },
+    {
+     "text": "The database trace confirms this full-table read (a 'sequential scan'). It discarded 998 rows at 1,000 rows and 99,999 rows at 100,000 rows to return the matches.",
+     "sources": [
+      "evidence:trace.scans.1000.seq_scan",
+      "evidence:trace.scans.1000.rows_removed_by_filter",
+      "evidence:trace.scans.100000.seq_scan",
+      "evidence:trace.scans.100000.rows_removed_by_filter"
+     ]
+    },
+    {
+     "text": "The work per request therefore grows in step with the total number of orders, not with how many orders one user has.",
+     "sources": [
+      "evidence:trace.scans.100000.rows_removed_by_filter",
+      "evidence:trace.scans.1000.rows_removed_by_filter"
+     ]
+    }
+   ],
+   "impact": [
+    {
+     "text": "With 100,000 rows in the table, the database became the bottleneck and this endpoint started failing at about 62 requests per second in testing (spread 62-93). Users would see slow or failed order lists beyond that load.",
+     "sources": [
+      "evidence:capacity.rows_per_table",
+      "evidence:capacity.bottleneck",
+      "evidence:capacity.measured_breaking_rps"
+     ]
+    },
+    {
+     "text": "Each request scans the whole table, so that limit will keep dropping as more orders are added.",
+     "sources": [
+      "evidence:trace.scans.100000.seq_scan",
+      "evidence:capacity.rows_per_table"
+     ]
+    }
+   ],
+   "fix_diff": ""
+  },
+  "ungrounded": [],
+  "error": null
+ },
+ {
+  "finding": {
+   "problem": "unbounded_query",
+   "endpoint": "GET /api/products",
+   "code_refs": [
+    {
+     "file": "pages/api/products/index.ts",
+     "start_line": 7,
+     "end_line": 9
+    }
+   ],
+   "evidence": {
+    "table": "products",
+    "operation": "findMany",
+    "filters": [],
+    "trace": {
+     "payload_bytes": {
+      "1000": 311550,
+      "100000": 31636801
+     },
+     "failed_at_sizes": []
+    }
+   },
+   "source": "code+trace",
+   "confidence": "confirmed",
+   "verifiable_by_load": true
+  },
+  "model": "claude-opus-5-5",
+  "prompt_version": "explain_v1",
+  "output": {
+   "explanation": [
+    {
+     "text": "This endpoint loads every product in the database with one query and sends all of them back in a single response, with no limit on how many rows it returns. This is called an unbounded query.",
+     "sources": [
+      "code:pages/api/products/index.ts:7",
+      "code:pages/api/products/index.ts:8",
+      "code:pages/api/products/index.ts:9",
+      "code:pages/api/products/index.ts:10",
+      "evidence:operation",
+      "evidence:filters"
+     ]
+    },
+    {
+     "text": "As the products table grows, each request reads, converts and ships more data, so the work per request grows with the size of the table.",
+     "sources": [
+      "code:pages/api/products/index.ts:7",
+      "evidence:table"
+     ]
+    },
+    {
+     "text": "The measurements show the response growing from about 311 KB at 1,000 products to about 31.6 MB at 100,000 products.",
+     "sources": [
+      "evidence:trace.payload_bytes.1000",
+      "evidence:trace.payload_bytes.100000"
+     ]
+    }
+   ],
+   "impact": [
+    {
+     "text": "With 100,000 products, the app server could only handle about 1 request per second to this endpoint before breaking.",
+     "sources": [
+      "evidence:capacity.measured_breaking_rps",
+      "evidence:capacity.rows_per_table",
+      "evidence:capacity.bottleneck"
+     ]
+    },
+    {
+     "text": "Users opening the product list would wait for a roughly 31.6 MB download, and a handful of visitors at the same time could make it fail.",
+     "sources": [
+      "evidence:trace.payload_bytes.100000",
+      "evidence:capacity.measured_breaking_rps"
+     ]
+    }
+   ],
+   "fix_diff": "--- a/pages/api/products/index.ts\n+++ b/pages/api/products/index.ts\n@@ -5,6 +5,10 @@\n   if (req.method === \"GET\") {\n     // Planted problem: unbounded list, no take/skip.\n+    const take = Math.min(Math.max(parseInt(String(req.query.limit ?? \"50\"), 10) || 50, 1), 100);\n+    const skip = Math.max(parseInt(String(req.query.offset ?? \"0\"), 10) || 0, 0);\n     const products = await prisma.product.findMany({\n       orderBy: { createdAt: \"desc\" },\n+      take,\n+      skip,\n     });\n     return res.status(200).json(products);\n   }\n"
+  },
+  "ungrounded": [],
+  "error": null
+ },
+ {
+  "finding": {
+   "problem": "over_fetching",
+   "endpoint": "GET /api/orders",
+   "code_refs": [
+    {
+     "file": "app/api/orders/route.ts",
+     "start_line": 7,
+     "end_line": 10
+    }
+   ],
+   "evidence": {
+    "table": "Order",
+    "columns": [
+     "id",
+     "userId",
+     "totalCents",
+     "createdAt"
+    ],
+    "operation": "findMany",
+    "includes_relations": false,
+    "trace": {
+     "sizes": {
+      "1000": {
+       "payload_bytes": 8545,
+       "rows": 50,
+       "bytes_per_row": 171
+      },
+      "100000": {
+       "payload_bytes": 8412,
+       "rows": 50,
+       "bytes_per_row": 168
+      }
+     }
+    }
+   },
+   "source": "code+trace",
+   "confidence": "possible",
+   "verifiable_by_load": true
+  },
+  "model": "claude-opus-5-5",
+  "prompt_version": "explain_v1",
+  "output": {
+   "explanation": [
+    {
+     "text": "This endpoint loads the 50 newest orders from the Order table with `findMany` but does not say which fields it needs, so the database returns every column of every row.",
+     "sources": [
+      "code:app/api/orders/route.ts:7",
+      "code:app/api/orders/route.ts:8",
+      "code:app/api/orders/route.ts:9",
+      "evidence:operation",
+      "evidence:table"
+     ]
+    },
+    {
+     "text": "This is called over-fetching: sending more data than the page uses, which adds work for the database and the network on every request.",
+     "sources": [
+      "evidence:columns",
+      "evidence:includes_relations"
+     ]
+    },
+    {
+     "text": "The trace shows the response stays about the same size as data grows, about 8.5 KB at 1,000 rows and 8.4 KB at 100,000 rows, because the query is capped at 50 rows.",
+     "sources": [
+      "evidence:trace.sizes.1000.payload_bytes",
+      "evidence:trace.sizes.100000.payload_bytes",
+      "evidence:trace.sizes.100000.rows",
+      "code:app/api/orders/route.ts:9"
+     ]
+    },
+    {
+     "text": "This finding is rated only 'possible', and the snippet does not show which order fields the rest of the handler actually uses.",
+     "sources": [
+      "evidence:confidence",
+      "code:app/api/orders/route.ts:13"
+     ]
+    }
+   ],
+   "impact": [
+    {
+     "text": "With 100,000 rows per table, this endpoint started failing at about 41 requests per second in testing, against a predicted limit of 34.5. The database was the bottleneck.",
+     "sources": [
+      "evidence:capacity.measured_breaking_rps",
+      "evidence:capacity.predicted_breaking_rps",
+      "evidence:capacity.rows_per_table",
+      "evidence:capacity.bottleneck"
+     ]
+    },
+    {
+     "text": "Past that traffic, users loading the orders list would see slow responses or errors.",
+     "sources": [
+      "evidence:capacity.measured_breaking_rps",
+      "evidence:capacity.bottleneck"
+     ]
+    }
+   ],
+   "fix_diff": ""
+  },
+  "ungrounded": [
+   "This finding is rated only 'possible', and the snippet does not show which order fields the rest of the handler actually uses."
+  ],
+  "error": null
+ },
+ {
+  "finding": {
+   "problem": "over_fetching",
+   "endpoint": "GET /api/users/{id}/orders",
+   "code_refs": [
+    {
+     "file": "app/api/users/[id]/orders/route.ts",
+     "start_line": 6,
+     "end_line": 10
+    }
+   ],
+   "evidence": {
+    "table": "Order",
+    "columns": [
+     "id",
+     "userId",
+     "totalCents",
+     "createdAt"
+    ],
+    "operation": "findMany",
+    "includes_relations": false,
+    "trace": {
+     "sizes": {
+      "1000": {
+       "payload_bytes": 163,
+       "rows": 2,
+       "bytes_per_row": 82
+      },
+      "100000": {
+       "payload_bytes": 83,
+       "rows": 1,
+       "bytes_per_row": 83
+      }
+     }
+    }
+   },
+   "source": "code+trace",
+   "confidence": "possible",
+   "verifiable_by_load": true
+  },
+  "model": "claude-opus-5-5",
+  "prompt_version": "explain_v1",
+  "output": {
+   "explanation": [
+    {
+     "text": "This endpoint loads up to 20 of a user's most recent orders and sends every column of each order row back to the browser, because the query has no `select` (a list of only the fields you need).",
+     "sources": [
+      "code:app/api/users/[id]/orders/route.ts:6",
+      "code:app/api/users/[id]/orders/route.ts:7",
+      "code:app/api/users/[id]/orders/route.ts:8",
+      "code:app/api/users/[id]/orders/route.ts:9",
+      "code:app/api/users/[id]/orders/route.ts:11"
+     ]
+    },
+    {
+     "text": "Today the Order table has only four columns (id, userId, totalCents, createdAt), and userId is the same as the id already in the URL, so part of each row is repeated data.",
+     "sources": [
+      "evidence:columns",
+      "code:app/api/users/[id]/orders/route.ts:7"
+     ]
+    },
+    {
+     "text": "Without a `select`, any column added to Order later is sent automatically, so responses can get bigger without anyone noticing.",
+     "sources": [
+      "code:app/api/users/[id]/orders/route.ts:6",
+      "evidence:table"
+     ]
+    },
+    {
+     "text": "The measured responses are small for now: about 83 bytes per row, with 2 rows at 1,000 rows of data and 1 row at 100,000.",
+     "sources": [
+      "evidence:trace.sizes.1000.bytes_per_row",
+      "evidence:trace.sizes.1000.rows",
+      "evidence:trace.sizes.100000.bytes_per_row",
+      "evidence:trace.sizes.100000.rows"
+     ]
+    }
+   ],
+   "impact": [
+    {
+     "text": "With 100,000 rows per table, the database was the bottleneck, and this endpoint began failing at about 62 requests per second in measurement (range 62-93), well below the predicted 159.7.",
+     "sources": [
+      "evidence:capacity.rows_per_table",
+      "evidence:capacity.bottleneck",
+      "evidence:capacity.measured_breaking_rps",
+      "evidence:capacity.predicted_breaking_rps"
+     ]
+    },
+    {
+     "text": "Above that traffic, users would see their order list load slowly or fail, and the measurements do not show that trimming the columns alone would raise that limit.",
+     "sources": [
+      "evidence:capacity.measured_breaking_rps",
+      "evidence:capacity.bottleneck"
+     ]
+    }
+   ],
+   "fix_diff": "--- a/app/api/users/[id]/orders/route.ts\n+++ b/app/api/users/[id]/orders/route.ts\n@@ -6,5 +6,6 @@\n   const orders = await prisma.order.findMany({\n     where: { userId: Number(id) },\n     orderBy: { createdAt: \"desc\" },\n     take: 20,\n+    select: { id: true, totalCents: true, createdAt: true },\n   });\n"
+  },
+  "ungrounded": [],
+  "error": null
+ },
+ {
+  "finding": {
+   "problem": "over_fetching",
+   "endpoint": "GET /api/products",
+   "code_refs": [
+    {
+     "file": "pages/api/products/index.ts",
+     "start_line": 7,
+     "end_line": 9
+    }
+   ],
+   "evidence": {
+    "table": "products",
+    "columns": [
+     "id",
+     "name",
+     "description",
+     "price_cents",
+     "category",
+     "createdAt"
+    ],
+    "operation": "findMany",
+    "includes_relations": false,
+    "trace": {
+     "sizes": {
+      "1000": {
+       "payload_bytes": 311550,
+       "rows": 1000,
+       "bytes_per_row": 312
+      },
+      "100000": {
+       "payload_bytes": 31636801,
+       "rows": 100000,
+       "bytes_per_row": 316
+      }
+     }
+    }
+   },
+   "source": "code+trace",
+   "confidence": "possible",
+   "verifiable_by_load": true
+  },
+  "model": "claude-opus-5-5",
+  "prompt_version": "explain_v1",
+  "output": {
+   "explanation": [
+    {
+     "text": "This endpoint loads every product in the database in one go and sends them all back in a single response, because the query has no limit (no `take`) and no paging (no `skip`).",
+     "sources": [
+      "code:pages/api/products/index.ts:7",
+      "code:pages/api/products/index.ts:8",
+      "code:pages/api/products/index.ts:9",
+      "code:pages/api/products/index.ts:10"
+     ]
+    },
+    {
+     "text": "As the products table grows, each request reads, converts to JSON and sends more rows, so the response gets bigger and slower with every product added.",
+     "sources": [
+      "evidence:operation",
+      "evidence:table",
+      "evidence:trace.sizes.1000.rows",
+      "evidence:trace.sizes.100000.rows"
+     ]
+    },
+    {
+     "text": "The trace shows the response growing from about 312 KB with 1,000 products to about 31.6 MB with 100,000 products, at roughly 316 bytes per product.",
+     "sources": [
+      "evidence:trace.sizes.1000.payload_bytes",
+      "evidence:trace.sizes.100000.payload_bytes",
+      "evidence:trace.sizes.100000.bytes_per_row"
+     ]
+    }
+   ],
+   "impact": [
+    {
+     "text": "With 100,000 products, every visit to this list downloads about 31.6 MB, and in testing the app server stopped keeping up at about 1 request per second, so users would see a very slow or failing product list once the catalog reaches that size.",
+     "sources": [
+      "evidence:trace.sizes.100000.payload_bytes",
+      "evidence:capacity.measured_breaking_rps",
+      "evidence:capacity.bottleneck",
+      "evidence:capacity.rows_per_table"
+     ]
+    }
+   ],
+   "fix_diff": "--- a/pages/api/products/index.ts\n+++ b/pages/api/products/index.ts\n@@ -5,7 +5,11 @@\n   if (req.method === \"GET\") {\n     // Planted problem: unbounded list, no take/skip.\n+    const take = Math.min(Math.max(Number(req.query.limit) || 50, 1), 100);\n+    const page = Math.max(Number(req.query.page) || 1, 1);\n     const products = await prisma.product.findMany({\n       orderBy: { createdAt: \"desc\" },\n+      take,\n+      skip: (page - 1) * take,\n     });\n     return res.status(200).json(products);\n   }\n"
+  },
+  "ungrounded": [],
+  "error": null
+ },
+ {
+  "finding": {
+   "problem": "no_cache",
+   "endpoint": "GET /api/orders",
+   "code_refs": [
+    {
+     "file": "app/api/orders/route.ts",
+     "start_line": 7,
+     "end_line": 10
+    }
+   ],
+   "evidence": {
+    "reads": [
+     "findMany Order"
+    ],
+    "trace": {
+     "db_ms": {
+      "1000": 0.68,
+      "100000": 9.51
+     }
+    }
+   },
+   "source": "code+trace",
+   "confidence": "possible",
+   "verifiable_by_load": true
+  },
+  "model": "claude-opus-5-5",
+  "prompt_version": "explain_v1",
+  "output": {
+   "explanation": [
+    {
+     "text": "Every request to this endpoint asks the database for the 50 newest orders, sorted by creation date, and nothing stores (caches) that answer for reuse, so identical work repeats on every visit.",
+     "sources": [
+      "code:app/api/orders/route.ts:6",
+      "code:app/api/orders/route.ts:7",
+      "code:app/api/orders/route.ts:8",
+      "code:app/api/orders/route.ts:9",
+      "evidence:reads"
+     ]
+    },
+    {
+     "text": "As the orders table grows, that query gets slower: database time went from 0.68 ms at 1,000 rows to 9.51 ms at 100,000 rows.",
+     "sources": [
+      "evidence:trace.db_ms.1000",
+      "evidence:trace.db_ms.100000"
+     ]
+    },
+    {
+     "text": "The database is the part that runs out of room first, and this finding is rated only as possible, so it is worth confirming under your real traffic.",
+     "sources": [
+      "evidence:capacity.bottleneck"
+     ]
+    }
+   ],
+   "impact": [
+    {
+     "text": "With 100,000 rows per table, the endpoint stopped keeping up at about 41 requests per second in testing (predicted around 34.5). Beyond that, users would see the orders list load slowly or fail.",
+     "sources": [
+      "evidence:capacity.rows_per_table",
+      "evidence:capacity.measured_breaking_rps",
+      "evidence:capacity.predicted_breaking_rps"
+     ]
+    }
+   ],
+   "fix_diff": "--- a/app/api/orders/route.ts\n+++ b/app/api/orders/route.ts\n@@ -4,3 +4,5 @@\n type OrderLine = { productId: number; priceCents: number; quantity: number };\n \n+export const revalidate = 30;\n+\n export async function GET() {\n"
+  },
+  "ungrounded": [],
+  "error": null
+ },
+ {
+  "finding": {
+   "problem": "no_cache",
+   "endpoint": "GET /api/products",
+   "code_refs": [
+    {
+     "file": "pages/api/products/index.ts",
+     "start_line": 7,
+     "end_line": 9
+    }
+   ],
+   "evidence": {
+    "reads": [
+     "findMany Product"
+    ],
+    "trace": {
+     "db_ms": {
+      "1000": 0.97,
+      "100000": 95.1
+     }
+    }
+   },
+   "source": "code+trace",
+   "confidence": "confirmed",
+   "verifiable_by_load": true
+  },
+  "model": "claude-opus-5-5",
+  "prompt_version": "explain_v1",
+  "output": {
+   "explanation": [
+    {
+     "text": "This endpoint loads every product from the database, newest first, and sends the whole list back on each request, with no limit on how many rows it reads.",
+     "sources": [
+      "code:pages/api/products/index.ts:7",
+      "code:pages/api/products/index.ts:8",
+      "code:pages/api/products/index.ts:10"
+     ]
+    },
+    {
+     "text": "Nothing stores the result for reuse (no cache, meaning a saved copy of a recent answer), so every visitor makes the database and server redo the full query.",
+     "sources": [
+      "code:pages/api/products/index.ts:7",
+      "code:pages/api/products/index.ts:10",
+      "evidence:reads"
+     ]
+    },
+    {
+     "text": "The measurements show database time growing with the data: about 0.97 ms at 1,000 products and about 95.1 ms at 100,000 products.",
+     "sources": [
+      "evidence:trace.db_ms.1000",
+      "evidence:trace.db_ms.100000"
+     ]
+    }
+   ],
+   "impact": [
+    {
+     "text": "With 100,000 products, this endpoint broke at about 1 request per second in testing, and the app server was the bottleneck, so the product list would stall or fail once more than one visitor at a time opens it.",
+     "sources": [
+      "evidence:capacity.measured_breaking_rps",
+      "evidence:capacity.rows_per_table",
+      "evidence:capacity.bottleneck"
+     ]
+    }
+   ],
+   "fix_diff": "--- a/pages/api/products/index.ts\n+++ b/pages/api/products/index.ts\n@@ -7,4 +7,5 @@\n     const products = await prisma.product.findMany({\n       orderBy: { createdAt: \"desc\" },\n     });\n+    res.setHeader(\"Cache-Control\", \"public, s-maxage=60, stale-while-revalidate=300\");\n     return res.status(200).json(products);\n"
+  },
+  "ungrounded": [],
+  "error": null
+ },
+ {
+  "finding": {
+   "problem": "no_backup",
+   "endpoint": "(whole app)",
+   "code_refs": [],
+   "evidence": {
+    "looked_for": "dump tools in scripts, compose files and CI; a managed database host"
+   },
+   "source": "code",
+   "confidence": "possible",
+   "verifiable_by_load": false
+  },
+  "model": "claude-opus-5-5",
+  "prompt_version": "explain_v1",
+  "output": {
+   "explanation": [
+    {
+     "text": "We searched the project for any sign that the database gets backed up, meaning a saved copy of your data you could restore if something went wrong.",
+     "sources": [
+      "evidence:looked_for"
+     ]
+    },
+    {
+     "text": "We looked for dump tools (programs that export the whole database to a file) in your scripts, compose files and CI setup, and for a managed database host that might make backups for you, and found none of these in the code.",
+     "sources": [
+      "evidence:looked_for"
+     ]
+    },
+    {
+     "text": "This is marked as possible rather than certain, because backups could be set up outside the code we can see, for example in a hosting dashboard.",
+     "sources": [
+      "evidence:looked_for"
+     ]
+    }
+   ],
+   "impact": [
+    {
+     "text": "If the database server fails, a bad migration runs, or data is deleted by mistake, there may be no copy to restore from, and the risk grows as more users and records accumulate; the evidence gives no number for when this would happen, because it can happen at any time.",
+     "sources": [
+      "evidence:looked_for"
+     ]
+    }
+   ],
+   "fix_diff": ""
+  },
+  "ungrounded": [],
+  "error": null
+ }
+]

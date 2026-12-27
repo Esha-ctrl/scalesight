@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ScaleSight report: shop_nextjs_prisma</title>
+<style>
+body { font-family: system-ui, sans-serif; max-width: 60rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; color: #1f2328; }
+table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.9rem; }
+th, td { border: 1px solid #d0d7de; padding: 0.3rem 0.5rem; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+code, pre { font-family: ui-monospace, monospace; font-size: 0.85rem; }
+pre { background: #f6f8fa; padding: 0.75rem; overflow-x: auto; }
+.finding { border-top: 1px solid #d0d7de; padding-top: 0.5rem; margin-top: 1.5rem; }
+.warning { border-left: 4px solid #bf8700; background: #fff8c5; padding: 0.5rem 1rem; }
+.muted { color: #59636e; font-style: italic; }
+</style>
+</head>
+<body>
+<h1>ScaleSight report: shop_nextjs_prisma</h1>
+<p>Next.js with Prisma. Traced with 1,000, 100,000 rows per table.</p>
+<p>This report lists design problems found in the code and measured in traces, and where each endpoint is predicted to slow down under load. It does not say whether the app will cope with real traffic.</p>
+
+<h2>Findings, most serious first</h2>
+<table>
+<tr><th>#</th><th>Problem</th><th>Endpoint</th><th>Confidence</th><th>Checked by</th><th>Predicted breaking point</th></tr>
+<tr><td><a href="#f1">1</a></td><td>Unbounded query</td><td><code>GET /api/products</code></td><td>confirmed</td><td>code+trace</td><td>under 1 rps</td></tr>
+<tr><td><a href="#f2">2</a></td><td>No caching of a hot read</td><td><code>GET /api/products</code></td><td>confirmed</td><td>code+trace</td><td>under 1 rps</td></tr>
+<tr><td><a href="#f3">3</a></td><td>N+1 queries</td><td><code>GET /api/orders</code></td><td>confirmed</td><td>code+trace</td><td>34 rps</td></tr>
+<tr><td><a href="#f4">4</a></td><td>Missing index</td><td><code>GET /api/orders</code></td><td>confirmed</td><td>code+trace</td><td>34 rps</td></tr>
+<tr><td><a href="#f5">5</a></td><td>Missing index</td><td><code>GET /api/users/{id}/orders</code></td><td>confirmed</td><td>code+trace</td><td>160 rps</td></tr>
+<tr><td><a href="#f6">6</a></td><td>Over-fetching</td><td><code>GET /api/products</code></td><td>possible</td><td>code+trace</td><td>under 1 rps</td></tr>
+<tr><td><a href="#f7">7</a></td><td>Over-fetching</td><td><code>GET /api/orders</code></td><td>possible</td><td>code+trace</td><td>34 rps</td></tr>
+<tr><td><a href="#f8">8</a></td><td>No caching of a hot read</td><td><code>GET /api/orders</code></td><td>possible</td><td>code+trace</td><td>34 rps</td></tr>
+<tr><td><a href="#f9">9</a></td><td>Over-fetching</td><td><code>GET /api/users/{id}/orders</code></td><td>possible</td><td>code+trace</td><td>160 rps</td></tr>
+<tr><td><a href="#f10">10</a></td><td>No backups</td><td><code>(whole app)</code></td><td>possible</td><td>code (not load-tested)</td><td>-</td></tr>
+</table>
+<div class="finding" id="f1">
+<h3>1. Unbounded query: <code>GET /api/products</code></h3>
+<p><strong>Confidence:</strong> confirmed (code+trace).</p>
+<p><strong>Code:</strong> <a href="../../../tests/fixtures/shop_nextjs_prisma/pages/api/products/index.ts">pages/api/products/index.ts:7-9</a></p>
+<p>This endpoint loads every product in the database with one query and sends all of them back in a single response, with no limit on how many rows it returns. This is called an unbounded query. As the products table grows, each request reads, converts and ships more data, so the work per request grows with the size of the table. The measurements show the response growing from about 311 KB at 1,000 products to about 31.6 MB at 100,000 products. </p>
+<p><strong>Impact:</strong> With 100,000 products, the app server could only handle about 1 request per second to this endpoint before breaking. Users opening the product list would wait for a roughly 31.6 MB download, and a handful of visitors at the same time could make it fail. </p>
+<p><strong>Suggested fix</strong> (not applied or tested):</p>
+<pre>--- a/pages/api/products/index.ts
++++ b/pages/api/products/index.ts
+@@ -5,6 +5,10 @@
+   if (req.method === &#34;GET&#34;) {
+     // Planted problem: unbounded list, no take/skip.
++    const take = Math.min(Math.max(parseInt(String(req.query.limit ?? &#34;50&#34;), 10) || 50, 1), 100);
++    const skip = Math.max(parseInt(String(req.query.offset ?? &#34;0&#34;), 10) || 0, 0);
+     const products = await prisma.product.findMany({
+       orderBy: { createdAt: &#34;desc&#34; },
++      take,
++      skip,
+     });
+     return res.status(200).json(products);
+   }
+</pre>
+<p class="muted">Explained by claude-opus-5-5, prompt explain_v1.</p>
+<details><summary>Evidence</summary><pre>{
+ &#34;table&#34;: &#34;products&#34;,
+ &#34;operation&#34;: &#34;findMany&#34;,
+ &#34;filters&#34;: [],
+ &#34;trace&#34;: {
+  &#34;payload_bytes&#34;: {
+   &#34;1000&#34;: 311550,
+   &#34;100000&#34;: 31636801
+  },
+  &#34;failed_at_sizes&#34;: []
+ }
+}</pre></details>
+</div>
+<div class="finding" id="f2">
+<h3>2. No caching of a hot read: <code>GET /api/products</code></h3>
+<p><strong>Confidence:</strong> confirmed (code+trace).</p>
+<p><strong>Code:</strong> <a href="../../../tests/fixtures/shop_nextjs_prisma/pages/api/products/index.ts">pages/api/products/index.ts:7-9</a></p>
+<p>This endpoint loads every product from the database, newest first, and sends the whole list back on each request, with no limit on how many rows it reads. Nothing stores the result for reuse (no cache, meaning a saved copy of a recent answer), so every visitor makes the database and server redo the full query. The measurements show database time growing with the data: about 0.97 ms at 1,000 products and about 95.1 ms at 100,000 products. </p>
+<p><strong>Impact:</strong> With 100,000 products, this endpoint broke at about 1 request per second in testing, and the app server was the bottleneck, so the product list would stall or fail once more than one visitor at a time opens it. </p>
+<p><strong>Suggested fix</strong> (not applied or tested):</p>
+<pre>--- a/pages/api/products/index.ts
++++ b/pages/api/products/index.ts
+@@ -7,4 +7,5 @@
+     const products = await prisma.product.findMany({
+       orderBy: { createdAt: &#34;desc&#34; },
+     });
++    res.setHeader(&#34;Cache-Control&#34;, &#34;public, s-maxage=60, stale-while-revalidate=300&#34;);
+     return res.status(200).json(products);
+</pre>
+<p class="muted">Explained by claude-opus-5-5, prompt explain_v1.</p>
+<details><summary>Evidence</summary><pre>{
+ &#34;reads&#34;: [
+  &#34;findMany Product&#34;
+ ],
+ &#34;trace&#34;: {
+  &#34;db_ms&#34;: {
+   &#34;1000&#34;: 0.97,
+   &#34;100000&#34;: 95.1
+  }
+ }
+}</pre></details>
+</div>
+<div class="finding" id="f3">
+<h3>3. N+1 queries: <code>GET /api/orders</code></h3>
+<p><strong>Confidence:</strong> confirmed (code+trace).</p>
+<p><strong>Code:</strong> <a href="../../../tests/fixtures/shop_nextjs_prisma/app/api/orders/route.ts">app/api/orders/route.ts:14-17</a>, <a href="../../../tests/fixtures/shop_nextjs_prisma/app/api/orders/route.ts">app/api/orders/route.ts:15</a></p>
+<p>For each order in the list, the code runs a separate database lookup to fetch that order&#39;s user, one query at a time inside a loop. This pattern is called an N+1 problem: one query to load the list, then one more query per item, so a single page load turns into many round trips to the database. The trace measured 50 database calls on the User table for every single request, at both 1,000 and 100,000 rows. Because every request carries that many queries, the database becomes the bottleneck as more people use the page at the same time. </p>
+<p><strong>Impact:</strong> With 100,000 rows per table, this endpoint stopped keeping up at about 41 requests per second in load testing (predicted around 34.5), so beyond that users would see the orders page slow down sharply or time out. The limit comes from the database being flooded with 50 small queries per request, so more simultaneous visitors push it over the edge quickly. </p>
+<p><strong>Suggested fix</strong> (not applied or tested):</p>
+<pre>--- a/app/api/orders/route.ts
++++ b/app/api/orders/route.ts
+@@ -12,7 +12,6 @@
+   // Planted problem: N+1, one user query per order.
+-  const result: Array&lt;(typeof orders)[number] &amp; { userName?: string }&gt; = [];
+-  for (const order of orders) {
+-    const user = await prisma.user.findUnique({ where: { id: order.userId } });
+-    result.push({ ...order, userName: user?.name });
+-  }
++  const userIds = [...new Set(orders.map((order) =&gt; order.userId))];
++  const users = await prisma.user.findMany({ where: { id: { in: userIds } }, select: { id: true, name: true } });
++  const nameById = new Map(users.map((user) =&gt; [user.id, user.name]));
++  const result = orders.map((order) =&gt; ({ ...order, userName: nameById.get(order.userId) }));
+   return NextResponse.json(result);
+</pre>
+<p class="muted">Explained by claude-opus-5-5, prompt explain_v1.</p>
+<details><summary>Evidence</summary><pre>{
+ &#34;table&#34;: &#34;User&#34;,
+ &#34;operation&#34;: &#34;findUnique&#34;,
+ &#34;list_query_in_handler&#34;: true,
+ &#34;trace&#34;: {
+  &#34;calls_per_request&#34;: {
+   &#34;1000&#34;: 50,
+   &#34;100000&#34;: 50
+  }
+ }
+}</pre></details>
+</div>
+<div class="finding" id="f4">
+<h3>4. Missing index: <code>GET /api/orders</code></h3>
+<p><strong>Confidence:</strong> confirmed (code+trace).</p>
+<p><strong>Code:</strong> <a href="../../../tests/fixtures/shop_nextjs_prisma/app/api/orders/route.ts">app/api/orders/route.ts:7-10</a></p>
+<p>This endpoint asks the database for the 50 newest orders by sorting every order on its creation time (createdAt) and keeping the first 50. The Order table has no index on createdAt, only on id. An index is a pre-sorted lookup list that lets the database jump straight to the newest rows. Without that index, the trace shows a sequential scan (reading every row in the table) at both 1,000 and 100,000 orders. The work therefore grows with the total number of orders, even though only 50 are returned. </p>
+<p><strong>Impact:</strong> With 100,000 orders, this endpoint stopped keeping up at about 41 requests per second in testing (about 34.5 was predicted), and the database was the limiting part. Beyond that load, users opening the orders list would see slow responses or failures, and the limit drops further as more orders are added. </p>
+<p class="muted">Explained by claude-opus-5-5, prompt explain_v1.</p>
+<details><summary>Evidence</summary><pre>{
+ &#34;table&#34;: &#34;Order&#34;,
+ &#34;columns&#34;: [
+  &#34;createdAt&#34;
+ ],
+ &#34;used_for&#34;: &#34;sort&#34;,
+ &#34;operation&#34;: &#34;findMany&#34;,
+ &#34;existing_keys&#34;: [
+  [
+   &#34;id&#34;
+  ]
+ ],
+ &#34;trace&#34;: {
+  &#34;scans&#34;: {
+   &#34;1000&#34;: {
+    &#34;seq_scan&#34;: true,
+    &#34;index_scan&#34;: false,
+    &#34;rows_removed_by_filter&#34;: 0.0
+   },
+   &#34;100000&#34;: {
+    &#34;seq_scan&#34;: true,
+    &#34;index_scan&#34;: false,
+    &#34;rows_removed_by_filter&#34;: 0.0
+   }
+  }
+ }
+}</pre></details>
+</div>
+<div class="finding" id="f5">
+<h3>5. Missing index: <code>GET /api/users/{id}/orders</code></h3>
+<p><strong>Confidence:</strong> confirmed (code+trace).</p>
+<p><strong>Code:</strong> <a href="../../../tests/fixtures/shop_nextjs_prisma/app/api/users/[id]/orders/route.ts">app/api/users/[id]/orders/route.ts:6-10</a></p>
+<p>This endpoint looks up a user&#39;s 20 most recent orders by filtering the Order table on userId. The table has no index (a lookup structure, like a book&#39;s index) on userId, only on id, so the database has to read every row to find the matching ones. The database trace confirms this full-table read (a &#39;sequential scan&#39;). It discarded 998 rows at 1,000 rows and 99,999 rows at 100,000 rows to return the matches. The work per request therefore grows in step with the total number of orders, not with how many orders one user has. </p>
+<p><strong>Impact:</strong> With 100,000 rows in the table, the database became the bottleneck and this endpoint started failing at about 62 requests per second in testing (spread 62-93). Users would see slow or failed order lists beyond that load. Each request scans the whole table, so that limit will keep dropping as more orders are added. </p>
+<p class="muted">Explained by claude-opus-5-5, prompt explain_v1.</p>
+<details><summary>Evidence</summary><pre>{
+ &#34;table&#34;: &#34;Order&#34;,
+ &#34;columns&#34;: [
+  &#34;userId&#34;
+ ],
+ &#34;used_for&#34;: &#34;filter&#34;,
+ &#34;operation&#34;: &#34;findMany&#34;,
+ &#34;existing_keys&#34;: [
+  [
+   &#34;id&#34;
+  ]
+ ],
+ &#34;trace&#34;: {
+  &#34;scans&#34;: {
+   &#34;1000&#34;: {
+    &#34;seq_scan&#34;: true,
+    &#34;index_scan&#34;: false,
+    &#34;rows_removed_by_filter&#34;: 998.0
+   },
+   &#34;100000&#34;: {
+    &#34;seq_scan&#34;: true,
+    &#34;index_scan&#34;: false,
+    &#34;rows_removed_by_filter&#34;: 99999.0
+   }
+  }
+ }
+}</pre></details>
+</div>
+<div class="finding" id="f6">
+<h3>6. Over-fetching: <code>GET /api/products</code></h3>
+<p><strong>Confidence:</strong> possible (code+trace).</p>
+<p><strong>Code:</strong> <a href="../../../tests/fixtures/shop_nextjs_prisma/pages/api/products/index.ts">pages/api/products/index.ts:7-9</a></p>
+<p>This endpoint loads every product in the database in one go and sends them all back in a single response, because the query has no limit (no `take`) and no paging (no `skip`). As the products table grows, each request reads, converts to JSON and sends more rows, so the response gets bigger and slower with every product added. The trace shows the response growing from about 312 KB with 1,000 products to about 31.6 MB with 100,000 products, at roughly 316 bytes per product. </p>
+<p><strong>Impact:</strong> With 100,000 products, every visit to this list downloads about 31.6 MB, and in testing the app server stopped keeping up at about 1 request per second, so users would see a very slow or failing product list once the catalog reaches that size. </p>
+<p><strong>Suggested fix</strong> (not applied or tested):</p>
+<pre>--- a/pages/api/products/index.ts
++++ b/pages/api/products/index.ts
+@@ -5,7 +5,11 @@
+   if (req.method === &#34;GET&#34;) {
+     // Planted problem: unbounded list, no take/skip.
++    const take = Math.min(Math.max(Number(req.query.limit) || 50, 1), 100);
++    const page = Math.max(Number(req.query.page) || 1, 1);
+     const products = await prisma.product.findMany({
+       orderBy: { createdAt: &#34;desc&#34; },
++      take,
++      skip: (page - 1) * take,
+     });
+     return res.status(200).json(products);
+   }
+</pre>
+<p class="muted">Explained by claude-opus-5-5, prompt explain_v1.</p>
+<details><summary>Evidence</summary><pre>{
+ &#34;table&#34;: &#34;products&#34;,
+ &#34;columns&#34;: [
+  &#34;id&#34;,
+  &#34;name&#34;,
+  &#34;description&#34;,
+  &#34;price_cents&#34;,
+  &#34;category&#34;,
+  &#34;createdAt&#34;
+ ],
+ &#34;operation&#34;: &#34;findMany&#34;,
+ &#34;includes_relations&#34;: false,
+ &#34;trace&#34;: {
+  &#34;sizes&#34;: {
+   &#34;1000&#34;: {
+    &#34;payload_bytes&#34;: 311550,
+    &#34;rows&#34;: 1000,
+    &#34;bytes_per_row&#34;: 312
+   },
+   &#34;100000&#34;: {
+    &#34;payload_bytes&#34;: 31636801,
+    &#34;rows&#34;: 100000,
+    &#34;bytes_per_row&#34;: 316
+   }
+  }
+ }
+}</pre></details>
+</div>
+<div class="finding" id="f7">
+<h3>7. Over-fetching: <code>GET /api/orders</code></h3>
+<p><strong>Confidence:</strong> possible (code+trace).</p>
+<p><strong>Code:</strong> <a href="../../../tests/fixtures/shop_nextjs_prisma/app/api/orders/route.ts">app/api/orders/route.ts:7-10</a></p>
+<p>This endpoint loads the 50 newest orders from the Order table with `findMany` but does not say which fields it needs, so the database returns every column of every row. This is called over-fetching: sending more data than the page uses, which adds work for the database and the network on every request. The trace shows the response stays about the same size as data grows, about 8.5 KB at 1,000 rows and 8.4 KB at 100,000 rows, because the query is capped at 50 rows. This finding is rated only &#39;possible&#39;, and the snippet does not show which order fields the rest of the handler actually uses. </p>
+<p><strong>Impact:</strong> With 100,000 rows per table, this endpoint started failing at about 41 requests per second in testing, against a predicted limit of 34.5. The database was the bottleneck. Past that traffic, users loading the orders list would see slow responses or errors. </p>
+<p class="muted">Explained by claude-opus-5-5, prompt explain_v1.</p>
+<details><summary>Evidence</summary><pre>{
+ &#34;table&#34;: &#34;Order&#34;,
+ &#34;columns&#34;: [
+  &#34;id&#34;,
+  &#34;userId&#34;,
+  &#34;totalCents&#34;,
+  &#34;createdAt&#34;
+ ],
+ &#34;operation&#34;: &#34;findMany&#34;,
+ &#34;includes_relations&#34;: false,
+ &#34;trace&#34;: {
+  &#34;sizes&#34;: {
+   &#34;1000&#34;: {
+    &#34;payload_bytes&#34;: 8545,
+    &#34;rows&#34;: 50,
+    &#34;bytes_per_row&#34;: 171
+   },
+   &#34;100000&#34;: {
+    &#34;payload_bytes&#34;: 8412,
+    &#34;rows&#34;: 50,
+    &#34;bytes_per_row&#34;: 168
+   }
+  }
+ }
+}</pre></details>
+</div>
+<div class="finding" id="f8">
+<h3>8. No caching of a hot read: <code>GET /api/orders</code></h3>
+<p><strong>Confidence:</strong> possible (code+trace).</p>
+<p><strong>Code:</strong> <a href="../../../tests/fixtures/shop_nextjs_prisma/app/api/orders/route.ts">app/api/orders/route.ts:7-10</a></p>
+<p>Every request to this endpoint asks the database for the 50 newest orders, sorted by creation date, and nothing stores (caches) that answer for reuse, so identical work repeats on every visit. As the orders table grows, that query gets slower: database time went from 0.68 ms at 1,000 rows to 9.51 ms at 100,000 rows. The database is the part that runs out of room first, and this finding is rated only as possible, so it is worth confirming under your real traffic. </p>
+<p><strong>Impact:</strong> With 100,000 rows per table, the endpoint stopped keeping up at about 41 requests per second in testing (predicted around 34.5). Beyond that, users would see the orders list load slowly or fail. </p>
+<p><strong>Suggested fix</strong> (not applied or tested):</p>
+<pre>--- a/app/api/orders/route.ts
++++ b/app/api/orders/route.ts
+@@ -4,3 +4,5 @@
+ type OrderLine = { productId: number; priceCents: number; quantity: number };
+ 
++export const revalidate = 30;
++
+ export async function GET() {
+</pre>
+<p class="muted">Explained by claude-opus-5-5, prompt explain_v1.</p>
+<details><summary>Evidence</summary><pre>{
+ &#34;reads&#34;: [
+  &#34;findMany Order&#34;
+ ],
+ &#34;trace&#34;: {
+  &#34;db_ms&#34;: {
+   &#34;1000&#34;: 0.68,
+   &#34;100000&#34;: 9.51
+  }
+ }
+}</pre></details>
+</div>
+<div class="finding" id="f9">
+<h3>9. Over-fetching: <code>GET /api/users/{id}/orders</code></h3>
+<p><strong>Confidence:</strong> possible (code+trace).</p>
+<p><strong>Code:</strong> <a href="../../../tests/fixtures/shop_nextjs_prisma/app/api/users/[id]/orders/route.ts">app/api/users/[id]/orders/route.ts:6-10</a></p>
+<p>This endpoint loads up to 20 of a user&#39;s most recent orders and sends every column of each order row back to the browser, because the query has no `select` (a list of only the fields you need). Today the Order table has only four columns (id, userId, totalCents, createdAt), and userId is the same as the id already in the URL, so part of each row is repeated data. Without a `select`, any column added to Order later is sent automatically, so responses can get bigger without anyone noticing. The measured responses are small for now: about 83 bytes per row, with 2 rows at 1,000 rows of data and 1 row at 100,000. </p>
+<p><strong>Impact:</strong> With 100,000 rows per table, the database was the bottleneck, and this endpoint began failing at about 62 requests per second in measurement (range 62-93), well below the predicted 159.7. Above that traffic, users would see their order list load slowly or fail, and the measurements do not show that trimming the columns alone would raise that limit. </p>
+<p><strong>Suggested fix</strong> (not applied or tested):</p>
+<pre>--- a/app/api/users/[id]/orders/route.ts
++++ b/app/api/users/[id]/orders/route.ts
+@@ -6,5 +6,6 @@
+   const orders = await prisma.order.findMany({
+     where: { userId: Number(id) },
+     orderBy: { createdAt: &#34;desc&#34; },
+     take: 20,
++    select: { id: true, totalCents: true, createdAt: true },
+   });
+</pre>
+<p class="muted">Explained by claude-opus-5-5, prompt explain_v1.</p>
+<details><summary>Evidence</summary><pre>{
+ &#34;table&#34;: &#34;Order&#34;,
+ &#34;columns&#34;: [
+  &#34;id&#34;,
+  &#34;userId&#34;,
+  &#34;totalCents&#34;,
+  &#34;createdAt&#34;
+ ],
+ &#34;operation&#34;: &#34;findMany&#34;,
+ &#34;includes_relations&#34;: false,
+ &#34;trace&#34;: {
+  &#34;sizes&#34;: {
+   &#34;1000&#34;: {
+    &#34;payload_bytes&#34;: 163,
+    &#34;rows&#34;: 2,
+    &#34;bytes_per_row&#34;: 82
+   },
+   &#34;100000&#34;: {
+    &#34;payload_bytes&#34;: 83,
+    &#34;rows&#34;: 1,
+    &#34;bytes_per_row&#34;: 83
+   }
+  }
+ }
+}</pre></details>
+</div>
+<div class="finding" id="f10">
+<h3>10. No backups: <code>(whole app)</code></h3>
+<p><strong>Confidence:</strong> possible (code). Checked from the code only, not by a load test.</p>
+<p>We searched the project for any sign that the database gets backed up, meaning a saved copy of your data you could restore if something went wrong. We looked for dump tools (programs that export the whole database to a file) in your scripts, compose files and CI setup, and for a managed database host that might make backups for you, and found none of these in the code. This is marked as possible rather than certain, because backups could be set up outside the code we can see, for example in a hosting dashboard. </p>
+<p><strong>Impact:</strong> If the database server fails, a bad migration runs, or data is deleted by mistake, there may be no copy to restore from, and the risk grows as more users and records accumulate; the evidence gives no number for when this would happen, because it can happen at any time. </p>
+<p class="muted">Explained by claude-opus-5-5, prompt explain_v1.</p>
+<details><summary>Evidence</summary><pre>{
+ &#34;looked_for&#34;: &#34;dump tools in scripts, compose files and CI; a managed database host&#34;
+}</pre></details>
+</div>
+
+<h2>Predicted and measured breaking points</h2>
+<p>The breaking point is the request rate at which 95% of responses are no longer under 1 second, or more than 1% fail.</p>
+<table>
+<tr><th>Endpoint</th><th>Rows</th><th>Predicted (rps)</th><th>Bottleneck</th><th>Measured (rps)</th><th>Within 2x</th></tr>
+<tr><td><code>GET /api/products</code></td><td>100,000</td><td>0.0</td><td>app</td><td>1 (spread 1-1)</td><td>yes</td></tr>
+<tr><td><code>GET /api/orders</code></td><td>100,000</td><td>34.5</td><td>db</td><td>41 (spread 41-41)</td><td>yes</td></tr>
+<tr><td><code>GET /api/users/{id}/orders</code></td><td>100,000</td><td>159.7</td><td>db</td><td>62 (spread 62-93)</td><td>no</td></tr>
+<tr><td><code>GET /api/products/{id}</code></td><td>100,000</td><td>753.8</td><td>app</td><td>held above 473</td><td>yes</td></tr>
+</table>
+
+<h2>Endpoints</h2>
+<table>
+<tr><th>Method</th><th>Path</th><th>Handler</th><th>Queries</th><th>Outside calls</th></tr>
+<tr><td>GET</td><td><code>/api/orders</code></td><td>app/api/orders/route.ts:6</td><td>2</td><td>0</td></tr>
+<tr><td>POST</td><td><code>/api/orders</code></td><td>app/api/orders/route.ts:21</td><td>1</td><td>0</td></tr>
+<tr><td>GET</td><td><code>/api/users/{id}/orders</code></td><td>app/api/users/[id]/orders/route.ts:4</td><td>1</td><td>0</td></tr>
+<tr><td>GET</td><td><code>/api/products/{id}</code></td><td>pages/api/products/[id].ts:4</td><td>1</td><td>0</td></tr>
+<tr><td>DELETE</td><td><code>/api/products/{id}</code></td><td>pages/api/products/[id].ts:4</td><td>1</td><td>0</td></tr>
+<tr><td>GET</td><td><code>/api/products</code></td><td>pages/api/products/index.ts:4</td><td>1</td><td>0</td></tr>
+<tr><td>POST</td><td><code>/api/products</code></td><td>pages/api/products/index.ts:4</td><td>1</td><td>0</td></tr>
+</table>
+
+<h2>Not checked</h2>
+<ul>
+<li>Not traced: POST /api/orders: changes data and the manifest gives no request for it</li>
+<li>Not traced: DELETE /api/products/{id}: changes data and the manifest gives no request for it</li>
+<li>Not traced: POST /api/products: changes data and the manifest gives no request for it</li>
+<li>The frontend, server actions and anything not reached from the endpoints listed above.</li>
+<li>How outside services behave: calls to them are checked in the code only, because the test containers run offline and outside services are not stubbed.</li>
+<li>Load: problems marked as checked by code only, or as a design flag, were not load-tested.</li>
+<li>Production capacity: breaking points come from a laptop with fixed container limits, so they compare endpoints and designs rather than predict real traffic, and they are optimistic for endpoints where the database does most of the work.</li>
+</ul>
+</body>
+</html>
