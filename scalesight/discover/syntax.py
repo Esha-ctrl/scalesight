@@ -1,6 +1,8 @@
 """JS/TS source: parsing with tree-sitter and resolving names across the app's own files."""
 
+import json
 import os
+import re
 from collections.abc import Iterator
 from functools import cache
 from pathlib import Path
@@ -201,13 +203,12 @@ def object_members(node: Node) -> dict[str, Node]:
 
 
 def module_file(specifier: str, importer: Path, app_dir: Path) -> Path | None:
-    """File inside the app that a relative or `@/`, `~/` import points to; None for packages."""
+    """File inside the app that a relative or aliased import points to; None for packages."""
     if specifier.startswith("."):
         bases = [importer.parent / specifier]
-    elif specifier.startswith(("@/", "~/")):
-        bases = [app_dir / specifier[2:], app_dir / "src" / specifier[2:]]
     else:
-        return None
+        prefix, targets = next(((p, t) for p, t in _aliases(app_dir) if specifier.startswith(p)), ("", ()))
+        bases = [target / specifier[len(prefix) :] for target in targets]
     for base in bases:
         candidates = [base, *(base.with_name(base.name + s) for s in SOURCE_SUFFIXES)]
         candidates += [base / f"index{s}" for s in SOURCE_SUFFIXES]
@@ -216,6 +217,32 @@ def module_file(specifier: str, importer: Path, app_dir: Path) -> Path | None:
             if resolved.is_file() and resolved.suffix in SOURCE_SUFFIXES and resolved.is_relative_to(app_dir):
                 return resolved
     return None
+
+
+JSONC_SKIP = re.compile(r'"(?:\\.|[^"\\])*"|//[^\n]*|/\*.*?\*/', re.S)  # strings are kept, comments dropped
+
+
+@cache
+def _aliases(app_dir: Path) -> tuple[tuple[str, tuple[Path, ...]], ...]:
+    """Import prefixes and the folders they stand for: `paths` in the app's tsconfig.json or jsconfig.json
+    (patterns like `@routes/*`), then the common `@/` and `~/`. Longest prefix first."""
+    found = {"@/": (app_dir, app_dir / "src"), "~/": (app_dir, app_dir / "src")}
+    for name in ("jsconfig.json", "tsconfig.json"):
+        config = app_dir / name
+        if not config.is_file():
+            continue
+        source = JSONC_SKIP.sub(
+            lambda m: m[0] if m[0].startswith('"') else "", config.read_text("utf-8", "replace")
+        )
+        try:
+            options = json.loads(re.sub(r",(\s*[}\]])", r"\1", source)).get("compilerOptions", {})
+        except json.JSONDecodeError:
+            continue
+        base = app_dir / options.get("baseUrl", ".")
+        for pattern, targets in options.get("paths", {}).items():
+            if pattern.endswith("/*") and len(pattern) > 2:  # "*" alone would claim every package
+                found[pattern[:-1]] = tuple(base / t.removesuffix("*") for t in targets if t.endswith("*"))
+    return tuple(sorted(found.items(), key=lambda item: -len(item[0])))
 
 
 def package_of(name: str, path: Path, app_dir: Path) -> str | None:

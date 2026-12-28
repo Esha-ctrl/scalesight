@@ -271,9 +271,11 @@ def pg_express_app(tmp_path: Path, server: str) -> Path:
 def test_express_created_by_calling_require_directly(tmp_path):
     app = pg_express_app(
         tmp_path,
-        "var app = require('express')();\napp.get('/todos', function (req, res) { res.json([]); });\n",
+        "var app = require('express')();\napp.get('/todos', function (req, res) { res.json([]); });\n"
+        "app.get('/todos/:id([0-9]+)', function (req, res) { res.json({}); });\n",
     )
-    assert [(e.method, e.path) for e in discover(app).endpoints] == [("GET", "/todos")]
+    found = [(e.method, e.path) for e in discover(app).endpoints]
+    assert found == [("GET", "/todos"), ("GET", "/todos/{id}")]
 
 
 def test_an_app_with_no_endpoints_in_its_own_code_is_unsupported(tmp_path):
@@ -282,3 +284,36 @@ def test_an_app_with_no_endpoints_in_its_own_code_is_unsupported(tmp_path):
     )
     stack = discover(app).stack
     assert not stack.supported and "no endpoints found" in stack.unsupported[-1]
+
+
+def test_tsconfig_path_aliases_and_wildcard_middleware(tmp_path):
+    app = tmp_path
+    (app / "package.json").write_text(json.dumps({"dependencies": {"express": "4.0.0", "pg": "8.0.0"}}))
+    (app / "tsconfig.json").write_text(
+        '{\n  // comments are allowed in tsconfig\n  "compilerOptions": {\n'
+        '    "baseUrl": ".",\n    "paths": { "@routes/*": ["src/routes/*"], "@src/*": ["src/*"], },\n  }\n}\n'
+    )
+    (app / "src" / "routes").mkdir(parents=True)
+    (app / "src" / "routes" / "items.ts").write_text(
+        'import express from "express"\nconst router = express.Router()\n'
+        'router.get("/:id", (req, res) => res.json({}))\nexport default router\n'
+    )
+    (app / "src" / "app.ts").write_text(
+        'import express from "express"\nimport items from "@routes/items"\nconst app = express()\n'
+        'app.post("/*", (req, res, next) => next())\napp.use("/items", items)\n'
+    )
+    assert [(e.method, e.path) for e in discover(app).endpoints] == [("GET", "/items/{id}")]
+
+
+def test_a_final_else_after_method_tests_is_the_get_branch(tmp_path):
+    (tmp_path / "package.json").write_text(json.dumps({"dependencies": {"next": "13.0.0", "pg": "8.0.0"}}))
+    (tmp_path / "pages" / "api").mkdir(parents=True)
+    (tmp_path / "pages" / "api" / "items.ts").write_text(
+        'import { Pool } from "pg"\nconst pool = new Pool()\n'
+        "export default async function handler(req, res) {\n"
+        '  if (req.method == "POST") {\n    await pool.query("INSERT INTO items DEFAULT VALUES")\n'
+        '  } else {\n    res.json(await pool.query("SELECT id FROM items"))\n  }\n}\n'
+    )
+    endpoints = {e.method: e for e in discover(tmp_path).endpoints}
+    assert set(endpoints) == {"POST", "GET"}
+    assert [q.operation for q in endpoints["GET"].queries] != [q.operation for q in endpoints["POST"].queries]

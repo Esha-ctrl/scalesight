@@ -31,6 +31,7 @@ HTTP_METHODS = ("GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS")
 NEXT_DYNAMIC_SEGMENT = re.compile(r"\[\[?(\.\.\.)?(\w+)\]?\]")
 EXPRESS_VERBS = {"get", "post", "put", "patch", "delete", "head", "options", "all"}
 EXPRESS_FACTORIES = {"express", "Router", "express.Router"}
+WILDCARD_ONLY = re.compile(r"/?(\*\w*|\{\*\w+\}|\(\.\*\))")  # "*", "/*", Express 5 "/*splat", "/{*splat}"
 # Names that usually hold an app or router passed in as a parameter, e.g. `export default (app) => {...}`.
 EXPRESS_PARAMETER = re.compile(r"(?i)(app|router|server|api)$")
 MAX_MOUNT_DEPTH = 10
@@ -134,9 +135,11 @@ def _method_branches(handler: Node) -> dict[str, list[Node]]:
     """Method -> code that runs only for it, from `req.method` if-tests and switch cases.
 
     A guard such as `if (req.method !== "POST") return` gives POST with no branch: the rest
-    of the handler is its code.
+    of the handler is its code. A final plain `else` after method tests runs for every other
+    method, which in practice is GET, so it is GET's code unless GET is tested itself.
     """
     branches: dict[str, list[Node]] = {}
+    fallbacks = []
     for node in walk(handler):
         if node.type == "if_statement":
             method, operator = _method_test(node.child_by_field_name("condition"))
@@ -144,6 +147,9 @@ def _method_branches(handler: Node) -> dict[str, list[Node]]:
                 branches.setdefault(method, [])
                 if operator in ("===", "=="):
                     branches[method].append(node.child_by_field_name("consequence"))
+                    alternative = node.child_by_field_name("alternative")
+                    if alternative is not None and alternative.named_children[0].type != "if_statement":
+                        fallbacks.append(alternative.named_children[0])
         elif node.type == "switch_statement" and _is_method(node.child_by_field_name("value")):
             pending = []
             for case in node.child_by_field_name("body").named_children:
@@ -157,6 +163,8 @@ def _method_branches(handler: Node) -> dict[str, list[Node]]:
                         for method in pending:
                             branches.setdefault(method, []).append(case)
                         pending = []
+    if fallbacks and "GET" not in branches:
+        branches["GET"] = fallbacks
     return branches
 
 
@@ -207,6 +215,8 @@ def _express_routes(files: list[Path], app_dir: Path) -> list[tuple[str, Handler
                     local, handlers = unquote(arguments[0]), arguments[1:]
                 else:
                     continue
+                if WILDCARD_ONLY.fullmatch(local):
+                    continue  # runs for every path: a check before the routes, not an endpoint
                 if handlers and (key := _express_object(target, path, app_dir)):
                     method = "ANY" if verb == "all" else verb.upper()
                     registrations.append((key, local, method, [_handler(h, path, app_dir) for h in handlers]))
@@ -305,4 +315,5 @@ def _mount_prefixes(
 
 def _express_url(prefix: str, local: str) -> str:
     segments = [s for s in f"{prefix}/{local}".split("/") if s]
-    return "/" + "/".join(re.sub(r"^:(\w+)\??$", r"{\1}", s) for s in segments)
+    # ":id", ":id?" and ":id([0-9]+)" (a parameter with a pattern) all become "{id}"
+    return "/" + "/".join(re.sub(r"^:(\w+)(\(.*\))?\??$", r"{\1}", s) for s in segments)
