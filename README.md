@@ -73,16 +73,20 @@ All load tests run on one laptop (4 cores, 32 GB RAM) in Docker with fixed CPU a
 
 ## Results
 
-*All numbers TBD.*
+*Numbers come from `results/`; anything not run yet is TBD.*
 
 ### 1. Finding the problems
 
 | Reviewer | Precision | Recall | Recall, planted | Recall, natural |
 |---|---|---|---|---|
-| LLM-only review | TBD | TBD | TBD | TBD |
-| Code analysis only | TBD | TBD | TBD | TBD |
+| LLM-only review | 0.89 (0.80–0.96) | 0.65 (0.45–0.96) | TBD | 0.65 |
+| Code analysis only | 0.43 (0.32–0.71) | 0.29 (0.10–0.72) | TBD | 0.29 |
 | Code + trace | TBD | TBD | TBD | TBD |
 | Full ScaleSight | TBD | TBD | TBD | TBD |
+
+So far: 8 open-source apps, 91 labelled problems, all natural (`results/20261228-161510_stats`). **The LLM-only review did clearly better than ScaleSight's code analysis**, at about $1.13 for all eight apps. ScaleSight's analysers missed most of the problems in three apps: an Express app whose helpers load each user with every related record (1 of 38 found), a shop whose image endpoints call Cloudinary (2 of 17), and a to-do app that opens a database connection inside a helper (1 of 8). It also raised 25 false alarms on one app, mostly over-fetching. Likely reasons, not yet tested: the rules only look for some query shapes, and outside services are recognised from a fixed list of SDKs.
+
+Two things to keep in mind. The labels were drafted by an LLM reading the code and then checked by me, so they may lean towards what an LLM notices, which would favour the LLM-only review. And the analysers were not changed after these results: improving them and scoring again on the same apps would only measure how well they fit these eight. The rows with traces and load tests, where ScaleSight measures rather than reads, are still to come.
 
 ### 2. Predicting where it breaks
 
@@ -204,6 +208,7 @@ app.py              Streamlit dashboard
 - **Benchmark size.** About 30 apps, partly with planted problems; results may not cover every way AI tools write code.
 - **Ground truth for design-level flags** (backups, retries) comes from manual review, not measurement.
 - **The LLM-only baseline** depends on the model and prompt used; both are fixed and recorded.
+- **Labels drafted with an LLM.** Candidate labels were drafted by an LLM reading the code without ScaleSight's output, then confirmed by hand. They may share the LLM-only reviewer's blind spots and strengths.
 
 ## License
 
