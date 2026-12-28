@@ -1,0 +1,210 @@
+[
+  {
+    "problem": "missing_index",
+    "endpoint": "GET /user/{id}/drafts",
+    "code_refs": [
+      {
+        "file": "src/index.ts",
+        "start_line": 102,
+        "end_line": 107
+      }
+    ],
+    "evidence": {
+      "table": "Post",
+      "columns": [
+        "authorId",
+        "published"
+      ],
+      "used_for": "filter",
+      "operation": "findMany",
+      "existing_keys": [
+        [
+          "id"
+        ]
+      ]
+    },
+    "source": "code",
+    "confidence": "likely",
+    "verifiable_by_load": true
+  },
+  {
+    "problem": "missing_index",
+    "endpoint": "GET /feed",
+    "code_refs": [
+      {
+        "file": "src/index.ts",
+        "start_line": 133,
+        "end_line": 144
+      }
+    ],
+    "evidence": {
+      "table": "Post",
+      "columns": [
+        "published"
+      ],
+      "used_for": "filter",
+      "operation": "findMany",
+      "existing_keys": [
+        [
+          "id"
+        ]
+      ]
+    },
+    "source": "code",
+    "confidence": "likely",
+    "verifiable_by_load": true
+  },
+  {
+    "problem": "unbounded_query",
+    "endpoint": "GET /users",
+    "code_refs": [
+      {
+        "file": "src/index.ts",
+        "start_line": 95,
+        "end_line": 95
+      }
+    ],
+    "evidence": {
+      "table": "User",
+      "operation": "findMany",
+      "filters": []
+    },
+    "source": "code",
+    "confidence": "likely",
+    "verifiable_by_load": true
+  },
+  {
+    "problem": "unbounded_query",
+    "endpoint": "GET /user/{id}/drafts",
+    "code_refs": [
+      {
+        "file": "src/index.ts",
+        "start_line": 102,
+        "end_line": 107
+      }
+    ],
+    "evidence": {
+      "table": "Post",
+      "operation": "findMany",
+      "filters": [
+        "authorId",
+        "published"
+      ]
+    },
+    "source": "code",
+    "confidence": "possible",
+    "verifiable_by_load": true
+  },
+  {
+    "problem": "over_fetching",
+    "endpoint": "GET /users",
+    "code_refs": [
+      {
+        "file": "src/index.ts",
+        "start_line": 95,
+        "end_line": 95
+      }
+    ],
+    "evidence": {
+      "table": "User",
+      "columns": [
+        "id",
+        "email",
+        "name"
+      ],
+      "operation": "findMany",
+      "includes_relations": false
+    },
+    "source": "code",
+    "confidence": "possible",
+    "verifiable_by_load": true
+  },
+  {
+    "problem": "over_fetching",
+    "endpoint": "GET /user/{id}/drafts",
+    "code_refs": [
+      {
+        "file": "src/index.ts",
+        "start_line": 102,
+        "end_line": 107
+      }
+    ],
+    "evidence": {
+      "table": "Post",
+      "columns": [
+        "id",
+        "createdAt",
+        "updatedAt",
+        "title",
+        "content",
+        "published",
+        "viewCount",
+        "authorId"
+      ],
+      "operation": "findMany",
+      "includes_relations": false
+    },
+    "source": "code",
+    "confidence": "possible",
+    "verifiable_by_load": true
+  },
+  {
+    "problem": "over_fetching",
+    "endpoint": "GET /feed",
+    "code_refs": [
+      {
+        "file": "src/index.ts",
+        "start_line": 133,
+        "end_line": 144
+      }
+    ],
+    "evidence": {
+      "table": "Post",
+      "columns": [
+        "id",
+        "createdAt",
+        "updatedAt",
+        "title",
+        "content",
+        "published",
+        "viewCount",
+        "authorId"
+      ],
+      "operation": "findMany",
+      "includes_relations": true
+    },
+    "source": "code",
+    "confidence": "possible",
+    "verifiable_by_load": true
+  },
+  {
+    "problem": "no_cache",
+    "endpoint": "GET /users",
+    "code_refs": [
+      {
+        "file": "src/index.ts",
+        "start_line": 95,
+        "end_line": 95
+      }
+    ],
+    "evidence": {
+      "reads": [
+        "findMany User"
+      ]
+    },
+    "source": "code",
+    "confidence": "possible",
+    "verifiable_by_load": true
+  },
+  {
+    "problem": "no_backup",
+    "endpoint": "(whole app)",
+    "code_refs": [],
+    "evidence": {
+      "looked_for": "dump tools in scripts, compose files and CI; a managed database host"
+    },
+    "source": "code",
+    "confidence": "possible",
+    "verifiable_by_load": false
+  }
+]

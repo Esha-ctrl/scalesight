@@ -2,6 +2,9 @@
 
     python scripts/02_trace.py tests/fixtures/shop_nextjs_prisma --sizes 1000,100000
     python scripts/02_trace.py --resume results/20261226-140000_trace
+    python scripts/02_trace.py --code-only
+
+With --code-only nothing runs in Docker: findings come from the code alone, in results/<timestamp>_code.
 
 Writes results/<timestamp>_trace/<app>/{app_map,traces,findings}.json, one folder per app;
 with --resume, apps that already have findings.json are skipped.
@@ -32,10 +35,12 @@ def main() -> None:
     )
     parser.add_argument("--sizes", default=",".join(map(str, config.DATA_SIZES)), help="rows per table")
     parser.add_argument("--resume", type=Path, help="results folder of an earlier run to continue")
+    parser.add_argument("--code-only", action="store_true", help="analyse the code without running the apps")
     args = parser.parse_args()
     apps = args.apps or [benchmark.folder(m) for m in benchmark.every()]
     sizes = tuple(int(s) for s in args.sizes.split(","))
-    out = args.resume or ROOT / "results" / f"{datetime.now():%Y%m%d-%H%M%S}_trace"
+    kind = "code" if args.code_only else "trace"
+    out = args.resume or ROOT / "results" / f"{datetime.now():%Y%m%d-%H%M%S}_{kind}"
     for number, app_dir in enumerate(apps, 1):
         folder = out / app_dir.name
         if (folder / "findings.json").is_file():
@@ -48,6 +53,11 @@ def main() -> None:
         if not app.stack.supported:
             print(f"  unsupported: {', '.join(app.stack.unsupported)}", flush=True)
             write(folder / "findings.json", [])
+            continue
+        if args.code_only:
+            findings = analyze(app)
+            write(folder / "findings.json", [f.model_dump() for f in findings])
+            print(f"  {len(findings)} findings from the code -> {folder}", flush=True)
             continue
         details = benchmark.load(app_dir)
         with Run(app_dir, run_spec(app_dir, app.stack, details and details.run), explain=True) as run:

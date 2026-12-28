@@ -1,0 +1,19 @@
+{
+ "error": null,
+ "findings": [
+  {
+   "problem": "no_backup",
+   "endpoint": "(whole app)",
+   "file": "src/utils/dbHelper.ts",
+   "line": 10,
+   "reason": "The app connects to a Postgres database, but nothing in the code, config or scripts sets up database backups."
+  },
+  {
+   "problem": "no_cache",
+   "endpoint": "GET /quotes",
+   "file": "src/models/quotesModel.ts",
+   "line": 67,
+   "reason": "Every list request runs a full-table COUNT(*) on quotes to build the pagination data. The result is the same for all callers but is never cached, and in Postgres the count scans the whole table as it grows."
+  }
+ ]
+}

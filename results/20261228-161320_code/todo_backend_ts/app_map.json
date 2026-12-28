@@ -1,0 +1,118 @@
+{
+  "stack": {
+    "frameworks": [
+      "Express"
+    ],
+    "data_access": [
+      "pg"
+    ],
+    "unsupported": [],
+    "supported": true
+  },
+  "endpoints": [
+    {
+      "method": "GET",
+      "path": "/healthcheck",
+      "handler": {
+        "file": "src/server.ts",
+        "start_line": 61,
+        "end_line": 63
+      },
+      "queries": [],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    },
+    {
+      "method": "GET",
+      "path": "/",
+      "handler": {
+        "file": "src/server.ts",
+        "start_line": 65,
+        "end_line": 69
+      },
+      "queries": [],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    },
+    {
+      "method": "GET",
+      "path": "/{id}",
+      "handler": {
+        "file": "src/server.ts",
+        "start_line": 71,
+        "end_line": 75
+      },
+      "queries": [],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    },
+    {
+      "method": "POST",
+      "path": "/",
+      "handler": {
+        "file": "src/server.ts",
+        "start_line": 77,
+        "end_line": 81
+      },
+      "queries": [],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    },
+    {
+      "method": "PATCH",
+      "path": "/{id}",
+      "handler": {
+        "file": "src/server.ts",
+        "start_line": 83,
+        "end_line": 87
+      },
+      "queries": [],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    },
+    {
+      "method": "DELETE",
+      "path": "/",
+      "handler": {
+        "file": "src/server.ts",
+        "start_line": 89,
+        "end_line": 93
+      },
+      "queries": [],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    },
+    {
+      "method": "DELETE",
+      "path": "/{id}",
+      "handler": {
+        "file": "src/server.ts",
+        "start_line": 95,
+        "end_line": 99
+      },
+      "queries": [],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    }
+  ],
+  "database": {
+    "tables": []
+  },
+  "dependencies": [
+    "body-parser",
+    "db-migrate",
+    "db-migrate-pg",
+    "express",
+    "pg",
+    "tsd",
+    "typescript"
+  ],
+  "backup_hints": []
+}

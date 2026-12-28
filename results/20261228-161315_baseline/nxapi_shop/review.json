@@ -1,0 +1,110 @@
+{
+ "error": null,
+ "findings": [
+  {
+   "problem": "no_backup",
+   "endpoint": "(whole app)",
+   "file": "prisma/schema.prisma",
+   "line": 5,
+   "reason": "The app uses a PostgreSQL datasource, but nothing in the code or config sets up database backups."
+  },
+  {
+   "problem": "unbounded_query",
+   "endpoint": "GET /api/products/all/{term}",
+   "file": "src/app/api/products/all/[term]/route.js",
+   "line": 12,
+   "reason": "The search findMany has no take/skip, so it returns every product matching the term."
+  },
+  {
+   "problem": "missing_index",
+   "endpoint": "GET /api/products/all/{term}",
+   "file": "src/app/api/products/all/[term]/route.js",
+   "line": 16,
+   "reason": "A case-insensitive `contains` on title/slug becomes ILIKE '%term%'. The unique btree indexes cannot serve it, so every search scans the whole products table."
+  },
+  {
+   "problem": "missing_index",
+   "endpoint": "GET /api/products",
+   "file": "prisma/schema.prisma",
+   "line": 46,
+   "reason": "ProductImage.productId has no @@index, and Prisma on PostgreSQL does not index foreign keys. Loading images for each product page therefore scans product_images."
+  },
+  {
+   "problem": "missing_index",
+   "endpoint": "GET /api/products/{id}",
+   "file": "prisma/schema.prisma",
+   "line": 46,
+   "reason": "The images relation is loaded by filtering product_images on productId, which has no index."
+  },
+  {
+   "problem": "slow_external_call",
+   "endpoint": "GET /api/files/product",
+   "file": "src/app/api/files/product/route.js",
+   "line": 16,
+   "reason": "The Cloudinary admin API call is awaited with no timeout configured."
+  },
+  {
+   "problem": "no_retry",
+   "endpoint": "GET /api/files/product",
+   "file": "src/app/api/files/product/route.js",
+   "line": 16,
+   "reason": "The Cloudinary call has no retry or fallback, and it is not even wrapped in error handling."
+  },
+  {
+   "problem": "slow_external_call",
+   "endpoint": "GET /api/files/product/{imageName}",
+   "file": "src/app/api/files/product/[imageName]/route.js",
+   "line": 16,
+   "reason": "The cloudinary.api.resource call and the fetch of the image URL both block the request with no timeout."
+  },
+  {
+   "problem": "no_retry",
+   "endpoint": "GET /api/files/product/{imageName}",
+   "file": "src/app/api/files/product/[imageName]/route.js",
+   "line": 15,
+   "reason": "If the Cloudinary lookup or the fetch fails, the request just returns an error; there is no retry or fallback."
+  },
+  {
+   "problem": "slow_external_call",
+   "endpoint": "POST /api/files/product",
+   "file": "src/app/api/files/product/route.js",
+   "line": 64,
+   "reason": "The Cloudinary upload_stream is awaited with no timeout."
+  },
+  {
+   "problem": "no_retry",
+   "endpoint": "POST /api/files/product",
+   "file": "src/app/api/files/product/route.js",
+   "line": 64,
+   "reason": "A failed upload is returned as a 500 with no retry or fallback."
+  },
+  {
+   "problem": "slow_external_call",
+   "endpoint": "PUT /api/files/product/{imageName}",
+   "file": "src/app/api/files/product/[imageName]/route.js",
+   "line": 90,
+   "reason": "The Cloudinary upload_stream is awaited with no timeout."
+  },
+  {
+   "problem": "no_retry",
+   "endpoint": "PUT /api/files/product/{imageName}",
+   "file": "src/app/api/files/product/[imageName]/route.js",
+   "line": 90,
+   "reason": "A failed upload is returned as a 500 with no retry or fallback."
+  },
+  {
+   "problem": "slow_external_call",
+   "endpoint": "DELETE /api/files/product/{imageName}",
+   "file": "src/app/api/files/product/[imageName]/route.js",
+   "line": 159,
+   "reason": "cloudinary.uploader.destroy is awaited with no timeout."
+  },
+  {
+   "problem": "no_retry",
+   "endpoint": "DELETE /api/files/product/{imageName}",
+   "file": "src/app/api/files/product/[imageName]/route.js",
+   "line": 159,
+   "reason": "A failed destroy is not retried and has no fallback."
+  }
+ ]
+}

@@ -1,0 +1,103 @@
+{
+ "error": null,
+ "findings": [
+  {
+   "problem": "no_backup",
+   "endpoint": "(whole app)",
+   "file": "prisma/schema.prisma",
+   "line": 8,
+   "reason": "The PostgreSQL datasource is configured, but nothing in the app or its scripts sets up database backups."
+  },
+  {
+   "problem": "n_plus_one",
+   "endpoint": "POST /api/articles",
+   "file": "src/utils/db/tag/tagsCreatePrisma.ts",
+   "line": 7,
+   "reason": "A separate prisma.tag.upsert runs for each tag in the request inside a for loop, so the query count grows with the tag list length."
+  },
+  {
+   "problem": "unbounded_query",
+   "endpoint": "GET /api/tags",
+   "file": "src/controllers/tagsController/getTags.ts",
+   "line": 13,
+   "reason": "prisma.tag.findMany() has no take/skip, so every tag in the table is returned on each request."
+  },
+  {
+   "problem": "unbounded_query",
+   "endpoint": "GET /api/articles/{slug}/comments",
+   "file": "src/utils/db/comment/commentsGetPrisma.ts",
+   "line": 5,
+   "reason": "comment.findMany for an article has no take or pagination, so every comment on the article is returned."
+  },
+  {
+   "problem": "missing_index",
+   "endpoint": "GET /api/articles/{slug}/comments",
+   "file": "prisma/schema.prisma",
+   "line": 48,
+   "reason": "Comments are filtered by articleSlug, but the schema defines no @@index on Comment.articleSlug, and PostgreSQL does not index foreign keys automatically."
+  },
+  {
+   "problem": "missing_index",
+   "endpoint": "GET /api/articles",
+   "file": "src/utils/db/article/articleListPrisma.ts",
+   "line": 12,
+   "reason": "Articles are filtered by authorUsername and sorted by updatedAt. The schema has no index on either Article.authorUsername or Article.updatedAt."
+  },
+  {
+   "problem": "over_fetching",
+   "endpoint": "GET /api/articles",
+   "file": "src/utils/db/article/articleListPrisma.ts",
+   "line": 20,
+   "reason": "Each listed article loads its author with the full followedBy list (whole user rows, including passwords), but the response needs only whether the current user follows the author."
+  },
+  {
+   "problem": "over_fetching",
+   "endpoint": "GET /api/articles/feed",
+   "file": "src/utils/db/user/userGetPrisma.ts",
+   "line": 7,
+   "reason": "The current user is loaded with every follow, follower, authored article (full bodies) and favorite, but the endpoint only needs the username and the favorite slugs."
+  },
+  {
+   "problem": "over_fetching",
+   "endpoint": "GET /api/articles/{slug}",
+   "file": "src/utils/db/article/articleGetPrisma.ts",
+   "line": 7,
+   "reason": "The article's author is loaded with every follower as a full user row, plus the current user with all relations, just to compute one following flag."
+  },
+  {
+   "problem": "over_fetching",
+   "endpoint": "GET /api/articles/{slug}/comments",
+   "file": "src/utils/db/user/userGetPrisma.ts",
+   "line": 7,
+   "reason": "The current user is loaded with all follows, followers, authored articles and favorites, though only the username is used."
+  },
+  {
+   "problem": "over_fetching",
+   "endpoint": "GET /api/profiles/{username}",
+   "file": "src/utils/db/user/userGetPrisma.ts",
+   "line": 7,
+   "reason": "Both the viewer and the profile user are loaded with all relations, including authored articles and favorites, though the response needs only bio, image and the following flag."
+  },
+  {
+   "problem": "over_fetching",
+   "endpoint": "GET /api/user",
+   "file": "src/utils/db/user/userGetPrisma.ts",
+   "line": 7,
+   "reason": "All of the user's relation lists (follows, followers, authored, favorites) are fetched, but only the basic user fields are returned."
+  },
+  {
+   "problem": "over_fetching",
+   "endpoint": "POST /api/users/login",
+   "file": "src/utils/db/user/userGetEmailPrisma.ts",
+   "line": 7,
+   "reason": "Login loads every follow, follower, authored article and favorite of the user, but needs only the password hash and basic fields."
+  },
+  {
+   "problem": "over_fetching",
+   "endpoint": "POST /api/articles/{slug}/favorite",
+   "file": "src/utils/db/user/userGetPrisma.ts",
+   "line": 7,
+   "reason": "The full user with all relation lists is fetched twice per request, though only the username and the favorite slugs are needed."
+  }
+ ]
+}

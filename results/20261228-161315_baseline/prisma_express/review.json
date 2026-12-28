@@ -1,0 +1,54 @@
+{
+ "error": null,
+ "findings": [
+  {
+   "problem": "unbounded_query",
+   "endpoint": "GET /users",
+   "file": "src/index.ts",
+   "line": 95,
+   "reason": "prisma.user.findMany() is called with no take/skip, returning every user in the table."
+  },
+  {
+   "problem": "unbounded_query",
+   "endpoint": "GET /user/{id}/drafts",
+   "file": "src/index.ts",
+   "line": 102,
+   "reason": "findMany on posts for an author has no take or pagination, so all drafts are returned."
+  },
+  {
+   "problem": "missing_index",
+   "endpoint": "GET /user/{id}/drafts",
+   "file": "src/index.ts",
+   "line": 104,
+   "reason": "Filters Post on authorId and published, but the schema defines no @@index on authorId (Postgres does not index foreign keys automatically)."
+  },
+  {
+   "problem": "unbounded_query",
+   "endpoint": "GET /feed",
+   "file": "src/index.ts",
+   "line": 139,
+   "reason": "take is optional (Number(take) || undefined), so without a query parameter every published post is returned."
+  },
+  {
+   "problem": "missing_index",
+   "endpoint": "GET /feed",
+   "file": "src/index.ts",
+   "line": 135,
+   "reason": "Filters on published and sorts on updatedAt with no index covering these columns in the Post model; contains-search on title/content also scans the table."
+  },
+  {
+   "problem": "over_fetching",
+   "endpoint": "GET /feed",
+   "file": "src/index.ts",
+   "line": 138,
+   "reason": "include: { author: true } loads the full author row for each post and no select limits the post fields returned for a list."
+  },
+  {
+   "problem": "no_backup",
+   "endpoint": "(whole app)",
+   "file": "prisma/schema.prisma",
+   "line": 6,
+   "reason": "The app configures a PostgreSQL datasource but nothing in the code or config sets up database backups."
+  }
+ ]
+}

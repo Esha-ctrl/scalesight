@@ -1,0 +1,26 @@
+{
+ "error": null,
+ "findings": [
+  {
+   "problem": "n_plus_one",
+   "endpoint": "POST /api/v1/databases",
+   "file": "src/controllers/databases/seed.ts",
+   "line": 25,
+   "reason": "Inside the loop over batches, each batch runs its own findUnique and then a create. The number of queries grows with the number of seed batches."
+  },
+  {
+   "problem": "unbounded_query",
+   "endpoint": "GET /api/v1/users",
+   "file": "src/controllers/users/list.ts",
+   "line": 11,
+   "reason": "prisma.user.findMany() has no take/skip or other pagination, so the endpoint returns every user in the table."
+  },
+  {
+   "problem": "no_backup",
+   "endpoint": "(whole app)",
+   "file": "src/prisma/schema.prisma",
+   "line": 5,
+   "reason": "The PostgreSQL datasource is configured, but nothing in the app or its scripts sets up database backups."
+  }
+ ]
+}

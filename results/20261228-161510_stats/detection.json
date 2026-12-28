@@ -1,0 +1,576 @@
+{
+ "sources": {
+  "code": "results\\20261228-161320_code",
+  "baseline": "results\\20261228-161315_baseline",
+  "labels_sha256": "1881b2ab6a3f333c491409a4b23054010a9af1ccdee8555fcc0107b57c4ca95e"
+ },
+ "reviewers": {
+  "scalesight_all": {
+   "apps_scored": [
+    "demotivator_api",
+    "next_prisma_pg",
+    "nxapi_shop",
+    "prisma_express",
+    "prisma_next_ts",
+    "prisma_pg_nextjs",
+    "realworld_express_prisma",
+    "todo_backend_ts"
+   ],
+   "apps_missing": [],
+   "overall": {
+    "tp": 26,
+    "fp": 35,
+    "fn": 65,
+    "precision": 0.4262295081967213,
+    "precision_95ci": [
+     0.32231404958677684,
+     0.7142857142857143
+    ],
+    "recall": 0.2857142857142857,
+    "recall_95ci": [
+     0.09722222222222222,
+     0.7230769230769231
+    ]
+   },
+   "per_problem": {
+    "missing_index": {
+     "tp": 2,
+     "fp": 2,
+     "fn": 12,
+     "precision": 0.5,
+     "precision_95ci": [
+      0.0,
+      1.0
+     ],
+     "recall": 0.14285714285714285,
+     "recall_95ci": [
+      0.0,
+      0.6153846153846154
+     ]
+    },
+    "unbounded_query": {
+     "tp": 11,
+     "fp": 9,
+     "fn": 21,
+     "precision": 0.55,
+     "precision_95ci": [
+      0.3888888888888889,
+      1.0
+     ],
+     "recall": 0.34375,
+     "recall_95ci": [
+      0.0273972602739726,
+      0.8846153846153846
+     ]
+    },
+    "over_fetching": {
+     "tp": 3,
+     "fp": 17,
+     "fn": 17,
+     "precision": 0.15,
+     "precision_95ci": [
+      0.0,
+      0.2857142857142857
+     ],
+     "recall": 0.15,
+     "recall_95ci": [
+      0.0,
+      1.0
+     ]
+    },
+    "no_cache": {
+     "tp": 1,
+     "fp": 7,
+     "fn": 0,
+     "precision": 0.125,
+     "precision_95ci": [
+      0.0,
+      0.75
+     ],
+     "recall": 1.0,
+     "recall_95ci": [
+      1.0,
+      1.0
+     ]
+    },
+    "connection_per_request": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 6,
+     "precision": null,
+     "precision_95ci": null,
+     "recall": 0.0,
+     "recall_95ci": [
+      0.0,
+      0.0
+     ]
+    },
+    "slow_external_call": {
+     "tp": 1,
+     "fp": 0,
+     "fn": 4,
+     "precision": 1.0,
+     "precision_95ci": [
+      1.0,
+      1.0
+     ],
+     "recall": 0.2,
+     "recall_95ci": [
+      0.2,
+      0.2
+     ]
+    },
+    "no_retry": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 5,
+     "precision": null,
+     "precision_95ci": null,
+     "recall": 0.0,
+     "recall_95ci": [
+      0.0,
+      0.0
+     ]
+    },
+    "no_backup": {
+     "tp": 8,
+     "fp": 0,
+     "fn": 0,
+     "precision": 1.0,
+     "precision_95ci": [
+      1.0,
+      1.0
+     ],
+     "recall": 1.0,
+     "recall_95ci": [
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "per_app": {
+    "demotivator_api": {
+     "tp": 2,
+     "fp": 2,
+     "fn": 0
+    },
+    "next_prisma_pg": {
+     "tp": 3,
+     "fp": 4,
+     "fn": 0
+    },
+    "nxapi_shop": {
+     "tp": 2,
+     "fp": 1,
+     "fn": 15
+    },
+    "prisma_express": {
+     "tp": 6,
+     "fp": 3,
+     "fn": 1
+    },
+    "prisma_next_ts": {
+     "tp": 1,
+     "fp": 0,
+     "fn": 1
+    },
+    "prisma_pg_nextjs": {
+     "tp": 10,
+     "fp": 25,
+     "fn": 4
+    },
+    "realworld_express_prisma": {
+     "tp": 1,
+     "fp": 0,
+     "fn": 37
+    },
+    "todo_backend_ts": {
+     "tp": 1,
+     "fp": 0,
+     "fn": 7
+    }
+   }
+  },
+  "scalesight_confident": {
+   "apps_scored": [
+    "demotivator_api",
+    "next_prisma_pg",
+    "nxapi_shop",
+    "prisma_express",
+    "prisma_next_ts",
+    "prisma_pg_nextjs",
+    "realworld_express_prisma",
+    "todo_backend_ts"
+   ],
+   "apps_missing": [],
+   "overall": {
+    "tp": 11,
+    "fp": 11,
+    "fn": 80,
+    "precision": 0.5,
+    "precision_95ci": [
+     0.1111111111111111,
+     0.9090909090909091
+    ],
+    "recall": 0.12087912087912088,
+    "recall_95ci": [
+     0.00546448087431694,
+     0.3448275862068966
+    ]
+   },
+   "per_problem": {
+    "missing_index": {
+     "tp": 2,
+     "fp": 2,
+     "fn": 12,
+     "precision": 0.5,
+     "precision_95ci": [
+      0.0,
+      1.0
+     ],
+     "recall": 0.14285714285714285,
+     "recall_95ci": [
+      0.0,
+      0.6153846153846154
+     ]
+    },
+    "unbounded_query": {
+     "tp": 8,
+     "fp": 9,
+     "fn": 24,
+     "precision": 0.47058823529411764,
+     "precision_95ci": [
+      0.0,
+      1.0
+     ],
+     "recall": 0.25,
+     "recall_95ci": [
+      0.0,
+      0.7777777777777778
+     ]
+    },
+    "over_fetching": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 20,
+     "precision": null,
+     "precision_95ci": null,
+     "recall": 0.0,
+     "recall_95ci": [
+      0.0,
+      0.0
+     ]
+    },
+    "no_cache": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 1,
+     "precision": null,
+     "precision_95ci": null,
+     "recall": 0.0,
+     "recall_95ci": [
+      0.0,
+      0.0
+     ]
+    },
+    "connection_per_request": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 6,
+     "precision": null,
+     "precision_95ci": null,
+     "recall": 0.0,
+     "recall_95ci": [
+      0.0,
+      0.0
+     ]
+    },
+    "slow_external_call": {
+     "tp": 1,
+     "fp": 0,
+     "fn": 4,
+     "precision": 1.0,
+     "precision_95ci": [
+      1.0,
+      1.0
+     ],
+     "recall": 0.2,
+     "recall_95ci": [
+      0.2,
+      0.2
+     ]
+    },
+    "no_retry": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 5,
+     "precision": null,
+     "precision_95ci": null,
+     "recall": 0.0,
+     "recall_95ci": [
+      0.0,
+      0.0
+     ]
+    },
+    "no_backup": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 8,
+     "precision": null,
+     "precision_95ci": null,
+     "recall": 0.0,
+     "recall_95ci": [
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "per_app": {
+    "demotivator_api": {
+     "tp": 0,
+     "fp": 1,
+     "fn": 2
+    },
+    "next_prisma_pg": {
+     "tp": 0,
+     "fp": 2,
+     "fn": 3
+    },
+    "nxapi_shop": {
+     "tp": 1,
+     "fp": 0,
+     "fn": 16
+    },
+    "prisma_express": {
+     "tp": 3,
+     "fp": 0,
+     "fn": 4
+    },
+    "prisma_next_ts": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 2
+    },
+    "prisma_pg_nextjs": {
+     "tp": 7,
+     "fp": 8,
+     "fn": 7
+    },
+    "realworld_express_prisma": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 38
+    },
+    "todo_backend_ts": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 8
+    }
+   }
+  },
+  "llm_only": {
+   "apps_scored": [
+    "demotivator_api",
+    "next_prisma_pg",
+    "nxapi_shop",
+    "prisma_express",
+    "prisma_next_ts",
+    "prisma_pg_nextjs",
+    "realworld_express_prisma",
+    "todo_backend_ts"
+   ],
+   "apps_missing": [],
+   "overall": {
+    "tp": 59,
+    "fp": 7,
+    "fn": 32,
+    "precision": 0.8939393939393939,
+    "precision_95ci": [
+     0.7962962962962963,
+     0.9615384615384616
+    ],
+    "recall": 0.6483516483516484,
+    "recall_95ci": [
+     0.45,
+     0.9636363636363636
+    ]
+   },
+   "per_problem": {
+    "n_plus_one": {
+     "tp": 0,
+     "fp": 2,
+     "fn": 0,
+     "precision": 0.0,
+     "precision_95ci": [
+      0.0,
+      0.0
+     ],
+     "recall": null,
+     "recall_95ci": null
+    },
+    "missing_index": {
+     "tp": 8,
+     "fp": 2,
+     "fn": 6,
+     "precision": 0.8,
+     "precision_95ci": [
+      0.3333333333333333,
+      1.0
+     ],
+     "recall": 0.5714285714285714,
+     "recall_95ci": [
+      0.38461538461538464,
+      0.8181818181818182
+     ]
+    },
+    "unbounded_query": {
+     "tp": 17,
+     "fp": 1,
+     "fn": 15,
+     "precision": 0.9444444444444444,
+     "precision_95ci": [
+      0.7777777777777778,
+      1.0
+     ],
+     "recall": 0.53125,
+     "recall_95ci": [
+      0.22077922077922077,
+      1.0
+     ]
+    },
+    "over_fetching": {
+     "tp": 9,
+     "fp": 2,
+     "fn": 11,
+     "precision": 0.8181818181818182,
+     "precision_95ci": [
+      0.0,
+      1.0
+     ],
+     "recall": 0.45,
+     "recall_95ci": [
+      0.0,
+      1.0
+     ]
+    },
+    "no_cache": {
+     "tp": 1,
+     "fp": 0,
+     "fn": 0,
+     "precision": 1.0,
+     "precision_95ci": [
+      1.0,
+      1.0
+     ],
+     "recall": 1.0,
+     "recall_95ci": [
+      1.0,
+      1.0
+     ]
+    },
+    "connection_per_request": {
+     "tp": 6,
+     "fp": 0,
+     "fn": 0,
+     "precision": 1.0,
+     "precision_95ci": [
+      1.0,
+      1.0
+     ],
+     "recall": 1.0,
+     "recall_95ci": [
+      1.0,
+      1.0
+     ]
+    },
+    "slow_external_call": {
+     "tp": 5,
+     "fp": 0,
+     "fn": 0,
+     "precision": 1.0,
+     "precision_95ci": [
+      1.0,
+      1.0
+     ],
+     "recall": 1.0,
+     "recall_95ci": [
+      1.0,
+      1.0
+     ]
+    },
+    "no_retry": {
+     "tp": 5,
+     "fp": 0,
+     "fn": 0,
+     "precision": 1.0,
+     "precision_95ci": [
+      1.0,
+      1.0
+     ],
+     "recall": 1.0,
+     "recall_95ci": [
+      1.0,
+      1.0
+     ]
+    },
+    "no_backup": {
+     "tp": 8,
+     "fp": 0,
+     "fn": 0,
+     "precision": 1.0,
+     "precision_95ci": [
+      1.0,
+      1.0
+     ],
+     "recall": 1.0,
+     "recall_95ci": [
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "per_app": {
+    "demotivator_api": {
+     "tp": 2,
+     "fp": 0,
+     "fn": 0
+    },
+    "next_prisma_pg": {
+     "tp": 3,
+     "fp": 2,
+     "fn": 0
+    },
+    "nxapi_shop": {
+     "tp": 15,
+     "fp": 0,
+     "fn": 2
+    },
+    "prisma_express": {
+     "tp": 7,
+     "fp": 0,
+     "fn": 0
+    },
+    "prisma_next_ts": {
+     "tp": 2,
+     "fp": 1,
+     "fn": 0
+    },
+    "prisma_pg_nextjs": {
+     "tp": 9,
+     "fp": 2,
+     "fn": 5
+    },
+    "realworld_express_prisma": {
+     "tp": 13,
+     "fp": 1,
+     "fn": 25
+    },
+    "todo_backend_ts": {
+     "tp": 8,
+     "fp": 1,
+     "fn": 0
+    }
+   }
+  }
+ }
+}

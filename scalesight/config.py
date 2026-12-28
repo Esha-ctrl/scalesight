@@ -23,6 +23,7 @@ DB_ADMIN = "postgres"  # ScaleSight's own statistics queries run as this role, s
 
 
 SEED = 20261226
+BOOTSTRAP_RESAMPLES = 10_000  # over apps, for 95% confidence intervals
 
 DATA_SIZES = (1_000, 100_000, 1_000_000)
 

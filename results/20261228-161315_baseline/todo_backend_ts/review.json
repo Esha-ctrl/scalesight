@@ -1,0 +1,68 @@
+{
+ "error": null,
+ "findings": [
+  {
+   "problem": "connection_per_request",
+   "endpoint": "GET /",
+   "file": "src/backend.ts",
+   "line": 13,
+   "reason": "Every query creates a new pg Client and connects while handling the request (and never closes it), instead of using a shared pool created at startup."
+  },
+  {
+   "problem": "connection_per_request",
+   "endpoint": "GET /{id}",
+   "file": "src/backend.ts",
+   "line": 13,
+   "reason": "Every query creates a new pg Client and connects while handling the request, instead of using a shared pool created at startup."
+  },
+  {
+   "problem": "connection_per_request",
+   "endpoint": "POST /",
+   "file": "src/backend.ts",
+   "line": 13,
+   "reason": "Every query creates a new pg Client and connects while handling the request, instead of using a shared pool created at startup."
+  },
+  {
+   "problem": "connection_per_request",
+   "endpoint": "PATCH /{id}",
+   "file": "src/backend.ts",
+   "line": 13,
+   "reason": "Every query creates a new pg Client and connects while handling the request, instead of using a shared pool created at startup."
+  },
+  {
+   "problem": "connection_per_request",
+   "endpoint": "DELETE /",
+   "file": "src/backend.ts",
+   "line": 13,
+   "reason": "Every query creates a new pg Client and connects while handling the request, instead of using a shared pool created at startup."
+  },
+  {
+   "problem": "connection_per_request",
+   "endpoint": "DELETE /{id}",
+   "file": "src/backend.ts",
+   "line": 13,
+   "reason": "Every query creates a new pg Client and connects while handling the request, instead of using a shared pool created at startup."
+  },
+  {
+   "problem": "unbounded_query",
+   "endpoint": "GET /",
+   "file": "src/backend.ts",
+   "line": 36,
+   "reason": "'SELECT * FROM todos' has no LIMIT or pagination, returning every row in the table."
+  },
+  {
+   "problem": "unbounded_query",
+   "endpoint": "DELETE /",
+   "file": "src/backend.ts",
+   "line": 83,
+   "reason": "'DELETE FROM todos RETURNING *' returns every deleted row with no bound, all sent back in the response."
+  },
+  {
+   "problem": "no_backup",
+   "endpoint": "(whole app)",
+   "file": "migrations/20160119093012-create-todos.js",
+   "line": 12,
+   "reason": "Nothing in the app configures backups of the PostgreSQL database; only table migrations exist."
+  }
+ ]
+}

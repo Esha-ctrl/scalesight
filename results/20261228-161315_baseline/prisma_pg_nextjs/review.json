@@ -1,0 +1,82 @@
+{
+ "error": null,
+ "findings": [
+  {
+   "problem": "unbounded_query",
+   "endpoint": "GET /api/brand",
+   "file": "pages/api/brand/index.ts",
+   "line": 23,
+   "reason": "prisma.brand.findMany({}) has no take/skip, so every brand row is returned on each request."
+  },
+  {
+   "problem": "unbounded_query",
+   "endpoint": "GET /api/category",
+   "file": "pages/api/category/index.ts",
+   "line": 27,
+   "reason": "prisma.category.findMany({}) has no limit or pagination, so the whole Category table is returned."
+  },
+  {
+   "problem": "unbounded_query",
+   "endpoint": "GET /api/product",
+   "file": "pages/api/product/index.ts",
+   "line": 28,
+   "reason": "prisma.product.findMany({}) has no take/skip, so every product is returned however large the catalog grows."
+  },
+  {
+   "problem": "unbounded_query",
+   "endpoint": "GET /api/sell",
+   "file": "pages/api/sell/index.ts",
+   "line": 29,
+   "reason": "prisma.sell.findMany({}) returns every sale ever recorded with no limit or pagination."
+  },
+  {
+   "problem": "unbounded_query",
+   "endpoint": "GET /api/user",
+   "file": "pages/api/user/index.ts",
+   "line": 62,
+   "reason": "prisma.user.findMany has no take/skip, so all users are returned on every call."
+  },
+  {
+   "problem": "unbounded_query",
+   "endpoint": "GET /api/brand/{id}",
+   "file": "pages/api/brand/[id].ts",
+   "line": 87,
+   "reason": "The brand query includes items: true with no limit, so all related products of the brand are returned however many there are."
+  },
+  {
+   "problem": "unbounded_query",
+   "endpoint": "GET /api/category/{id}",
+   "file": "pages/api/category/[id].ts",
+   "line": 87,
+   "reason": "The category query includes items: true with no limit, so all related products of the category are returned however many there are."
+  },
+  {
+   "problem": "over_fetching",
+   "endpoint": "GET /api/brand/{id}",
+   "file": "pages/api/brand/[id].ts",
+   "line": 91,
+   "reason": "include: { items: true } loads full product rows (including description JSON arrays), while the brand page only uses id, title and price."
+  },
+  {
+   "problem": "over_fetching",
+   "endpoint": "GET /api/category/{id}",
+   "file": "pages/api/category/[id].ts",
+   "line": 91,
+   "reason": "include: { items: true } loads full product rows (including description JSON arrays), while the category page only uses id, title and price."
+  },
+  {
+   "problem": "missing_index",
+   "endpoint": "POST /api/login",
+   "file": "pages/api/login/index.ts",
+   "line": 38,
+   "reason": "Selecting loginSession joins Session on userId, but the Session table has no index on userId (only on id and token), so the lookup scans the table as sessions grow."
+  },
+  {
+   "problem": "no_backup",
+   "endpoint": "(whole app)",
+   "file": "db/schema.prisma",
+   "line": 6,
+   "reason": "The PostgreSQL datasource is configured, but nothing in the app sets up database backups."
+  }
+ ]
+}

@@ -1,0 +1,40 @@
+{
+ "error": null,
+ "findings": [
+  {
+   "problem": "unbounded_query",
+   "endpoint": "ANY /api/post/draft",
+   "file": "src/utils/post/backend/index.ts",
+   "line": 37,
+   "reason": "findMany for draft posts has no take/skip, so every draft row is returned regardless of table size."
+  },
+  {
+   "problem": "unbounded_query",
+   "endpoint": "ANY /api/post/published",
+   "file": "src/utils/post/backend/index.ts",
+   "line": 46,
+   "reason": "findMany for published posts has no take/skip, so every published row is returned regardless of table size."
+  },
+  {
+   "problem": "missing_index",
+   "endpoint": "ANY /api/post/draft",
+   "file": "src/utils/post/backend/index.ts",
+   "line": 38,
+   "reason": "The query filters on the published column, but the Post model and migration define no index on it, only the primary key."
+  },
+  {
+   "problem": "missing_index",
+   "endpoint": "ANY /api/post/published",
+   "file": "src/utils/post/backend/index.ts",
+   "line": 47,
+   "reason": "The query filters on the published column, but the Post model and migration define no index on it, only the primary key."
+  },
+  {
+   "problem": "no_backup",
+   "endpoint": "(whole app)",
+   "file": "prisma/schema.prisma",
+   "line": 5,
+   "reason": "The app configures a PostgreSQL datasource, but no script, config or job anywhere sets up database backups."
+  }
+ ]
+}

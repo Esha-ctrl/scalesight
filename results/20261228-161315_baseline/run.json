@@ -1,0 +1,20 @@
+{
+ "model": "claude-opus-5-5",
+ "prompt_version": "baseline_v1",
+ "effort": "medium",
+ "api_calls": 8,
+ "input_tokens": 241539,
+ "output_tokens": 8145,
+ "cost_usd": 1.1291,
+ "apps": [
+  "demotivator_api",
+  "next_prisma_pg",
+  "nxapi_shop",
+  "prisma_express",
+  "prisma_next_ts",
+  "prisma_pg_nextjs",
+  "realworld_express_prisma",
+  "todo_backend_ts"
+ ],
+ "unsupported": []
+}
