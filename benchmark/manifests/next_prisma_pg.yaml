@@ -1,0 +1,51 @@
+app: next_prisma_pg
+source:
+  kind: repo
+  licence: MIT
+  url: https://github.com/juancarlosjr97/next-typescript-prisma-postgresql
+  commit: d28b2f04fd6d30bf1eafce42e669b273a6a6230e
+requests:
+  ANY /api/post/create:
+    method: POST
+    body:
+      title: a
+      content: b
+  ANY /api/post/publish/{id}:
+    method: PUT
+  ANY /api/post/delete/{id}:
+    method: DELETE
+problems:
+- problem: unbounded_query
+  endpoint: ANY /api/post/draft
+  origin: natural
+  confirmed_by: 'post.findMany({where: {published: false}}) has no take'
+  code_refs:
+  - file: src/utils/post/backend/index.ts
+    start_line: 36
+    end_line: 40
+  - file: src/pages/api/post/draft.ts
+    start_line: 5
+    end_line: 5
+- problem: unbounded_query
+  endpoint: ANY /api/post/published
+  origin: natural
+  confirmed_by: 'post.findMany({where: {published: true}}) has no take'
+  code_refs:
+  - file: src/utils/post/backend/index.ts
+    start_line: 45
+    end_line: 49
+  - file: src/pages/api/post/published.ts
+    start_line: 8
+    end_line: 8
+- problem: no_backup
+  endpoint: (whole app)
+  origin: natural
+  confirmed_by: 'nothing in the app dumps or backs up its database: no backup script, cron job or service in package.json,
+    compose files or CI'
+  code_refs:
+  - file: package.json
+    start_line: 14
+    end_line: 21
+  - file: docker-compose.yml
+    start_line: 1
+    end_line: 9

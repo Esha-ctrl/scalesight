@@ -1,0 +1,33 @@
+app: demotivator_api
+source:
+  kind: repo
+  licence: MIT
+  url: https://github.com/wolfpilot/demotivator-rest-api
+  commit: cba3dbf99ca821ff7a1646ed1bffee49022e9893
+requests:
+  POST /quotes:
+    body:
+      text: a quote
+      author: a
+  DELETE /quotes/{id}: {}
+problems:
+- problem: no_cache
+  endpoint: GET /quotes
+  origin: natural
+  confirmed_by: every list request runs an uncached count(*) over the whole quotes table, the same result for every caller
+  code_refs:
+  - file: src/models/quotesModel.ts
+    start_line: 65
+    end_line: 79
+  - file: src/controllers/quotesController.ts
+    start_line: 39
+    end_line: 39
+- problem: no_backup
+  endpoint: (whole app)
+  origin: natural
+  confirmed_by: 'nothing in the app dumps or backs up its database: no backup script, cron job or service in package.json,
+    compose files or CI'
+  code_refs:
+  - file: package.json
+    start_line: 15
+    end_line: 17

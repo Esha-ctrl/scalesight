@@ -1,0 +1,177 @@
+app: prisma_pg_nextjs
+source:
+  kind: repo
+  licence: MIT
+  url: https://github.com/Esquiafo/prismapostgresnextjs
+  commit: 0a3da82899ffd41adb8ac088a421eb0fb4272795
+requests:
+  POST /api/brand:
+    body:
+    - name: BENCH
+  POST /api/category:
+    headers: &id001
+      Sec-Fetch-Site: same-origin
+    body:
+    - name: BENCH
+  POST /api/product:
+    headers: *id001
+    body:
+    - title: t
+      quantity: 1
+      price: 1.5
+  POST /api/sell:
+    headers: *id001
+    body:
+    - price: 1.5
+  POST /api/user:
+    headers: *id001
+    body:
+      email: bench@example.com
+      password: x
+      nombre: A
+      surname: B
+  PUT /api/product/{id}:
+    headers: *id001
+    body:
+    - quantity: 2
+  PUT /api/sell/{id}:
+    headers: *id001
+    body:
+    - status: 1
+  PUT /api/user/{id}:
+    headers: *id001
+    body:
+    - name: B
+  DELETE /api/product/{id}:
+    headers: *id001
+  DELETE /api/sell/{id}:
+    headers: *id001
+problems:
+- problem: unbounded_query
+  endpoint: GET /api/brand
+  origin: natural
+  confirmed_by: brand.findMany({}) has no take
+  code_refs:
+  - file: pages/api/brand/index.ts
+    start_line: 23
+    end_line: 23
+- problem: unbounded_query
+  endpoint: GET /api/category
+  origin: natural
+  confirmed_by: category.findMany({}) has no take
+  code_refs:
+  - file: pages/api/category/index.ts
+    start_line: 27
+    end_line: 27
+- problem: unbounded_query
+  endpoint: GET /api/product
+  origin: natural
+  confirmed_by: product.findMany({}) has no take
+  code_refs:
+  - file: pages/api/product/index.ts
+    start_line: 28
+    end_line: 28
+- problem: unbounded_query
+  endpoint: GET /api/sell
+  origin: natural
+  confirmed_by: sell.findMany({}) has no take
+  code_refs:
+  - file: pages/api/sell/index.ts
+    start_line: 29
+    end_line: 29
+- problem: unbounded_query
+  endpoint: GET /api/user
+  origin: natural
+  confirmed_by: user.findMany with a select but no take
+  code_refs:
+  - file: pages/api/user/index.ts
+    start_line: 62
+    end_line: 71
+- problem: over_fetching
+  endpoint: PUT /api/brand/{id}
+  origin: natural
+  confirmed_by: 'loads the brand with include: {items: true} (all its products) only to read its id'
+  code_refs:
+  - file: pages/api/brand/[id].ts
+    start_line: 31
+    end_line: 39
+  - file: pages/api/brand/[id].ts
+    start_line: 87
+    end_line: 94
+- problem: unbounded_query
+  endpoint: GET /api/brand/{id}
+  origin: natural
+  confirmed_by: 'include: {items: true} loads every product of the brand with no limit (R3)'
+  code_refs:
+  - file: pages/api/brand/[id].ts
+    start_line: 87
+    end_line: 94
+- problem: over_fetching
+  endpoint: PUT /api/category/{id}
+  origin: natural
+  confirmed_by: 'loads the category with include: {items: true} (all its products) only to read its id'
+  code_refs:
+  - file: pages/api/category/[id].ts
+    start_line: 32
+    end_line: 40
+  - file: pages/api/category/[id].ts
+    start_line: 87
+    end_line: 94
+- problem: unbounded_query
+  endpoint: GET /api/category/{id}
+  origin: natural
+  confirmed_by: 'include: {items: true} loads every product of the category with no limit (R3)'
+  code_refs:
+  - file: pages/api/category/[id].ts
+    start_line: 87
+    end_line: 94
+- problem: over_fetching
+  endpoint: POST /api/login
+  origin: natural
+  confirmed_by: 'selects loginSession: true (every session of the user) but uses only id, password, name and emailVerified'
+  code_refs:
+  - file: pages/api/login/index.ts
+    start_line: 26
+    end_line: 40
+- problem: missing_index
+  endpoint: POST /api/login
+  origin: natural
+  confirmed_by: the sessions are loaded by Session.userId, which has no index
+  code_refs:
+  - file: pages/api/login/index.ts
+    start_line: 38
+    end_line: 38
+  - file: db/migrations/20230401190950_/migration.sql
+    start_line: 88
+    end_line: 97
+- problem: missing_index
+  endpoint: DELETE /api/user/{id}
+  origin: natural
+  confirmed_by: deleting a user makes the database find Sell and Session rows by userId, and neither column is indexed (R2)
+  code_refs:
+  - file: pages/api/user/[id].ts
+    start_line: 58
+    end_line: 67
+  - file: db/migrations/20230401190950_/migration.sql
+    start_line: 178
+    end_line: 181
+- problem: missing_index
+  endpoint: DELETE /api/login/{id}
+  origin: natural
+  confirmed_by: the same user delete with the same unindexed foreign keys (R2)
+  code_refs:
+  - file: pages/api/login/[id].ts
+    start_line: 59
+    end_line: 68
+  - file: db/migrations/20230401190950_/migration.sql
+    start_line: 178
+    end_line: 181
+- problem: no_backup
+  endpoint: (whole app)
+  origin: natural
+  confirmed_by: 'nothing in the app dumps or backs up its database: no backup script, cron job or service in package.json,
+    compose files or CI'
+  code_refs:
+  - file: package.json
+    start_line: 10
+    end_line: 15

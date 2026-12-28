@@ -1,0 +1,104 @@
+app: todo_backend_ts
+source:
+  kind: repo
+  licence: MIT
+  url: https://github.com/parambirs/todo-backend-typescript
+  commit: 9fe12d7c60a561d1b03762fb3876b2c2863c19e6
+requests:
+  POST /:
+    body:
+      title: a
+      order: 1
+  PATCH /{id}:
+    body:
+      title: b
+      completed: true
+  DELETE /{id}: {}
+  DELETE /: {}
+problems:
+- problem: connection_per_request
+  endpoint: GET /
+  origin: natural
+  confirmed_by: every query creates new Client(connectionString) and connects, and the client is never closed
+  code_refs:
+  - file: src/backend.ts
+    start_line: 11
+    end_line: 32
+  - file: src/server.ts
+    start_line: 65
+    end_line: 69
+- problem: connection_per_request
+  endpoint: GET /{id}
+  origin: natural
+  confirmed_by: every query creates new Client(connectionString) and connects, and the client is never closed
+  code_refs:
+  - file: src/backend.ts
+    start_line: 11
+    end_line: 32
+  - file: src/server.ts
+    start_line: 71
+    end_line: 75
+- problem: connection_per_request
+  endpoint: POST /
+  origin: natural
+  confirmed_by: every query creates new Client(connectionString) and connects, and the client is never closed
+  code_refs:
+  - file: src/backend.ts
+    start_line: 11
+    end_line: 32
+  - file: src/server.ts
+    start_line: 77
+    end_line: 81
+- problem: connection_per_request
+  endpoint: PATCH /{id}
+  origin: natural
+  confirmed_by: every query creates new Client(connectionString) and connects, and the client is never closed
+  code_refs:
+  - file: src/backend.ts
+    start_line: 11
+    end_line: 32
+  - file: src/server.ts
+    start_line: 83
+    end_line: 87
+- problem: connection_per_request
+  endpoint: DELETE /
+  origin: natural
+  confirmed_by: every query creates new Client(connectionString) and connects, and the client is never closed
+  code_refs:
+  - file: src/backend.ts
+    start_line: 11
+    end_line: 32
+  - file: src/server.ts
+    start_line: 89
+    end_line: 93
+- problem: connection_per_request
+  endpoint: DELETE /{id}
+  origin: natural
+  confirmed_by: every query creates new Client(connectionString) and connects, and the client is never closed
+  code_refs:
+  - file: src/backend.ts
+    start_line: 11
+    end_line: 32
+  - file: src/server.ts
+    start_line: 95
+    end_line: 99
+- problem: unbounded_query
+  endpoint: GET /
+  origin: natural
+  confirmed_by: SELECT * FROM todos has no LIMIT and every row is returned
+  code_refs:
+  - file: src/backend.ts
+    start_line: 35
+    end_line: 37
+  - file: src/server.ts
+    start_line: 65
+    end_line: 69
+- problem: no_backup
+  endpoint: (whole app)
+  origin: natural
+  confirmed_by: 'nothing in the app dumps or backs up its database: no backup script, cron job or service in package.json,
+    compose files or CI'
+  code_refs:
+  - file: package.json
+    start_line: 1
+    end_line: 35

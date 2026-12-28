@@ -1,0 +1,34 @@
+app: prisma_next_ts
+source:
+  kind: repo
+  licence: MIT
+  url: https://github.com/mkosir/prisma-next-typescript
+  commit: b962dad277d1ef74570fe969d337b47bc301c27f
+requests:
+  POST /api/v1/users:
+    body:
+      email: bench@example.com
+      name: A
+      username: bench
+  POST /api/v1/databases:
+    body: {}
+  DELETE /api/v1/users/{username}: {}
+  DELETE /api/v1/batches/{id}: {}
+problems:
+- problem: unbounded_query
+  endpoint: GET /api/v1/users
+  origin: natural
+  confirmed_by: prisma.user.findMany() with no take returns every user
+  code_refs:
+  - file: src/controllers/users/list.ts
+    start_line: 9
+    end_line: 17
+- problem: no_backup
+  endpoint: (whole app)
+  origin: natural
+  confirmed_by: 'nothing in the app dumps or backs up its database: no backup script, cron job or service in package.json,
+    compose files or CI'
+  code_refs:
+  - file: docker-compose.yml
+    start_line: 4
+    end_line: 13

@@ -1,0 +1,162 @@
+app: nxapi_shop
+source:
+  kind: repo
+  licence: MIT
+  url: https://github.com/jamj2000/nxapi-shop
+  commit: 4d9059ee56efa82b499de2e4e9f426062b89717a
+requests:
+  POST /api/auth/register:
+    body:
+      email: bench@example.com
+      password: Passw0rd1
+      fullName: Bench User
+problems:
+- problem: missing_index
+  endpoint: GET /api/products
+  origin: natural
+  confirmed_by: the images of the listed products are loaded by product_images.productId, which has no index
+  code_refs:
+  - file: src/app/api/products/route.js
+    start_line: 22
+    end_line: 35
+  - file: prisma/schema.prisma
+    start_line: 46
+    end_line: 47
+- problem: missing_index
+  endpoint: GET /api/products/{id}
+  origin: natural
+  confirmed_by: the product's images are loaded by the unindexed productId
+  code_refs:
+  - file: src/app/api/products/[id]/route.js
+    start_line: 12
+    end_line: 35
+  - file: prisma/schema.prisma
+    start_line: 46
+    end_line: 47
+- problem: missing_index
+  endpoint: PATCH /api/products/{id}
+  origin: natural
+  confirmed_by: images are included by the unindexed productId in the lookup and the update
+  code_refs:
+  - file: src/app/api/products/[id]/route.js
+    start_line: 90
+    end_line: 131
+  - file: prisma/schema.prisma
+    start_line: 46
+    end_line: 47
+- problem: missing_index
+  endpoint: DELETE /api/products/{id}
+  origin: natural
+  confirmed_by: the delete includes images and cascades to product_images by the unindexed productId
+  code_refs:
+  - file: src/app/api/products/[id]/route.js
+    start_line: 186
+    end_line: 192
+  - file: prisma/schema.prisma
+    start_line: 46
+    end_line: 47
+- problem: missing_index
+  endpoint: GET /api/products/all/{term}
+  origin: natural
+  confirmed_by: case-insensitive contains on title and slug, which the unique indexes cannot serve
+  code_refs:
+  - file: src/app/api/products/all/[term]/route.js
+    start_line: 12
+    end_line: 29
+- problem: unbounded_query
+  endpoint: GET /api/products/all/{term}
+  origin: natural
+  confirmed_by: findMany has no take and returns every match
+  code_refs:
+  - file: src/app/api/products/all/[term]/route.js
+    start_line: 12
+    end_line: 29
+- problem: slow_external_call
+  endpoint: GET /api/files/product
+  origin: natural
+  confirmed_by: awaits cloudinary.api.resources_by_asset_folder with no timeout
+  code_refs:
+  - file: src/app/api/files/product/route.js
+    start_line: 16
+    end_line: 18
+- problem: slow_external_call
+  endpoint: POST /api/files/product
+  origin: natural
+  confirmed_by: awaits cloudinary.uploader.upload_stream with no timeout
+  code_refs:
+  - file: src/app/api/files/product/route.js
+    start_line: 63
+    end_line: 84
+- problem: slow_external_call
+  endpoint: GET /api/files/product/{imageName}
+  origin: natural
+  confirmed_by: awaits cloudinary.api.resource and a fetch of the image with no timeout
+  code_refs:
+  - file: src/app/api/files/product/[imageName]/route.js
+    start_line: 15
+    end_line: 25
+- problem: slow_external_call
+  endpoint: PUT /api/files/product/{imageName}
+  origin: natural
+  confirmed_by: awaits cloudinary.uploader.upload_stream with no timeout
+  code_refs:
+  - file: src/app/api/files/product/[imageName]/route.js
+    start_line: 89
+    end_line: 109
+- problem: slow_external_call
+  endpoint: DELETE /api/files/product/{imageName}
+  origin: natural
+  confirmed_by: awaits cloudinary.uploader.destroy with no timeout
+  code_refs:
+  - file: src/app/api/files/product/[imageName]/route.js
+    start_line: 159
+    end_line: 159
+- problem: no_retry
+  endpoint: GET /api/files/product
+  origin: natural
+  confirmed_by: cloudinary.api.resources_by_asset_folder is called once, with no retry and no fallback
+  code_refs:
+  - file: src/app/api/files/product/route.js
+    start_line: 16
+    end_line: 18
+- problem: no_retry
+  endpoint: POST /api/files/product
+  origin: natural
+  confirmed_by: cloudinary.uploader.upload_stream is called once, with no retry and no fallback
+  code_refs:
+  - file: src/app/api/files/product/route.js
+    start_line: 63
+    end_line: 84
+- problem: no_retry
+  endpoint: GET /api/files/product/{imageName}
+  origin: natural
+  confirmed_by: cloudinary.api.resource and a fetch of the image is called once, with no retry and no fallback
+  code_refs:
+  - file: src/app/api/files/product/[imageName]/route.js
+    start_line: 15
+    end_line: 25
+- problem: no_retry
+  endpoint: PUT /api/files/product/{imageName}
+  origin: natural
+  confirmed_by: cloudinary.uploader.upload_stream is called once, with no retry and no fallback
+  code_refs:
+  - file: src/app/api/files/product/[imageName]/route.js
+    start_line: 89
+    end_line: 109
+- problem: no_retry
+  endpoint: DELETE /api/files/product/{imageName}
+  origin: natural
+  confirmed_by: cloudinary.uploader.destroy is called once, with no retry and no fallback
+  code_refs:
+  - file: src/app/api/files/product/[imageName]/route.js
+    start_line: 159
+    end_line: 159
+- problem: no_backup
+  endpoint: (whole app)
+  origin: natural
+  confirmed_by: 'nothing in the app dumps or backs up its database: no backup script, cron job or service in package.json,
+    compose files or CI'
+  code_refs:
+  - file: package.json
+    start_line: 5
+    end_line: 11

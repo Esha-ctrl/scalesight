@@ -1,0 +1,330 @@
+app: realworld_express_prisma
+source:
+  kind: repo
+  licence: MIT
+  url: https://github.com/SeuRonao/realworld-express-prisma
+  commit: 1f5a21ed6eec656410655cab9d5d3c7148b57a93
+requests:
+  POST /api/users:
+    body:
+      user:
+        username: bench
+        email: bench@example.com
+        password: Passw0rd1
+problems:
+- problem: missing_index
+  endpoint: GET /api/articles
+  origin: natural
+  confirmed_by: filters on Article.authorUsername and sorts on updatedAt, neither indexed
+  code_refs:
+  - file: src/utils/db/article/articleListPrisma.ts
+    start_line: 10
+    end_line: 24
+  - file: prisma/schema.prisma
+    start_line: 33
+    end_line: 37
+- problem: missing_index
+  endpoint: GET /api/articles/{slug}/comments
+  origin: natural
+  confirmed_by: where articleSlug = slug, and Comment.articleSlug has no index
+  code_refs:
+  - file: src/utils/db/comment/commentsGetPrisma.ts
+    start_line: 5
+    end_line: 12
+  - file: prisma/schema.prisma
+    start_line: 47
+    end_line: 48
+- problem: missing_index
+  endpoint: GET /api/profiles/{username}
+  origin: natural
+  confirmed_by: the profile's user is loaded with its authored articles by Article.authorUsername, which has no index
+  code_refs:
+  - &id001
+    file: src/utils/db/user/userGetPrisma.ts
+    start_line: 5
+    end_line: 13
+  - file: prisma/schema.prisma
+    start_line: 32
+    end_line: 33
+- problem: missing_index
+  endpoint: DELETE /api/articles/{slug}
+  origin: natural
+  confirmed_by: deleting an article cascades to comments by Comment.articleSlug, which has no index (R2)
+  code_refs:
+  - file: src/utils/db/article/articleDeletePrisma.ts
+    start_line: 4
+    end_line: 11
+  - file: prisma/schema.prisma
+    start_line: 47
+    end_line: 48
+- problem: unbounded_query
+  endpoint: GET /api/tags
+  origin: natural
+  confirmed_by: prisma.tag.findMany() with no take returns every tag
+  code_refs:
+  - file: src/controllers/tagsController/getTags.ts
+    start_line: 13
+    end_line: 13
+- problem: unbounded_query
+  endpoint: GET /api/articles/{slug}/comments
+  origin: natural
+  confirmed_by: comment.findMany has no take and returns every comment of the article
+  code_refs:
+  - file: src/utils/db/comment/commentsGetPrisma.ts
+    start_line: 5
+    end_line: 12
+- problem: over_fetching
+  endpoint: POST /api/users/login
+  origin: natural
+  confirmed_by: the user is loaded with every follow, follower, authored article and favourite, none of which login uses
+  code_refs:
+  - file: src/utils/db/user/userGetEmailPrisma.ts
+    start_line: 5
+    end_line: 13
+- problem: unbounded_query
+  endpoint: POST /api/users/login
+  origin: natural
+  confirmed_by: the user's follows, followers, authored articles and favourites are loaded with no limit (R3)
+  code_refs:
+  - file: src/utils/db/user/userGetEmailPrisma.ts
+    start_line: 5
+    end_line: 13
+- problem: over_fetching
+  endpoint: GET /api/articles/feed
+  origin: natural
+  confirmed_by: the user is loaded with every follow, follower, authored article (with its body) and favourite, most of it
+    unused
+  code_refs:
+  - *id001
+- problem: unbounded_query
+  endpoint: GET /api/articles/feed
+  origin: natural
+  confirmed_by: those related lists are loaded with no limit (R3)
+  code_refs:
+  - *id001
+- problem: over_fetching
+  endpoint: POST /api/articles
+  origin: natural
+  confirmed_by: the user is loaded with every follow, follower, authored article (with its body) and favourite, most of it
+    unused; every follower of each author is loaded as a whole user row to work out one following flag
+  code_refs:
+  - *id001
+  - &id002
+    file: src/utils/db/article/articleCreatePrisma.ts
+    start_line: 25
+    end_line: 25
+- problem: unbounded_query
+  endpoint: POST /api/articles
+  origin: natural
+  confirmed_by: those related lists are loaded with no limit (R3)
+  code_refs:
+  - *id001
+  - *id002
+- problem: over_fetching
+  endpoint: PUT /api/articles/{slug}
+  origin: natural
+  confirmed_by: the user is loaded with every follow, follower, authored article (with its body) and favourite, most of it
+    unused; every follower of each author is loaded as a whole user row to work out one following flag
+  code_refs:
+  - *id001
+  - &id003
+    file: src/utils/db/article/articleUpdatePrisma.ts
+    start_line: 23
+    end_line: 23
+- problem: unbounded_query
+  endpoint: PUT /api/articles/{slug}
+  origin: natural
+  confirmed_by: those related lists are loaded with no limit (R3)
+  code_refs:
+  - *id001
+  - *id003
+- problem: over_fetching
+  endpoint: DELETE /api/articles/{slug}
+  origin: natural
+  confirmed_by: the user is loaded with every follow, follower, authored article (with its body) and favourite, most of it
+    unused; every follower of each author is loaded as a whole user row to work out one following flag
+  code_refs:
+  - *id001
+  - &id004
+    file: src/utils/db/article/articleDeletePrisma.ts
+    start_line: 7
+    end_line: 7
+- problem: unbounded_query
+  endpoint: DELETE /api/articles/{slug}
+  origin: natural
+  confirmed_by: those related lists are loaded with no limit (R3)
+  code_refs:
+  - *id001
+  - *id004
+- problem: over_fetching
+  endpoint: POST /api/articles/{slug}/comments
+  origin: natural
+  confirmed_by: the user is loaded with every follow, follower, authored article (with its body) and favourite, most of it
+    unused; every follower of each author is loaded as a whole user row to work out one following flag
+  code_refs:
+  - *id001
+  - &id005
+    file: src/utils/db/comment/commentCreatePrisma.ts
+    start_line: 11
+    end_line: 11
+- problem: unbounded_query
+  endpoint: POST /api/articles/{slug}/comments
+  origin: natural
+  confirmed_by: those related lists are loaded with no limit (R3)
+  code_refs:
+  - *id001
+  - *id005
+- problem: over_fetching
+  endpoint: DELETE /api/articles/{slug}/comments/{id}
+  origin: natural
+  confirmed_by: the user is loaded with every follow, follower, authored article (with its body) and favourite, most of it
+    unused
+  code_refs:
+  - *id001
+- problem: unbounded_query
+  endpoint: DELETE /api/articles/{slug}/comments/{id}
+  origin: natural
+  confirmed_by: those related lists are loaded with no limit (R3)
+  code_refs:
+  - *id001
+- problem: over_fetching
+  endpoint: POST /api/profiles/{username}/follow
+  origin: natural
+  confirmed_by: the user is loaded with every follow, follower, authored article (with its body) and favourite, most of it
+    unused
+  code_refs:
+  - *id001
+- problem: unbounded_query
+  endpoint: POST /api/profiles/{username}/follow
+  origin: natural
+  confirmed_by: those related lists are loaded with no limit (R3)
+  code_refs:
+  - *id001
+- problem: over_fetching
+  endpoint: DELETE /api/profiles/{username}/follow
+  origin: natural
+  confirmed_by: the user is loaded with every follow, follower, authored article (with its body) and favourite, most of it
+    unused
+  code_refs:
+  - *id001
+- problem: unbounded_query
+  endpoint: DELETE /api/profiles/{username}/follow
+  origin: natural
+  confirmed_by: those related lists are loaded with no limit (R3)
+  code_refs:
+  - *id001
+- problem: over_fetching
+  endpoint: GET /api/user
+  origin: natural
+  confirmed_by: the user is loaded with every follow, follower, authored article (with its body) and favourite, most of it
+    unused
+  code_refs:
+  - *id001
+- problem: unbounded_query
+  endpoint: GET /api/user
+  origin: natural
+  confirmed_by: those related lists are loaded with no limit (R3)
+  code_refs:
+  - *id001
+- problem: over_fetching
+  endpoint: POST /api/articles/{slug}/favorite
+  origin: natural
+  confirmed_by: the user is loaded with every follow, follower, authored article (with its body) and favourite, most of it
+    unused
+  code_refs:
+  - *id001
+- problem: unbounded_query
+  endpoint: POST /api/articles/{slug}/favorite
+  origin: natural
+  confirmed_by: those related lists are loaded with no limit (R3)
+  code_refs:
+  - *id001
+- problem: over_fetching
+  endpoint: DELETE /api/articles/{slug}/favorite
+  origin: natural
+  confirmed_by: the user is loaded with every follow, follower, authored article (with its body) and favourite, most of it
+    unused
+  code_refs:
+  - *id001
+- problem: unbounded_query
+  endpoint: DELETE /api/articles/{slug}/favorite
+  origin: natural
+  confirmed_by: those related lists are loaded with no limit (R3)
+  code_refs:
+  - *id001
+- problem: over_fetching
+  endpoint: GET /api/profiles/{username}
+  origin: natural
+  confirmed_by: the user is loaded with every follow, follower, authored article (with its body) and favourite, most of it
+    unused
+  code_refs:
+  - *id001
+- problem: unbounded_query
+  endpoint: GET /api/profiles/{username}
+  origin: natural
+  confirmed_by: those related lists are loaded with no limit (R3)
+  code_refs:
+  - *id001
+- problem: over_fetching
+  endpoint: GET /api/articles
+  origin: natural
+  confirmed_by: the user is loaded with every follow, follower, authored article (with its body) and favourite, most of it
+    unused; every follower of each author is loaded as a whole user row to work out one following flag
+  code_refs:
+  - *id001
+  - &id006
+    file: src/utils/db/article/articleListPrisma.ts
+    start_line: 20
+    end_line: 20
+- problem: unbounded_query
+  endpoint: GET /api/articles
+  origin: natural
+  confirmed_by: those related lists are loaded with no limit (R3)
+  code_refs:
+  - *id001
+  - *id006
+- problem: over_fetching
+  endpoint: GET /api/articles/{slug}
+  origin: natural
+  confirmed_by: the user is loaded with every follow, follower, authored article (with its body) and favourite, most of it
+    unused; every follower of each author is loaded as a whole user row to work out one following flag
+  code_refs:
+  - *id001
+  - &id007
+    file: src/utils/db/article/articleGetPrisma.ts
+    start_line: 7
+    end_line: 7
+- problem: unbounded_query
+  endpoint: GET /api/articles/{slug}
+  origin: natural
+  confirmed_by: those related lists are loaded with no limit (R3)
+  code_refs:
+  - *id001
+  - *id007
+- problem: over_fetching
+  endpoint: GET /api/articles/{slug}/comments
+  origin: natural
+  confirmed_by: the user is loaded with every follow, follower, authored article (with its body) and favourite, most of it
+    unused; every follower of each author is loaded as a whole user row to work out one following flag
+  code_refs:
+  - *id001
+  - &id008
+    file: src/utils/db/comment/commentsGetPrisma.ts
+    start_line: 9
+    end_line: 9
+- problem: unbounded_query
+  endpoint: GET /api/articles/{slug}/comments
+  origin: natural
+  confirmed_by: those related lists are loaded with no limit (R3)
+  code_refs:
+  - *id001
+  - *id008
+- problem: no_backup
+  endpoint: (whole app)
+  origin: natural
+  confirmed_by: 'nothing in the app dumps or backs up its database: no backup script, cron job or service in package.json,
+    compose files or CI'
+  code_refs:
+  - file: package.json
+    start_line: 5
+    end_line: 16
