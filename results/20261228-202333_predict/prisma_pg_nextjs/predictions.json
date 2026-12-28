@@ -1,0 +1,1093 @@
+{
+  "traces": "results\\20261228-173413_trace\\prisma_pg_nextjs",
+  "predictions": [
+    {
+      "endpoint": "GET /api/brand/{id}",
+      "data_size": 1000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 4.579099942930043,
+      "cpu_ms": {
+        "app": 1.12108205292088,
+        "db": 0.1784860659639881,
+        "proxy": 0.11921744053131943
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 1.12108205292088,
+      "breaking_rps": 888.9682786662207
+    },
+    {
+      "endpoint": "GET /api/brand",
+      "data_size": 1000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 15.045799897052344,
+      "cpu_ms": {
+        "app": 20.24007803890759,
+        "db": 0.9881213568474907,
+        "proxy": 0.38837003508382945
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 20.24007803890759,
+      "breaking_rps": 46.457093189743695
+    },
+    {
+      "endpoint": "GET /api/category/{id}",
+      "data_size": 1000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 3.832950023934245,
+      "cpu_ms": {
+        "app": 1.0634334376799992,
+        "db": 0.16679297192751075,
+        "proxy": 0.12698544045222565
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 1.0634334376799992,
+      "breaking_rps": 937.3295499988162
+    },
+    {
+      "endpoint": "GET /api/category",
+      "data_size": 1000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 14.898100052960217,
+      "cpu_ms": {
+        "app": 19.834320477273433,
+        "db": 0.9228790619462663,
+        "proxy": 0.3898099037925175
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 19.834320477273433,
+      "breaking_rps": 47.46558054323839
+    },
+    {
+      "endpoint": "DELETE /api/product/{id}",
+      "data_size": 1000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 4.936449928209186,
+      "cpu_ms": {
+        "app": 1.694809934300156,
+        "db": 0.5474506310223609,
+        "proxy": 0.12880347372315362
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 1.694809934300156,
+      "breaking_rps": 587.0115547789449
+    },
+    {
+      "endpoint": "GET /api/product/{id}",
+      "data_size": 1000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 3.6576000275090337,
+      "cpu_ms": {
+        "app": 1.0687831312190288,
+        "db": 0.1701955585595451,
+        "proxy": 0.1300404052158285
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 1.0687831312190288,
+      "breaking_rps": 932.6243627251837
+    },
+    {
+      "endpoint": "POST /api/product",
+      "data_size": 1000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 5.659350077621639,
+      "cpu_ms": {
+        "app": 1.8260839513343576,
+        "db": 0.6824938502069312,
+        "proxy": 0.14421650780318898
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 1.8260839513343576,
+      "breaking_rps": 544.5894156189873
+    },
+    {
+      "endpoint": "GET /api/product",
+      "data_size": 1000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 65.34024991560729,
+      "cpu_ms": {
+        "app": 101.67537611907854,
+        "db": 3.789647053762287,
+        "proxy": 0.8518818292121971
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 101.67537611907854,
+      "breaking_rps": 7.133566860063598
+    },
+    {
+      "endpoint": "DELETE /api/sell/{id}",
+      "data_size": 1000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 4.929600050672889,
+      "cpu_ms": {
+        "app": 1.789876011644142,
+        "db": 0.5441158633660463,
+        "proxy": 0.1544622344062398
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 1.789876011644142,
+      "breaking_rps": 555.6737403438838
+    },
+    {
+      "endpoint": "POST /api/sell",
+      "data_size": 1000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 5.496199941262603,
+      "cpu_ms": {
+        "app": 1.586495566001645,
+        "db": 0.6674639247927332,
+        "proxy": 0.15123126113864654
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 1.586495566001645,
+      "breaking_rps": 627.2888369859681
+    },
+    {
+      "endpoint": "GET /api/brand/{id}",
+      "data_size": 100000,
+      "from_size": 100000,
+      "growth_terms": true,
+      "latency_ms": 3.5324499476701017,
+      "cpu_ms": {
+        "app": 1.1190927241030673,
+        "db": 0.14624801198711668,
+        "proxy": 0.12132508648718345
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 1.1190927241030673,
+      "breaking_rps": 890.563455562728
+    },
+    {
+      "endpoint": "GET /api/brand",
+      "data_size": 100000,
+      "from_size": 100000,
+      "growth_terms": true,
+      "latency_ms": 1082.2990000015125,
+      "cpu_ms": {
+        "app": 1041.8829285714287,
+        "db": 68.67785714285715,
+        "proxy": 20.489857142857144
+      },
+      "cpu_from": "one_at_a_time",
+      "bottleneck": "app",
+      "service_ms": 1041.8829285714287,
+      "breaking_rps": 0.0
+    },
+    {
+      "endpoint": "GET /api/category/{id}",
+      "data_size": 100000,
+      "from_size": 100000,
+      "growth_terms": true,
+      "latency_ms": 3.477749996818602,
+      "cpu_ms": {
+        "app": 1.1576756184614456,
+        "db": 0.14858129523492242,
+        "proxy": 0.12612287581699347
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 1.1576756184614456,
+      "breaking_rps": 860.7831286035877
+    },
+    {
+      "endpoint": "GET /api/category",
+      "data_size": 100000,
+      "from_size": 100000,
+      "growth_terms": true,
+      "latency_ms": 1147.7262999396771,
+      "cpu_ms": {
+        "app": 1101.5896153846154,
+        "db": 69.931,
+        "proxy": 22.314384615384615
+      },
+      "cpu_from": "one_at_a_time",
+      "bottleneck": "app",
+      "service_ms": 1101.5896153846154,
+      "breaking_rps": 0.0
+    },
+    {
+      "endpoint": "DELETE /api/product/{id}",
+      "data_size": 100000,
+      "from_size": 100000,
+      "growth_terms": true,
+      "latency_ms": 5.08084986358881,
+      "cpu_ms": {
+        "app": 1.7021798833368644,
+        "db": 0.5337665984792689,
+        "proxy": 0.1400781618853871
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 1.7021798833368644,
+      "breaking_rps": 584.4556113048736
+    },
+    {
+      "endpoint": "GET /api/product/{id}",
+      "data_size": 100000,
+      "from_size": 100000,
+      "growth_terms": true,
+      "latency_ms": 3.4275000216439366,
+      "cpu_ms": {
+        "app": 1.009631621565999,
+        "db": 0.1451130556584614,
+        "proxy": 0.12238641144259976
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 1.009631621565999,
+      "breaking_rps": 987.4426720454408
+    },
+    {
+      "endpoint": "POST /api/product",
+      "data_size": 100000,
+      "from_size": 100000,
+      "growth_terms": true,
+      "latency_ms": 5.259850062429905,
+      "cpu_ms": {
+        "app": 1.625062936936565,
+        "db": 0.6658547896635159,
+        "proxy": 0.14106269032801574
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 1.625062936936565,
+      "breaking_rps": 612.3320707459708
+    },
+    {
+      "endpoint": "GET /api/product",
+      "data_size": 100000,
+      "from_size": 100000,
+      "growth_terms": true,
+      "latency_ms": 1979.0570999030024,
+      "cpu_ms": {
+        "app": 1760.2385,
+        "db": 137.2215,
+        "proxy": 32.491
+      },
+      "cpu_from": "one_at_a_time",
+      "bottleneck": "app",
+      "service_ms": 1760.2385,
+      "breaking_rps": 0.0
+    },
+    {
+      "endpoint": "DELETE /api/sell/{id}",
+      "data_size": 100000,
+      "from_size": 100000,
+      "growth_terms": true,
+      "latency_ms": 4.502550116740167,
+      "cpu_ms": {
+        "app": 1.6028417931719317,
+        "db": 0.5043267785006804,
+        "proxy": 0.13983132783383584
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 1.6028417931719317,
+      "breaking_rps": 620.8699091865676
+    },
+    {
+      "endpoint": "POST /api/sell",
+      "data_size": 100000,
+      "from_size": 100000,
+      "growth_terms": true,
+      "latency_ms": 5.251999944448471,
+      "cpu_ms": {
+        "app": 1.5192942814196195,
+        "db": 0.6189092160955519,
+        "proxy": 0.13474216486627316
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 1.5192942814196195,
+      "breaking_rps": 655.1707217750837
+    },
+    {
+      "endpoint": "GET /api/brand/{id}",
+      "data_size": 1000000,
+      "from_size": 1000000,
+      "growth_terms": true,
+      "latency_ms": 3.433200065046549,
+      "cpu_ms": {
+        "app": 0.9530453293633581,
+        "db": 0.1438367521445286,
+        "proxy": 0.11643956044035489
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 0.9530453293633581,
+      "breaking_rps": 1046.2498781773754
+    },
+    {
+      "endpoint": "GET /api/brand",
+      "data_size": 1000000,
+      "from_size": 1000000,
+      "growth_terms": true,
+      "latency_ms": 16671.26900004223,
+      "cpu_ms": {
+        "app": 13278.564,
+        "db": 512.368,
+        "proxy": 198.255
+      },
+      "cpu_from": "one_at_a_time",
+      "bottleneck": "app",
+      "service_ms": 13278.564,
+      "breaking_rps": 0.0
+    },
+    {
+      "endpoint": "GET /api/category/{id}",
+      "data_size": 1000000,
+      "from_size": 1000000,
+      "growth_terms": true,
+      "latency_ms": 3.5713500110432506,
+      "cpu_ms": {
+        "app": 0.8896744357071762,
+        "db": 0.1576851511917622,
+        "proxy": 0.12621163179576594
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 0.8896744357071762,
+      "breaking_rps": 1120.986676513284
+    },
+    {
+      "endpoint": "DELETE /api/product/{id}",
+      "data_size": 1000000,
+      "from_size": 1000000,
+      "growth_terms": true,
+      "latency_ms": 5.113849998451769,
+      "cpu_ms": {
+        "app": 1.779514832938197,
+        "db": 0.6027606166558501,
+        "proxy": 0.146959626187693
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 1.779514832938197,
+      "breaking_rps": 558.924963504341
+    },
+    {
+      "endpoint": "GET /api/product/{id}",
+      "data_size": 1000000,
+      "from_size": 1000000,
+      "growth_terms": true,
+      "latency_ms": 3.437749925069511,
+      "cpu_ms": {
+        "app": 0.9267494625835249,
+        "db": 0.15564178380234012,
+        "proxy": 0.11745530080038534
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 0.9267494625835249,
+      "breaking_rps": 1076.0218426124654
+    },
+    {
+      "endpoint": "POST /api/product",
+      "data_size": 1000000,
+      "from_size": 1000000,
+      "growth_terms": true,
+      "latency_ms": 7.85840000025928,
+      "cpu_ms": {
+        "app": 1.6375144531540415,
+        "db": 0.6993861587542017,
+        "proxy": 0.13908727865092216
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 1.6375144531540415,
+      "breaking_rps": 607.6290115570541
+    },
+    {
+      "endpoint": "DELETE /api/sell/{id}",
+      "data_size": 1000000,
+      "from_size": 1000000,
+      "growth_terms": true,
+      "latency_ms": 4.783749929629266,
+      "cpu_ms": {
+        "app": 1.4826730477681396,
+        "db": 0.5091968098079046,
+        "proxy": 0.1298560319469457
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 1.4826730477681396,
+      "breaking_rps": 671.4318755328027
+    },
+    {
+      "endpoint": "POST /api/sell",
+      "data_size": 1000000,
+      "from_size": 1000000,
+      "growth_terms": true,
+      "latency_ms": 5.271949921734631,
+      "cpu_ms": {
+        "app": 1.4842234782243182,
+        "db": 0.6933519291241104,
+        "proxy": 0.13575421052631578
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 1.4842234782243182,
+      "breaking_rps": 670.7228707352871
+    },
+    {
+      "endpoint": "GET /api/brand/{id}",
+      "data_size": 100000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 145.0388703251326,
+      "cpu_ms": {
+        "app": 112.108205292088,
+        "db": 17.84860659639881,
+        "proxy": 11.921744053131942
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 112.108205292088,
+      "breaking_rps": 5.596342319718413
+    },
+    {
+      "endpoint": "GET /api/brand/{id}",
+      "data_size": 100000,
+      "from_size": 1000,
+      "growth_terms": false,
+      "latency_ms": 4.579099942930043,
+      "cpu_ms": {
+        "app": 1.12108205292088,
+        "db": 0.1784860659639881,
+        "proxy": 0.11921744053131943
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 1.12108205292088,
+      "breaking_rps": 888.9682786662207
+    },
+    {
+      "endpoint": "GET /api/brand/{id}",
+      "data_size": 1000000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 1421.9458737997013,
+      "cpu_ms": {
+        "app": 1121.08205292088,
+        "db": 178.48606596398812,
+        "proxy": 119.21744053131943
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 1121.08205292088,
+      "breaking_rps": 0.0
+    },
+    {
+      "endpoint": "GET /api/brand/{id}",
+      "data_size": 1000000,
+      "from_size": 1000,
+      "growth_terms": false,
+      "latency_ms": 4.579099942930043,
+      "cpu_ms": {
+        "app": 1.12108205292088,
+        "db": 0.1784860659639881,
+        "proxy": 0.11921744053131943
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 1.12108205292088,
+      "breaking_rps": 888.9682786662207
+    },
+    {
+      "endpoint": "GET /api/brand",
+      "data_size": 100000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 2155.086173550105,
+      "cpu_ms": {
+        "app": 2024.007803890759,
+        "db": 98.81213568474907,
+        "proxy": 38.83700350838294
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 2024.007803890759,
+      "breaking_rps": 0.0
+    },
+    {
+      "endpoint": "GET /api/brand",
+      "data_size": 100000,
+      "from_size": 1000,
+      "growth_terms": false,
+      "latency_ms": 15.045799897052344,
+      "cpu_ms": {
+        "app": 20.24007803890759,
+        "db": 0.9881213568474907,
+        "proxy": 0.38837003508382945
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 20.24007803890759,
+      "breaking_rps": 46.457093189743695
+    },
+    {
+      "endpoint": "GET /api/brand",
+      "data_size": 1000000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 21609.998661305122,
+      "cpu_ms": {
+        "app": 20240.07803890759,
+        "db": 988.1213568474907,
+        "proxy": 388.37003508382946
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 20240.07803890759,
+      "breaking_rps": 0.0
+    },
+    {
+      "endpoint": "GET /api/brand",
+      "data_size": 1000000,
+      "from_size": 1000,
+      "growth_terms": false,
+      "latency_ms": 15.045799897052344,
+      "cpu_ms": {
+        "app": 20.24007803890759,
+        "db": 0.9881213568474907,
+        "proxy": 0.38837003508382945
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 20.24007803890759,
+      "breaking_rps": 46.457093189743695
+    },
+    {
+      "endpoint": "GET /api/category/{id}",
+      "data_size": 100000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 138.19692317984806,
+      "cpu_ms": {
+        "app": 106.34334376799993,
+        "db": 16.679297192751076,
+        "proxy": 12.698544045222565
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 106.34334376799993,
+      "breaking_rps": 6.091747545191965
+    },
+    {
+      "endpoint": "GET /api/category/{id}",
+      "data_size": 100000,
+      "from_size": 1000,
+      "growth_terms": false,
+      "latency_ms": 3.832950023934245,
+      "cpu_ms": {
+        "app": 1.0634334376799992,
+        "db": 0.16679297192751075,
+        "proxy": 0.12698544045222565
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 1.0634334376799992,
+      "breaking_rps": 937.3295499988162
+    },
+    {
+      "endpoint": "GET /api/category/{id}",
+      "data_size": 1000000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 1359.6875882336103,
+      "cpu_ms": {
+        "app": 1063.4334376799993,
+        "db": 166.79297192751073,
+        "proxy": 126.98544045222565
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 1063.4334376799993,
+      "breaking_rps": 0.0
+    },
+    {
+      "endpoint": "GET /api/category/{id}",
+      "data_size": 1000000,
+      "from_size": 1000,
+      "growth_terms": false,
+      "latency_ms": 3.832950023934245,
+      "cpu_ms": {
+        "app": 1.0634334376799992,
+        "db": 0.16679297192751075,
+        "proxy": 0.12698544045222565
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 1.0634334376799992,
+      "breaking_rps": 937.3295499988162
+    },
+    {
+      "endpoint": "GET /api/category",
+      "data_size": 100000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 2108.4520349111694,
+      "cpu_ms": {
+        "app": 1983.4320477273434,
+        "db": 92.28790619462663,
+        "proxy": 38.98099037925175
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 1983.4320477273434,
+      "breaking_rps": 0.0
+    },
+    {
+      "endpoint": "GET /api/category",
+      "data_size": 100000,
+      "from_size": 1000,
+      "growth_terms": false,
+      "latency_ms": 14.898100052960217,
+      "cpu_ms": {
+        "app": 19.834320477273433,
+        "db": 0.9228790619462663,
+        "proxy": 0.3898099037925175
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 19.834320477273433,
+      "breaking_rps": 47.46558054323839
+    },
+    {
+      "endpoint": "GET /api/category",
+      "data_size": 1000000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 21140.760533622164,
+      "cpu_ms": {
+        "app": 19834.32047727343,
+        "db": 922.8790619462663,
+        "proxy": 389.8099037925175
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 19834.32047727343,
+      "breaking_rps": 0.0
+    },
+    {
+      "endpoint": "GET /api/category",
+      "data_size": 1000000,
+      "from_size": 1000,
+      "growth_terms": false,
+      "latency_ms": 14.898100052960217,
+      "cpu_ms": {
+        "app": 19.834320477273433,
+        "db": 0.9228790619462663,
+        "proxy": 0.3898099037925175
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 19.834320477273433,
+      "breaking_rps": 47.46558054323839
+    },
+    {
+      "endpoint": "DELETE /api/product/{id}",
+      "data_size": 100000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 4.936449928209186,
+      "cpu_ms": {
+        "app": 1.694809934300156,
+        "db": 0.5474506310223609,
+        "proxy": 0.12880347372315362
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 1.694809934300156,
+      "breaking_rps": 587.0115547789449
+    },
+    {
+      "endpoint": "DELETE /api/product/{id}",
+      "data_size": 100000,
+      "from_size": 1000,
+      "growth_terms": false,
+      "latency_ms": 4.936449928209186,
+      "cpu_ms": {
+        "app": 1.694809934300156,
+        "db": 0.5474506310223609,
+        "proxy": 0.12880347372315362
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 1.694809934300156,
+      "breaking_rps": 587.0115547789449
+    },
+    {
+      "endpoint": "DELETE /api/product/{id}",
+      "data_size": 1000000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 4.936449928209186,
+      "cpu_ms": {
+        "app": 1.694809934300156,
+        "db": 0.5474506310223609,
+        "proxy": 0.12880347372315362
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 1.694809934300156,
+      "breaking_rps": 587.0115547789449
+    },
+    {
+      "endpoint": "DELETE /api/product/{id}",
+      "data_size": 1000000,
+      "from_size": 1000,
+      "growth_terms": false,
+      "latency_ms": 4.936449928209186,
+      "cpu_ms": {
+        "app": 1.694809934300156,
+        "db": 0.5474506310223609,
+        "proxy": 0.12880347372315362
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 1.694809934300156,
+      "breaking_rps": 587.0115547789449
+    },
+    {
+      "endpoint": "GET /api/product/{id}",
+      "data_size": 100000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 139.19049043195488,
+      "cpu_ms": {
+        "app": 106.87831312190288,
+        "db": 17.01955585595451,
+        "proxy": 13.00404052158285
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 106.87831312190288,
+      "breaking_rps": 6.03964176494488
+    },
+    {
+      "endpoint": "GET /api/product/{id}",
+      "data_size": 100000,
+      "from_size": 1000,
+      "growth_terms": false,
+      "latency_ms": 3.6576000275090337,
+      "cpu_ms": {
+        "app": 1.0687831312190288,
+        "db": 0.1701955585595451,
+        "proxy": 0.1300404052158285
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 1.0687831312190288,
+      "breaking_rps": 932.6243627251837
+    },
+    {
+      "endpoint": "GET /api/product/{id}",
+      "data_size": 1000000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 1371.307675926917,
+      "cpu_ms": {
+        "app": 1068.7831312190287,
+        "db": 170.1955585595451,
+        "proxy": 130.04040521582849
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 1068.7831312190287,
+      "breaking_rps": 0.0
+    },
+    {
+      "endpoint": "GET /api/product/{id}",
+      "data_size": 1000000,
+      "from_size": 1000,
+      "growth_terms": false,
+      "latency_ms": 3.6576000275090337,
+      "cpu_ms": {
+        "app": 1.0687831312190288,
+        "db": 0.1701955585595451,
+        "proxy": 0.1300404052158285
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 1.0687831312190288,
+      "breaking_rps": 932.6243627251837
+    },
+    {
+      "endpoint": "POST /api/product",
+      "data_size": 100000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 5.659350077621639,
+      "cpu_ms": {
+        "app": 1.8260839513343576,
+        "db": 0.6824938502069312,
+        "proxy": 0.14421650780318898
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 1.8260839513343576,
+      "breaking_rps": 544.5894156189873
+    },
+    {
+      "endpoint": "POST /api/product",
+      "data_size": 100000,
+      "from_size": 1000,
+      "growth_terms": false,
+      "latency_ms": 5.659350077621639,
+      "cpu_ms": {
+        "app": 1.8260839513343576,
+        "db": 0.6824938502069312,
+        "proxy": 0.14421650780318898
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 1.8260839513343576,
+      "breaking_rps": 544.5894156189873
+    },
+    {
+      "endpoint": "POST /api/product",
+      "data_size": 1000000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 5.659350077621639,
+      "cpu_ms": {
+        "app": 1.8260839513343576,
+        "db": 0.6824938502069312,
+        "proxy": 0.14421650780318898
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 1.8260839513343576,
+      "breaking_rps": 544.5894156189873
+    },
+    {
+      "endpoint": "POST /api/product",
+      "data_size": 1000000,
+      "from_size": 1000,
+      "growth_terms": false,
+      "latency_ms": 5.659350077621639,
+      "cpu_ms": {
+        "app": 1.8260839513343576,
+        "db": 0.6824938502069312,
+        "proxy": 0.14421650780318898
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 1.8260839513343576,
+      "breaking_rps": 544.5894156189873
+    },
+    {
+      "endpoint": "GET /api/product",
+      "data_size": 100000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 10590.713845118857,
+      "cpu_ms": {
+        "app": 10167.537611907854,
+        "db": 378.9647053762287,
+        "proxy": 85.1881829212197
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 10167.537611907854,
+      "breaking_rps": 0.0
+    },
+    {
+      "endpoint": "GET /api/product",
+      "data_size": 100000,
+      "from_size": 1000,
+      "growth_terms": false,
+      "latency_ms": 65.34024991560729,
+      "cpu_ms": {
+        "app": 101.67537611907854,
+        "db": 3.789647053762287,
+        "proxy": 0.8518818292121971
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 101.67537611907854,
+      "breaking_rps": 7.133566860063598
+    },
+    {
+      "endpoint": "GET /api/product",
+      "data_size": 1000000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 106275.92834696657,
+      "cpu_ms": {
+        "app": 101675.37611907853,
+        "db": 3789.647053762287,
+        "proxy": 851.8818292121971
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 101675.37611907853,
+      "breaking_rps": 0.0
+    },
+    {
+      "endpoint": "GET /api/product",
+      "data_size": 1000000,
+      "from_size": 1000,
+      "growth_terms": false,
+      "latency_ms": 65.34024991560729,
+      "cpu_ms": {
+        "app": 101.67537611907854,
+        "db": 3.789647053762287,
+        "proxy": 0.8518818292121971
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 101.67537611907854,
+      "breaking_rps": 7.133566860063598
+    },
+    {
+      "endpoint": "DELETE /api/sell/{id}",
+      "data_size": 100000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 4.929600050672889,
+      "cpu_ms": {
+        "app": 1.789876011644142,
+        "db": 0.5441158633660463,
+        "proxy": 0.1544622344062398
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 1.789876011644142,
+      "breaking_rps": 555.6737403438838
+    },
+    {
+      "endpoint": "DELETE /api/sell/{id}",
+      "data_size": 100000,
+      "from_size": 1000,
+      "growth_terms": false,
+      "latency_ms": 4.929600050672889,
+      "cpu_ms": {
+        "app": 1.789876011644142,
+        "db": 0.5441158633660463,
+        "proxy": 0.1544622344062398
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 1.789876011644142,
+      "breaking_rps": 555.6737403438838
+    },
+    {
+      "endpoint": "DELETE /api/sell/{id}",
+      "data_size": 1000000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 4.929600050672889,
+      "cpu_ms": {
+        "app": 1.789876011644142,
+        "db": 0.5441158633660463,
+        "proxy": 0.1544622344062398
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 1.789876011644142,
+      "breaking_rps": 555.6737403438838
+    },
+    {
+      "endpoint": "DELETE /api/sell/{id}",
+      "data_size": 1000000,
+      "from_size": 1000,
+      "growth_terms": false,
+      "latency_ms": 4.929600050672889,
+      "cpu_ms": {
+        "app": 1.789876011644142,
+        "db": 0.5441158633660463,
+        "proxy": 0.1544622344062398
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 1.789876011644142,
+      "breaking_rps": 555.6737403438838
+    },
+    {
+      "endpoint": "POST /api/sell",
+      "data_size": 100000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 5.496199941262603,
+      "cpu_ms": {
+        "app": 1.586495566001645,
+        "db": 0.6674639247927332,
+        "proxy": 0.15123126113864654
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 1.586495566001645,
+      "breaking_rps": 627.2888369859681
+    },
+    {
+      "endpoint": "POST /api/sell",
+      "data_size": 100000,
+      "from_size": 1000,
+      "growth_terms": false,
+      "latency_ms": 5.496199941262603,
+      "cpu_ms": {
+        "app": 1.586495566001645,
+        "db": 0.6674639247927332,
+        "proxy": 0.15123126113864654
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 1.586495566001645,
+      "breaking_rps": 627.2888369859681
+    },
+    {
+      "endpoint": "POST /api/sell",
+      "data_size": 1000000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 5.496199941262603,
+      "cpu_ms": {
+        "app": 1.586495566001645,
+        "db": 0.6674639247927332,
+        "proxy": 0.15123126113864654
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 1.586495566001645,
+      "breaking_rps": 627.2888369859681
+    },
+    {
+      "endpoint": "POST /api/sell",
+      "data_size": 1000000,
+      "from_size": 1000,
+      "growth_terms": false,
+      "latency_ms": 5.496199941262603,
+      "cpu_ms": {
+        "app": 1.586495566001645,
+        "db": 0.6674639247927332,
+        "proxy": 0.15123126113864654
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 1.586495566001645,
+      "breaking_rps": 627.2888369859681
+    }
+  ]
+}
