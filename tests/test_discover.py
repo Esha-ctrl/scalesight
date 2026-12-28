@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 import pytest
@@ -259,3 +260,25 @@ def test_loops_through_helpers_and_iteration_callbacks(edge):
         ("findMany", [], None),
         ("findMany", ["paid"], None),  # the loop's iterable runs once
     ]
+
+
+def pg_express_app(tmp_path: Path, server: str) -> Path:
+    (tmp_path / "package.json").write_text(json.dumps({"dependencies": {"express": "4.0.0", "pg": "8.0.0"}}))
+    (tmp_path / "server.js").write_text(server)
+    return tmp_path
+
+
+def test_express_created_by_calling_require_directly(tmp_path):
+    app = pg_express_app(
+        tmp_path,
+        "var app = require('express')();\napp.get('/todos', function (req, res) { res.json([]); });\n",
+    )
+    assert [(e.method, e.path) for e in discover(app).endpoints] == [("GET", "/todos")]
+
+
+def test_an_app_with_no_endpoints_in_its_own_code_is_unsupported(tmp_path):
+    app = pg_express_app(
+        tmp_path, "const wizard = require('sql-wizard');\nwizard.routes(require('express')());\n"
+    )
+    stack = discover(app).stack
+    assert not stack.supported and "no endpoints found" in stack.unsupported[-1]

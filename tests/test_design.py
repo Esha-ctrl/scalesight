@@ -119,6 +119,19 @@ def test_fetch_to_a_paid_host_in_a_retry_loop(tmp_path):
     assert (call.paid, call.retry, call.fallback, call.timeout) == (True, True, True, False)
 
 
+def test_a_call_inside_a_function_given_to_a_constructor(tmp_path):
+    endpoint = next_app(
+        tmp_path,
+        "export async function GET() {\n"
+        "  const data = await new Promise((resolve) => {\n"
+        '    fetch("https://example.com/a").then(resolve);\n'
+        "  });\n"
+        "  return Response.json(data);\n}\n",
+    )
+    (call,) = endpoint.external_calls
+    assert (call.retry, call.fallback) == (False, False)
+
+
 def test_an_app_function_named_fetch_is_not_an_outside_call(tmp_path):
     endpoint = next_app(
         tmp_path,

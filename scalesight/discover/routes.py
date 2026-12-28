@@ -247,11 +247,18 @@ def _handler(node: Node, path: Path, app_dir: Path) -> Found:
 
 
 def _is_factory(found: Found | None) -> bool:
-    return (
-        found is not None
-        and found[0].type == "call_expression"
-        and text(found[0].child_by_field_name("function")) in EXPRESS_FACTORIES
-    )
+    if found is None or found[0].type != "call_expression":
+        return False
+    function = found[0].child_by_field_name("function")
+    return text(function) in EXPRESS_FACTORIES or _requires_express(function)
+
+
+def _requires_express(node: Node) -> bool:
+    """`require("express")`, called straight away in `require("express")()`."""
+    if node.type != "call_expression" or text(node.child_by_field_name("function")) != "require":
+        return False
+    arguments = node.child_by_field_name("arguments").named_children
+    return bool(arguments) and unquote(arguments[0]) == "express"
 
 
 def _express_object(node: Node, path: Path, app_dir: Path) -> ExpressKey | None:

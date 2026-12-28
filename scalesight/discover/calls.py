@@ -127,8 +127,13 @@ def guards(node: Node, root: Node, path: Path, app_dir: Path) -> tuple[bool, boo
         elif current.type in LOOP_TYPES and fallback:
             retry = True
         elif child.type in FUNCTION_TYPES and current.type == "arguments":
-            callee = _root(current.parent.child_by_field_name("function"))
-            retry |= callee.type == "identifier" and package_of(text(callee), path, app_dir) in RETRY_PACKAGES
+            function = current.parent.child_by_field_name("function")  # None for `new Promise(...)`
+            callee = function and _root(function)
+            retry |= (
+                callee is not None
+                and callee.type == "identifier"
+                and package_of(text(callee), path, app_dir) in RETRY_PACKAGES
+            )
         child, current = current, current.parent
     return fallback, retry
 

@@ -81,3 +81,9 @@ problems: [...]            # the full labels of the variant
 - A patch changes nothing else, and adds no comment that says what was changed or why, so no reviewer is told where the problem is.
 
 `python scripts/01_prepare_benchmark.py` builds every variant that is not built yet, checks that each app has a licence note, a supported stack and labels for endpoints that exist, and lists any file that may hold a real secret.
+
+## Apps left out
+
+An app stays in `apps/` without a manifest when it cannot be checked fairly, so no script uses it.
+
+- `nextjs_sql_boilerplate`: its API routes are created at run time by the `sql-wizard` package, so none of its endpoint code is in the app. The only endpoint found is the catch-all that serves its pages.
