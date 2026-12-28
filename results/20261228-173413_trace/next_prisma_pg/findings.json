@@ -1,0 +1,255 @@
+[
+  {
+    "problem": "missing_index",
+    "endpoint": "ANY /api/post/draft",
+    "code_refs": [
+      {
+        "file": "src/utils/post/backend/index.ts",
+        "start_line": 37,
+        "end_line": 39
+      }
+    ],
+    "evidence": {
+      "table": "Post",
+      "columns": [
+        "published"
+      ],
+      "used_for": "filter",
+      "operation": "findMany",
+      "existing_keys": [
+        [
+          "id"
+        ]
+      ],
+      "trace": {
+        "scans": {
+          "1000": {
+            "seq_scan": true,
+            "index_scan": false,
+            "rows_removed_by_filter": 522.0
+          },
+          "100000": {
+            "seq_scan": true,
+            "index_scan": false,
+            "rows_removed_by_filter": 50211.0
+          },
+          "1000000": {
+            "seq_scan": true,
+            "index_scan": false,
+            "rows_removed_by_filter": 500062.0
+          }
+        }
+      }
+    },
+    "source": "code+trace",
+    "confidence": "confirmed",
+    "verifiable_by_load": true
+  },
+  {
+    "problem": "missing_index",
+    "endpoint": "ANY /api/post/published",
+    "code_refs": [
+      {
+        "file": "src/utils/post/backend/index.ts",
+        "start_line": 46,
+        "end_line": 48
+      }
+    ],
+    "evidence": {
+      "table": "Post",
+      "columns": [
+        "published"
+      ],
+      "used_for": "filter",
+      "operation": "findMany",
+      "existing_keys": [
+        [
+          "id"
+        ]
+      ],
+      "trace": {
+        "scans": {
+          "1000": {
+            "seq_scan": true,
+            "index_scan": false,
+            "rows_removed_by_filter": 3180.0
+          },
+          "100000": {
+            "seq_scan": true,
+            "index_scan": false,
+            "rows_removed_by_filter": 52491.0
+          },
+          "1000000": {
+            "seq_scan": true,
+            "index_scan": false,
+            "rows_removed_by_filter": 502640.0
+          }
+        }
+      }
+    },
+    "source": "code+trace",
+    "confidence": "confirmed",
+    "verifiable_by_load": true
+  },
+  {
+    "problem": "unbounded_query",
+    "endpoint": "ANY /api/post/draft",
+    "code_refs": [
+      {
+        "file": "src/utils/post/backend/index.ts",
+        "start_line": 37,
+        "end_line": 39
+      }
+    ],
+    "evidence": {
+      "table": "Post",
+      "operation": "findMany",
+      "filters": [
+        "published"
+      ],
+      "trace": {
+        "payload_bytes": {
+          "1000": 554168,
+          "100000": 14035586,
+          "1000000": 137609267
+        },
+        "failed_at_sizes": []
+      }
+    },
+    "source": "code+trace",
+    "confidence": "confirmed",
+    "verifiable_by_load": true
+  },
+  {
+    "problem": "unbounded_query",
+    "endpoint": "ANY /api/post/published",
+    "code_refs": [
+      {
+        "file": "src/utils/post/backend/index.ts",
+        "start_line": 46,
+        "end_line": 48
+      }
+    ],
+    "evidence": {
+      "table": "Post",
+      "operation": "findMany",
+      "filters": [
+        "published"
+      ],
+      "trace": {
+        "payload_bytes": {
+          "1000": 141135,
+          "100000": 13656536,
+          "1000000": 136699560
+        },
+        "failed_at_sizes": []
+      }
+    },
+    "source": "code+trace",
+    "confidence": "confirmed",
+    "verifiable_by_load": true
+  },
+  {
+    "problem": "over_fetching",
+    "endpoint": "ANY /api/post/draft",
+    "code_refs": [
+      {
+        "file": "src/utils/post/backend/index.ts",
+        "start_line": 37,
+        "end_line": 39
+      }
+    ],
+    "evidence": {
+      "table": "Post",
+      "columns": [
+        "content",
+        "createdAt",
+        "id",
+        "published",
+        "title",
+        "updatedAt"
+      ],
+      "operation": "findMany",
+      "includes_relations": false,
+      "trace": {
+        "sizes": {
+          "1000": {
+            "payload_bytes": 554168,
+            "rows": 3180,
+            "bytes_per_row": 174
+          },
+          "100000": {
+            "payload_bytes": 14035586,
+            "rows": 52491,
+            "bytes_per_row": 267
+          },
+          "1000000": {
+            "payload_bytes": 137609267,
+            "rows": 502640,
+            "bytes_per_row": 274
+          }
+        }
+      }
+    },
+    "source": "code+trace",
+    "confidence": "possible",
+    "verifiable_by_load": true
+  },
+  {
+    "problem": "over_fetching",
+    "endpoint": "ANY /api/post/published",
+    "code_refs": [
+      {
+        "file": "src/utils/post/backend/index.ts",
+        "start_line": 46,
+        "end_line": 48
+      }
+    ],
+    "evidence": {
+      "table": "Post",
+      "columns": [
+        "content",
+        "createdAt",
+        "id",
+        "published",
+        "title",
+        "updatedAt"
+      ],
+      "operation": "findMany",
+      "includes_relations": false,
+      "trace": {
+        "sizes": {
+          "1000": {
+            "payload_bytes": 141135,
+            "rows": 522,
+            "bytes_per_row": 270
+          },
+          "100000": {
+            "payload_bytes": 13656536,
+            "rows": 50211,
+            "bytes_per_row": 272
+          },
+          "1000000": {
+            "payload_bytes": 136699560,
+            "rows": 500062,
+            "bytes_per_row": 273
+          }
+        }
+      }
+    },
+    "source": "code+trace",
+    "confidence": "possible",
+    "verifiable_by_load": true
+  },
+  {
+    "problem": "no_backup",
+    "endpoint": "(whole app)",
+    "code_refs": [],
+    "evidence": {
+      "looked_for": "dump tools in scripts, compose files and CI; a managed database host"
+    },
+    "source": "code",
+    "confidence": "possible",
+    "verifiable_by_load": false
+  }
+]

@@ -1,0 +1,297 @@
+{
+  "stack": {
+    "frameworks": [
+      "Next.js"
+    ],
+    "data_access": [
+      "Prisma"
+    ],
+    "unsupported": [],
+    "supported": true
+  },
+  "endpoints": [
+    {
+      "method": "ANY",
+      "path": "/api/post/{id}",
+      "handler": {
+        "file": "src/pages/api/post/[id].ts",
+        "start_line": 4,
+        "end_line": 14
+      },
+      "queries": [
+        {
+          "library": "prisma",
+          "model": "Post",
+          "operation": "findUnique",
+          "args": [
+            "where"
+          ],
+          "filters": [
+            "id"
+          ],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": false,
+          "code_ref": {
+            "file": "src/utils/post/backend/index.ts",
+            "start_line": 28,
+            "end_line": 30
+          },
+          "loop": null
+        }
+      ],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    },
+    {
+      "method": "ANY",
+      "path": "/api/post/create",
+      "handler": {
+        "file": "src/pages/api/post/create.ts",
+        "start_line": 4,
+        "end_line": 10
+      },
+      "queries": [
+        {
+          "library": "prisma",
+          "model": "Post",
+          "operation": "create",
+          "args": [
+            "data"
+          ],
+          "filters": [],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": null,
+          "code_ref": {
+            "file": "src/utils/post/backend/index.ts",
+            "start_line": 7,
+            "end_line": 12
+          },
+          "loop": null
+        }
+      ],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    },
+    {
+      "method": "ANY",
+      "path": "/api/post/draft",
+      "handler": {
+        "file": "src/pages/api/post/draft.ts",
+        "start_line": 4,
+        "end_line": 8
+      },
+      "queries": [
+        {
+          "library": "prisma",
+          "model": "Post",
+          "operation": "findMany",
+          "args": [
+            "where"
+          ],
+          "filters": [
+            "published"
+          ],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": false,
+          "code_ref": {
+            "file": "src/utils/post/backend/index.ts",
+            "start_line": 37,
+            "end_line": 39
+          },
+          "loop": null
+        }
+      ],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    },
+    {
+      "method": "ANY",
+      "path": "/api/post/published",
+      "handler": {
+        "file": "src/pages/api/post/published.ts",
+        "start_line": 4,
+        "end_line": 11
+      },
+      "queries": [
+        {
+          "library": "prisma",
+          "model": "Post",
+          "operation": "findMany",
+          "args": [
+            "where"
+          ],
+          "filters": [
+            "published"
+          ],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": false,
+          "code_ref": {
+            "file": "src/utils/post/backend/index.ts",
+            "start_line": 46,
+            "end_line": 48
+          },
+          "loop": null
+        }
+      ],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    },
+    {
+      "method": "ANY",
+      "path": "/api/post/delete/{id}",
+      "handler": {
+        "file": "src/pages/api/post/delete/[id].ts",
+        "start_line": 4,
+        "end_line": 17
+      },
+      "queries": [
+        {
+          "library": "prisma",
+          "model": "Post",
+          "operation": "delete",
+          "args": [
+            "where"
+          ],
+          "filters": [
+            "id"
+          ],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": null,
+          "code_ref": {
+            "file": "src/utils/post/backend/index.ts",
+            "start_line": 19,
+            "end_line": 21
+          },
+          "loop": null
+        }
+      ],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    },
+    {
+      "method": "ANY",
+      "path": "/api/post/publish/{id}",
+      "handler": {
+        "file": "src/pages/api/post/publish/[id].ts",
+        "start_line": 4,
+        "end_line": 17
+      },
+      "queries": [
+        {
+          "library": "prisma",
+          "model": "Post",
+          "operation": "update",
+          "args": [
+            "where",
+            "data"
+          ],
+          "filters": [
+            "id"
+          ],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": null,
+          "code_ref": {
+            "file": "src/utils/post/backend/index.ts",
+            "start_line": 55,
+            "end_line": 58
+          },
+          "loop": null
+        }
+      ],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    }
+  ],
+  "database": {
+    "tables": [
+      {
+        "name": "Post",
+        "model": "Post",
+        "columns": [
+          {
+            "field": "content",
+            "name": "content",
+            "type": "String",
+            "nullable": true
+          },
+          {
+            "field": "createdAt",
+            "name": "createdAt",
+            "type": "DateTime",
+            "nullable": false
+          },
+          {
+            "field": "id",
+            "name": "id",
+            "type": "String",
+            "nullable": false
+          },
+          {
+            "field": "published",
+            "name": "published",
+            "type": "Boolean",
+            "nullable": false
+          },
+          {
+            "field": "title",
+            "name": "title",
+            "type": "String",
+            "nullable": false
+          },
+          {
+            "field": "updatedAt",
+            "name": "updatedAt",
+            "type": "DateTime",
+            "nullable": false
+          }
+        ],
+        "primary_key": [
+          "id"
+        ],
+        "indexes": [],
+        "foreign_keys": []
+      }
+    ]
+  },
+  "dependencies": [
+    "@cypress/code-coverage",
+    "@next/font",
+    "@prisma/client",
+    "@types/jest",
+    "@types/node",
+    "@types/react",
+    "@types/react-dom",
+    "@typescript-eslint/eslint-plugin",
+    "babel-plugin-istanbul",
+    "concurrently",
+    "eslint",
+    "eslint-config-next",
+    "istanbul-merge",
+    "jest",
+    "jest-mock-extended",
+    "local-cypress",
+    "next",
+    "nyc",
+    "prisma",
+    "react",
+    "react-dom",
+    "react-markdown",
+    "react-spinners",
+    "ts-jest",
+    "ts-node",
+    "typescript"
+  ],
+  "backup_hints": []
+}

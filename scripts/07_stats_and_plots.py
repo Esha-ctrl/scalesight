@@ -1,9 +1,11 @@
 """Score reviewers against the frozen labels: precision and recall, overall and per problem.
 
-    python scripts/07_stats_and_plots.py --code results/A_code --baseline results/B_baseline
+    python scripts/07_stats_and_plots.py --code results/A_code --trace results/C_trace \
+        --baseline results/B_baseline
 
-A ScaleSight run (--code, or a trace run) is scored twice: on every finding, and on the confirmed
-and likely ones only. A finding matches a label when both name the same problem and endpoint.
+Each ScaleSight run is scored twice: on every finding, and on the confirmed and likely ones only.
+A finding matches a label when both name the same problem and endpoint. Only apps that every given
+reviewer has a result for are scored, so the reviewers are compared on the same apps.
 Refuses to run unless the labels are frozen and unchanged. Writes results/<timestamp>_stats/detection.json.
 """
 
@@ -36,11 +38,10 @@ def found(folder: Path, file: str, keep=lambda finding: True) -> dict[str, set |
     return reported
 
 
-def score(reported: dict[str, set | None], labels: dict[str, set]) -> dict:
-    apps = {name: (keys, labels[name]) for name, keys in reported.items() if keys is not None}
+def score(reported: dict[str, set], labels: dict[str, set], common: set[str]) -> dict:
+    apps = {name: (reported[name], labels[name]) for name in sorted(common)}
     return {
         "apps_scored": sorted(apps),
-        "apps_missing": sorted(name for name, keys in reported.items() if keys is None),
         "overall": metrics.summary(apps),
         "per_problem": {
             p: metrics.summary(apps, p)
@@ -55,25 +56,29 @@ def main() -> None:
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    parser.add_argument("--code", type=Path, help="results folder of a code-only or trace run")
+    parser.add_argument("--code", type=Path, help="results folder of a code-only run")
+    parser.add_argument("--trace", type=Path, help="results folder of a trace run")
     parser.add_argument("--baseline", type=Path, help="results folder of an LLM-only baseline run")
     args = parser.parse_args()
     manifests = benchmark.every()
     benchmark.check_frozen(manifests)
     labels = {m.app: {(label.problem, label.endpoint) for label in m.problems} for m in manifests}
     reviewers = {}
-    if args.code:
-        reviewers["scalesight_all"] = found(args.code, "findings.json")
-        reviewers["scalesight_confident"] = found(
-            args.code, "findings.json", lambda f: f["confidence"] in CONFIDENT
-        )
+    for kind, folder in (("code", args.code), ("trace", args.trace)):
+        if folder:
+            reviewers[f"{kind}_all"] = found(folder, "findings.json")
+            reviewers[f"{kind}_confident"] = found(
+                folder, "findings.json", lambda f: f["confidence"] in CONFIDENT
+            )
     if args.baseline:
         reviewers["llm_only"] = found(args.baseline, "review.json")
-    results = {name: score(reported, labels) for name, reported in reviewers.items()}
+    common = {app for app in labels if all(r[app] is not None for r in reviewers.values())}
+    results = {name: score(reported, labels, common) for name, reported in reviewers.items()}
     out = ROOT / "results" / f"{datetime.now():%Y%m%d-%H%M%S}_stats"
     out.mkdir(parents=True)
     sources = {
         "code": str(args.code),
+        "trace": str(args.trace),
         "baseline": str(args.baseline),
         "labels_sha256": benchmark.labels_digest(manifests),
     }
@@ -84,12 +89,14 @@ def main() -> None:
     def show(value, ci):
         return "n/a" if value is None else f"{value:.2f} ({ci[0]:.2f}-{ci[1]:.2f})"
 
-    print(f"{sum(map(len, labels.values()))} labels in {len(labels)} apps -> {out}")
+    left_out = sorted(set(labels) - common)
+    print(f"{sum(len(labels[a]) for a in common)} labels in {len(common)} apps -> {out}")
+    if left_out:
+        print(f"left out, as some reviewer has no result for them: {left_out}")
     for name, result in results.items():
         o = result["overall"]
-        missing = f", no result for {result['apps_missing']}" if result["apps_missing"] else ""
         p, r = show(o["precision"], o["precision_95ci"]), show(o["recall"], o["recall_95ci"])
-        print(f"{name}: precision {p}, recall {r} [tp {o['tp']}, fp {o['fp']}, fn {o['fn']}]{missing}")
+        print(f"{name}: precision {p}, recall {r} [tp {o['tp']}, fp {o['fp']}, fn {o['fn']}]")
 
 
 if __name__ == "__main__":

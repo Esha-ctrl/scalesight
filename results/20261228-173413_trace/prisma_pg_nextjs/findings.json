@@ -1,0 +1,1057 @@
+[
+  {
+    "problem": "unbounded_query",
+    "endpoint": "PUT /api/brand/{id}",
+    "code_refs": [
+      {
+        "file": "pages/api/brand/[id].ts",
+        "start_line": 56,
+        "end_line": 56
+      }
+    ],
+    "evidence": {
+      "table": "Brand",
+      "operation": "findMany",
+      "filters": []
+    },
+    "source": "code",
+    "confidence": "likely",
+    "verifiable_by_load": true
+  },
+  {
+    "problem": "unbounded_query",
+    "endpoint": "PUT /api/brand/{id}",
+    "code_refs": [
+      {
+        "file": "pages/api/brand/[id].ts",
+        "start_line": 96,
+        "end_line": 96
+      }
+    ],
+    "evidence": {
+      "table": "Brand",
+      "operation": "findMany",
+      "filters": []
+    },
+    "source": "code",
+    "confidence": "likely",
+    "verifiable_by_load": true
+  },
+  {
+    "problem": "unbounded_query",
+    "endpoint": "GET /api/brand/{id}",
+    "code_refs": [
+      {
+        "file": "pages/api/brand/[id].ts",
+        "start_line": 96,
+        "end_line": 96
+      }
+    ],
+    "evidence": {
+      "table": "Brand",
+      "operation": "findMany",
+      "filters": [],
+      "trace": {
+        "payload_bytes": {
+          "1000": 2,
+          "100000": 2,
+          "1000000": 2
+        },
+        "failed_at_sizes": []
+      }
+    },
+    "source": "code+trace",
+    "confidence": "likely",
+    "verifiable_by_load": true
+  },
+  {
+    "problem": "unbounded_query",
+    "endpoint": "GET /api/brand",
+    "code_refs": [
+      {
+        "file": "pages/api/brand/index.ts",
+        "start_line": 23,
+        "end_line": 23
+      }
+    ],
+    "evidence": {
+      "table": "Brand",
+      "operation": "findMany",
+      "filters": [],
+      "trace": {
+        "payload_bytes": {
+          "1000": 189871,
+          "100000": 19468917,
+          "1000000": 196602236
+        },
+        "failed_at_sizes": []
+      }
+    },
+    "source": "code+trace",
+    "confidence": "confirmed",
+    "verifiable_by_load": true
+  },
+  {
+    "problem": "unbounded_query",
+    "endpoint": "PUT /api/category/{id}",
+    "code_refs": [
+      {
+        "file": "pages/api/category/[id].ts",
+        "start_line": 57,
+        "end_line": 57
+      }
+    ],
+    "evidence": {
+      "table": "Category",
+      "operation": "findMany",
+      "filters": []
+    },
+    "source": "code",
+    "confidence": "likely",
+    "verifiable_by_load": true
+  },
+  {
+    "problem": "unbounded_query",
+    "endpoint": "PUT /api/category/{id}",
+    "code_refs": [
+      {
+        "file": "pages/api/category/[id].ts",
+        "start_line": 96,
+        "end_line": 96
+      }
+    ],
+    "evidence": {
+      "table": "Category",
+      "operation": "findMany",
+      "filters": []
+    },
+    "source": "code",
+    "confidence": "likely",
+    "verifiable_by_load": true
+  },
+  {
+    "problem": "unbounded_query",
+    "endpoint": "GET /api/category/{id}",
+    "code_refs": [
+      {
+        "file": "pages/api/category/[id].ts",
+        "start_line": 96,
+        "end_line": 96
+      }
+    ],
+    "evidence": {
+      "table": "Category",
+      "operation": "findMany",
+      "filters": [],
+      "trace": {
+        "payload_bytes": {
+          "1000": 2,
+          "100000": 2,
+          "1000000": 2
+        },
+        "failed_at_sizes": []
+      }
+    },
+    "source": "code+trace",
+    "confidence": "likely",
+    "verifiable_by_load": true
+  },
+  {
+    "problem": "unbounded_query",
+    "endpoint": "GET /api/category",
+    "code_refs": [
+      {
+        "file": "pages/api/category/index.ts",
+        "start_line": 27,
+        "end_line": 27
+      }
+    ],
+    "evidence": {
+      "table": "Category",
+      "operation": "findMany",
+      "filters": [],
+      "trace": {
+        "payload_bytes": {
+          "1000": 189797,
+          "100000": 19453894
+        },
+        "failed_at_sizes": [
+          1000000
+        ]
+      }
+    },
+    "source": "code+trace",
+    "confidence": "confirmed",
+    "verifiable_by_load": true
+  },
+  {
+    "problem": "unbounded_query",
+    "endpoint": "PUT /api/login/{id}",
+    "code_refs": [
+      {
+        "file": "pages/api/login/[id].ts",
+        "start_line": 56,
+        "end_line": 56
+      }
+    ],
+    "evidence": {
+      "table": "User",
+      "operation": "findMany",
+      "filters": []
+    },
+    "source": "code",
+    "confidence": "likely",
+    "verifiable_by_load": true
+  },
+  {
+    "problem": "unbounded_query",
+    "endpoint": "PUT /api/product/{id}",
+    "code_refs": [
+      {
+        "file": "pages/api/product/[id].ts",
+        "start_line": 49,
+        "end_line": 49
+      }
+    ],
+    "evidence": {
+      "table": "Product",
+      "operation": "findMany",
+      "filters": []
+    },
+    "source": "code",
+    "confidence": "likely",
+    "verifiable_by_load": true
+  },
+  {
+    "problem": "unbounded_query",
+    "endpoint": "GET /api/product/{id}",
+    "code_refs": [
+      {
+        "file": "pages/api/product/[id].ts",
+        "start_line": 85,
+        "end_line": 85
+      }
+    ],
+    "evidence": {
+      "table": "Product",
+      "operation": "findMany",
+      "filters": [],
+      "trace": {
+        "payload_bytes": {
+          "1000": 2,
+          "100000": 2,
+          "1000000": 2
+        },
+        "failed_at_sizes": []
+      }
+    },
+    "source": "code+trace",
+    "confidence": "likely",
+    "verifiable_by_load": true
+  },
+  {
+    "problem": "unbounded_query",
+    "endpoint": "GET /api/product",
+    "code_refs": [
+      {
+        "file": "pages/api/product/index.ts",
+        "start_line": 28,
+        "end_line": 28
+      }
+    ],
+    "evidence": {
+      "table": "Product",
+      "operation": "findMany",
+      "filters": [],
+      "trace": {
+        "payload_bytes": {
+          "1000": 1000030,
+          "100000": 37091292
+        },
+        "failed_at_sizes": [
+          1000000
+        ]
+      }
+    },
+    "source": "code+trace",
+    "confidence": "confirmed",
+    "verifiable_by_load": true
+  },
+  {
+    "problem": "unbounded_query",
+    "endpoint": "PUT /api/sell/{id}",
+    "code_refs": [
+      {
+        "file": "pages/api/sell/[id].ts",
+        "start_line": 44,
+        "end_line": 44
+      }
+    ],
+    "evidence": {
+      "table": "Sell",
+      "operation": "findMany",
+      "filters": []
+    },
+    "source": "code",
+    "confidence": "likely",
+    "verifiable_by_load": true
+  },
+  {
+    "problem": "unbounded_query",
+    "endpoint": "GET /api/sell/{id}",
+    "code_refs": [
+      {
+        "file": "pages/api/sell/[id].ts",
+        "start_line": 78,
+        "end_line": 78
+      }
+    ],
+    "evidence": {
+      "table": "Sell",
+      "operation": "findMany",
+      "filters": []
+    },
+    "source": "code",
+    "confidence": "likely",
+    "verifiable_by_load": true
+  },
+  {
+    "problem": "unbounded_query",
+    "endpoint": "GET /api/sell",
+    "code_refs": [
+      {
+        "file": "pages/api/sell/index.ts",
+        "start_line": 29,
+        "end_line": 29
+      }
+    ],
+    "evidence": {
+      "table": "Sell",
+      "operation": "findMany",
+      "filters": []
+    },
+    "source": "code",
+    "confidence": "likely",
+    "verifiable_by_load": true
+  },
+  {
+    "problem": "unbounded_query",
+    "endpoint": "PUT /api/user/{id}",
+    "code_refs": [
+      {
+        "file": "pages/api/user/[id].ts",
+        "start_line": 55,
+        "end_line": 55
+      }
+    ],
+    "evidence": {
+      "table": "User",
+      "operation": "findMany",
+      "filters": []
+    },
+    "source": "code",
+    "confidence": "likely",
+    "verifiable_by_load": true
+  },
+  {
+    "problem": "unbounded_query",
+    "endpoint": "GET /api/user",
+    "code_refs": [
+      {
+        "file": "pages/api/user/index.ts",
+        "start_line": 62,
+        "end_line": 71
+      }
+    ],
+    "evidence": {
+      "table": "User",
+      "operation": "findMany",
+      "filters": []
+    },
+    "source": "code",
+    "confidence": "likely",
+    "verifiable_by_load": true
+  },
+  {
+    "problem": "over_fetching",
+    "endpoint": "PUT /api/brand/{id}",
+    "code_refs": [
+      {
+        "file": "pages/api/brand/[id].ts",
+        "start_line": 56,
+        "end_line": 56
+      }
+    ],
+    "evidence": {
+      "table": "Brand",
+      "columns": [
+        "id",
+        "name",
+        "image",
+        "createdAt",
+        "updatedAt"
+      ],
+      "operation": "findMany",
+      "includes_relations": false
+    },
+    "source": "code",
+    "confidence": "possible",
+    "verifiable_by_load": true
+  },
+  {
+    "problem": "over_fetching",
+    "endpoint": "PUT /api/brand/{id}",
+    "code_refs": [
+      {
+        "file": "pages/api/brand/[id].ts",
+        "start_line": 96,
+        "end_line": 96
+      }
+    ],
+    "evidence": {
+      "table": "Brand",
+      "columns": [
+        "id",
+        "name",
+        "image",
+        "createdAt",
+        "updatedAt"
+      ],
+      "operation": "findMany",
+      "includes_relations": false
+    },
+    "source": "code",
+    "confidence": "possible",
+    "verifiable_by_load": true
+  },
+  {
+    "problem": "over_fetching",
+    "endpoint": "GET /api/brand/{id}",
+    "code_refs": [
+      {
+        "file": "pages/api/brand/[id].ts",
+        "start_line": 96,
+        "end_line": 96
+      }
+    ],
+    "evidence": {
+      "table": "Brand",
+      "columns": [
+        "id",
+        "name",
+        "image",
+        "createdAt",
+        "updatedAt"
+      ],
+      "operation": "findMany",
+      "includes_relations": false,
+      "trace": {
+        "sizes": {
+          "1000": {
+            "payload_bytes": 2,
+            "rows": 0,
+            "bytes_per_row": null
+          },
+          "100000": {
+            "payload_bytes": 2,
+            "rows": 0,
+            "bytes_per_row": null
+          },
+          "1000000": {
+            "payload_bytes": 2,
+            "rows": 0,
+            "bytes_per_row": null
+          }
+        }
+      }
+    },
+    "source": "code+trace",
+    "confidence": "possible",
+    "verifiable_by_load": true
+  },
+  {
+    "problem": "over_fetching",
+    "endpoint": "GET /api/brand",
+    "code_refs": [
+      {
+        "file": "pages/api/brand/index.ts",
+        "start_line": 23,
+        "end_line": 23
+      }
+    ],
+    "evidence": {
+      "table": "Brand",
+      "columns": [
+        "id",
+        "name",
+        "image",
+        "createdAt",
+        "updatedAt"
+      ],
+      "operation": "findMany",
+      "includes_relations": false,
+      "trace": {
+        "sizes": {
+          "1000": {
+            "payload_bytes": 189871,
+            "rows": 1001,
+            "bytes_per_row": 190
+          },
+          "100000": {
+            "payload_bytes": 19468917,
+            "rows": 100001,
+            "bytes_per_row": 195
+          },
+          "1000000": {
+            "payload_bytes": 196602236,
+            "rows": 1000001,
+            "bytes_per_row": 197
+          }
+        }
+      }
+    },
+    "source": "code+trace",
+    "confidence": "possible",
+    "verifiable_by_load": true
+  },
+  {
+    "problem": "over_fetching",
+    "endpoint": "PUT /api/category/{id}",
+    "code_refs": [
+      {
+        "file": "pages/api/category/[id].ts",
+        "start_line": 57,
+        "end_line": 57
+      }
+    ],
+    "evidence": {
+      "table": "Category",
+      "columns": [
+        "id",
+        "name",
+        "image",
+        "createdAt",
+        "updatedAt"
+      ],
+      "operation": "findMany",
+      "includes_relations": false
+    },
+    "source": "code",
+    "confidence": "possible",
+    "verifiable_by_load": true
+  },
+  {
+    "problem": "over_fetching",
+    "endpoint": "PUT /api/category/{id}",
+    "code_refs": [
+      {
+        "file": "pages/api/category/[id].ts",
+        "start_line": 96,
+        "end_line": 96
+      }
+    ],
+    "evidence": {
+      "table": "Category",
+      "columns": [
+        "id",
+        "name",
+        "image",
+        "createdAt",
+        "updatedAt"
+      ],
+      "operation": "findMany",
+      "includes_relations": false
+    },
+    "source": "code",
+    "confidence": "possible",
+    "verifiable_by_load": true
+  },
+  {
+    "problem": "over_fetching",
+    "endpoint": "GET /api/category/{id}",
+    "code_refs": [
+      {
+        "file": "pages/api/category/[id].ts",
+        "start_line": 96,
+        "end_line": 96
+      }
+    ],
+    "evidence": {
+      "table": "Category",
+      "columns": [
+        "id",
+        "name",
+        "image",
+        "createdAt",
+        "updatedAt"
+      ],
+      "operation": "findMany",
+      "includes_relations": false,
+      "trace": {
+        "sizes": {
+          "1000": {
+            "payload_bytes": 2,
+            "rows": 0,
+            "bytes_per_row": null
+          },
+          "100000": {
+            "payload_bytes": 2,
+            "rows": 0,
+            "bytes_per_row": null
+          },
+          "1000000": {
+            "payload_bytes": 2,
+            "rows": 0,
+            "bytes_per_row": null
+          }
+        }
+      }
+    },
+    "source": "code+trace",
+    "confidence": "possible",
+    "verifiable_by_load": true
+  },
+  {
+    "problem": "over_fetching",
+    "endpoint": "GET /api/category",
+    "code_refs": [
+      {
+        "file": "pages/api/category/index.ts",
+        "start_line": 27,
+        "end_line": 27
+      }
+    ],
+    "evidence": {
+      "table": "Category",
+      "columns": [
+        "id",
+        "name",
+        "image",
+        "createdAt",
+        "updatedAt"
+      ],
+      "operation": "findMany",
+      "includes_relations": false,
+      "trace": {
+        "sizes": {
+          "1000": {
+            "payload_bytes": 189797,
+            "rows": 1001,
+            "bytes_per_row": 190
+          },
+          "100000": {
+            "payload_bytes": 19453894,
+            "rows": 100001,
+            "bytes_per_row": 195
+          }
+        }
+      }
+    },
+    "source": "code+trace",
+    "confidence": "possible",
+    "verifiable_by_load": true
+  },
+  {
+    "problem": "over_fetching",
+    "endpoint": "PUT /api/login/{id}",
+    "code_refs": [
+      {
+        "file": "pages/api/login/[id].ts",
+        "start_line": 56,
+        "end_line": 56
+      }
+    ],
+    "evidence": {
+      "table": "User",
+      "columns": [
+        "id",
+        "password",
+        "phone",
+        "name",
+        "surname",
+        "email",
+        "email_verified",
+        "image",
+        "created_at",
+        "updated_at"
+      ],
+      "operation": "findMany",
+      "includes_relations": false
+    },
+    "source": "code",
+    "confidence": "possible",
+    "verifiable_by_load": true
+  },
+  {
+    "problem": "over_fetching",
+    "endpoint": "PUT /api/product/{id}",
+    "code_refs": [
+      {
+        "file": "pages/api/product/[id].ts",
+        "start_line": 49,
+        "end_line": 49
+      }
+    ],
+    "evidence": {
+      "table": "Product",
+      "columns": [
+        "id",
+        "image",
+        "title",
+        "description",
+        "quantity",
+        "price",
+        "authenticity",
+        "returnPolicy",
+        "warranty",
+        "createdAt",
+        "updatedAt"
+      ],
+      "operation": "findMany",
+      "includes_relations": false
+    },
+    "source": "code",
+    "confidence": "possible",
+    "verifiable_by_load": true
+  },
+  {
+    "problem": "over_fetching",
+    "endpoint": "GET /api/product/{id}",
+    "code_refs": [
+      {
+        "file": "pages/api/product/[id].ts",
+        "start_line": 85,
+        "end_line": 85
+      }
+    ],
+    "evidence": {
+      "table": "Product",
+      "columns": [
+        "id",
+        "image",
+        "title",
+        "description",
+        "quantity",
+        "price",
+        "authenticity",
+        "returnPolicy",
+        "warranty",
+        "createdAt",
+        "updatedAt"
+      ],
+      "operation": "findMany",
+      "includes_relations": false,
+      "trace": {
+        "sizes": {
+          "1000": {
+            "payload_bytes": 2,
+            "rows": 0,
+            "bytes_per_row": null
+          },
+          "100000": {
+            "payload_bytes": 2,
+            "rows": 0,
+            "bytes_per_row": null
+          },
+          "1000000": {
+            "payload_bytes": 2,
+            "rows": 0,
+            "bytes_per_row": null
+          }
+        }
+      }
+    },
+    "source": "code+trace",
+    "confidence": "possible",
+    "verifiable_by_load": true
+  },
+  {
+    "problem": "over_fetching",
+    "endpoint": "GET /api/product",
+    "code_refs": [
+      {
+        "file": "pages/api/product/index.ts",
+        "start_line": 28,
+        "end_line": 28
+      }
+    ],
+    "evidence": {
+      "table": "Product",
+      "columns": [
+        "id",
+        "image",
+        "title",
+        "description",
+        "quantity",
+        "price",
+        "authenticity",
+        "returnPolicy",
+        "warranty",
+        "createdAt",
+        "updatedAt"
+      ],
+      "operation": "findMany",
+      "includes_relations": false,
+      "trace": {
+        "sizes": {
+          "1000": {
+            "payload_bytes": 1000030,
+            "rows": 3702,
+            "bytes_per_row": 270
+          },
+          "100000": {
+            "payload_bytes": 37091292,
+            "rows": 102702,
+            "bytes_per_row": 361
+          }
+        }
+      }
+    },
+    "source": "code+trace",
+    "confidence": "possible",
+    "verifiable_by_load": true
+  },
+  {
+    "problem": "over_fetching",
+    "endpoint": "PUT /api/sell/{id}",
+    "code_refs": [
+      {
+        "file": "pages/api/sell/[id].ts",
+        "start_line": 44,
+        "end_line": 44
+      }
+    ],
+    "evidence": {
+      "table": "Sell",
+      "columns": [
+        "id",
+        "userId",
+        "address",
+        "price",
+        "status",
+        "sold",
+        "createdAt",
+        "updatedAt"
+      ],
+      "operation": "findMany",
+      "includes_relations": false
+    },
+    "source": "code",
+    "confidence": "possible",
+    "verifiable_by_load": true
+  },
+  {
+    "problem": "over_fetching",
+    "endpoint": "GET /api/sell/{id}",
+    "code_refs": [
+      {
+        "file": "pages/api/sell/[id].ts",
+        "start_line": 78,
+        "end_line": 78
+      }
+    ],
+    "evidence": {
+      "table": "Sell",
+      "columns": [
+        "id",
+        "userId",
+        "address",
+        "price",
+        "status",
+        "sold",
+        "createdAt",
+        "updatedAt"
+      ],
+      "operation": "findMany",
+      "includes_relations": false
+    },
+    "source": "code",
+    "confidence": "possible",
+    "verifiable_by_load": true
+  },
+  {
+    "problem": "over_fetching",
+    "endpoint": "GET /api/sell",
+    "code_refs": [
+      {
+        "file": "pages/api/sell/index.ts",
+        "start_line": 29,
+        "end_line": 29
+      }
+    ],
+    "evidence": {
+      "table": "Sell",
+      "columns": [
+        "id",
+        "userId",
+        "address",
+        "price",
+        "status",
+        "sold",
+        "createdAt",
+        "updatedAt"
+      ],
+      "operation": "findMany",
+      "includes_relations": false
+    },
+    "source": "code",
+    "confidence": "possible",
+    "verifiable_by_load": true
+  },
+  {
+    "problem": "over_fetching",
+    "endpoint": "PUT /api/user/{id}",
+    "code_refs": [
+      {
+        "file": "pages/api/user/[id].ts",
+        "start_line": 55,
+        "end_line": 55
+      }
+    ],
+    "evidence": {
+      "table": "User",
+      "columns": [
+        "id",
+        "password",
+        "phone",
+        "name",
+        "surname",
+        "email",
+        "email_verified",
+        "image",
+        "created_at",
+        "updated_at"
+      ],
+      "operation": "findMany",
+      "includes_relations": false
+    },
+    "source": "code",
+    "confidence": "possible",
+    "verifiable_by_load": true
+  },
+  {
+    "problem": "no_cache",
+    "endpoint": "GET /api/brand",
+    "code_refs": [
+      {
+        "file": "pages/api/brand/index.ts",
+        "start_line": 23,
+        "end_line": 23
+      }
+    ],
+    "evidence": {
+      "reads": [
+        "findMany Brand"
+      ],
+      "trace": {
+        "db_ms": {
+          "1000": 0.54,
+          "100000": 58.73,
+          "1000000": 497.59
+        }
+      }
+    },
+    "source": "code+trace",
+    "confidence": "confirmed",
+    "verifiable_by_load": true
+  },
+  {
+    "problem": "no_cache",
+    "endpoint": "GET /api/category",
+    "code_refs": [
+      {
+        "file": "pages/api/category/index.ts",
+        "start_line": 27,
+        "end_line": 27
+      }
+    ],
+    "evidence": {
+      "reads": [
+        "findMany Category"
+      ],
+      "trace": {
+        "db_ms": {
+          "1000": 0.38,
+          "100000": 51.99
+        }
+      }
+    },
+    "source": "code+trace",
+    "confidence": "confirmed",
+    "verifiable_by_load": true
+  },
+  {
+    "problem": "no_cache",
+    "endpoint": "GET /api/product",
+    "code_refs": [
+      {
+        "file": "pages/api/product/index.ts",
+        "start_line": 28,
+        "end_line": 28
+      }
+    ],
+    "evidence": {
+      "reads": [
+        "findMany Product"
+      ],
+      "trace": {
+        "db_ms": {
+          "1000": 5.06,
+          "100000": 125.31
+        }
+      }
+    },
+    "source": "code+trace",
+    "confidence": "confirmed",
+    "verifiable_by_load": true
+  },
+  {
+    "problem": "no_cache",
+    "endpoint": "GET /api/sell",
+    "code_refs": [
+      {
+        "file": "pages/api/sell/index.ts",
+        "start_line": 29,
+        "end_line": 29
+      }
+    ],
+    "evidence": {
+      "reads": [
+        "findMany Sell"
+      ]
+    },
+    "source": "code",
+    "confidence": "possible",
+    "verifiable_by_load": true
+  },
+  {
+    "problem": "no_cache",
+    "endpoint": "GET /api/user",
+    "code_refs": [
+      {
+        "file": "pages/api/user/index.ts",
+        "start_line": 62,
+        "end_line": 71
+      }
+    ],
+    "evidence": {
+      "reads": [
+        "findMany User"
+      ]
+    },
+    "source": "code",
+    "confidence": "possible",
+    "verifiable_by_load": true
+  },
+  {
+    "problem": "no_backup",
+    "endpoint": "(whole app)",
+    "code_refs": [],
+    "evidence": {
+      "looked_for": "dump tools in scripts, compose files and CI; a managed database host"
+    },
+    "source": "code",
+    "confidence": "possible",
+    "verifiable_by_load": false
+  }
+]

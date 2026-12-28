@@ -1,0 +1,404 @@
+{
+  "sizes": [
+    1000,
+    100000,
+    1000000
+  ],
+  "skipped": [],
+  "traces": [
+    {
+      "endpoint": "GET /healthcheck",
+      "data_size": 1000,
+      "url": "/healthcheck",
+      "status": 200,
+      "latency_ms": 18.880899995565414,
+      "payload_bytes": 2,
+      "connections_opened": 0,
+      "queries": [],
+      "plans": [],
+      "app_restarts": 0,
+      "service": {
+        "samples": 100,
+        "median_latency_ms": 2.442950033582747,
+        "cpu_ms": {
+          "app": 0.7801300000000001,
+          "db": 0.00211,
+          "proxy": 1.06712
+        },
+        "load": {
+          "offered_rps": 100,
+          "achieved_rps": 103.8,
+          "p95_ms": 44.0,
+          "error_rate": 0.0,
+          "cpu_ms": {
+            "app": 0.1598278735393091,
+            "db": 0.0008446629085534985,
+            "proxy": 0.10613820206079237
+          },
+          "idle_cpu_ms_per_s": {
+            "app": 6.445287540046374,
+            "db": 0.37320287540574615,
+            "proxy": 1.9428913738351579
+          }
+        }
+      }
+    },
+    {
+      "endpoint": "GET /",
+      "data_size": 1000,
+      "url": "/",
+      "status": 200,
+      "latency_ms": 13.906299835070968,
+      "payload_bytes": 146652,
+      "connections_opened": 1,
+      "queries": [
+        {
+          "sql": "SELECT * FROM todos",
+          "calls": 1,
+          "total_ms": 0.431718,
+          "rows": 1000
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT * FROM todos",
+          "duration_ms": 0.432,
+          "shared_hit_blocks": 24,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Seq Scan",
+              "relation": "todos",
+              "index": null,
+              "filter": null,
+              "actual_rows": 1000.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": {
+        "samples": 100,
+        "median_latency_ms": 11.199250118806958,
+        "cpu_ms": {
+          "app": 6.12732,
+          "db": 3.8525599999999995,
+          "proxy": 1.4052699999999998
+        },
+        "load": {
+          "offered_rps": 65,
+          "achieved_rps": 65.0,
+          "p95_ms": 130.0,
+          "error_rate": 1.0,
+          "cpu_ms": {
+            "app": 1.3072460174731007,
+            "db": 2.7526833877062256,
+            "proxy": 0.1740034188034188
+          },
+          "idle_cpu_ms_per_s": {
+            "app": 0.018969648562183906,
+            "db": 3.82308306706919,
+            "proxy": 0.0
+          }
+        }
+      }
+    },
+    {
+      "endpoint": "GET /{id}",
+      "data_size": 1000,
+      "url": "/1",
+      "status": 500,
+      "latency_ms": 7.629700005054474,
+      "payload_bytes": 23,
+      "connections_opened": 1,
+      "queries": [],
+      "plans": [],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "POST /",
+      "data_size": 1000,
+      "url": "/",
+      "status": 500,
+      "latency_ms": 8.7353999260813,
+      "payload_bytes": 23,
+      "connections_opened": 1,
+      "queries": [],
+      "plans": [],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "PATCH /{id}",
+      "data_size": 1000,
+      "url": "/1",
+      "status": 500,
+      "latency_ms": 7.771699922159314,
+      "payload_bytes": 23,
+      "connections_opened": 1,
+      "queries": [],
+      "plans": [],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "DELETE /",
+      "data_size": 1000,
+      "url": "/",
+      "status": 500,
+      "latency_ms": 7.59910000488162,
+      "payload_bytes": 23,
+      "connections_opened": 1,
+      "queries": [],
+      "plans": [],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "DELETE /{id}",
+      "data_size": 1000,
+      "url": "/1",
+      "status": 500,
+      "latency_ms": 7.300900062546134,
+      "payload_bytes": 23,
+      "connections_opened": 1,
+      "queries": [],
+      "plans": [],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "GET /healthcheck",
+      "data_size": 100000,
+      "url": "/healthcheck",
+      "status": 200,
+      "latency_ms": 3.0813999474048615,
+      "payload_bytes": 2,
+      "connections_opened": 0,
+      "queries": [],
+      "plans": [],
+      "app_restarts": 0,
+      "service": {
+        "samples": 100,
+        "median_latency_ms": 2.3813500301912427,
+        "cpu_ms": {
+          "app": 0.54977,
+          "db": 0.00043999999999999996,
+          "proxy": 0.90539
+        },
+        "load": {
+          "offered_rps": 100,
+          "achieved_rps": 103.45,
+          "p95_ms": 44.0,
+          "error_rate": 0.0,
+          "cpu_ms": {
+            "app": 0.2765486379704175,
+            "db": 0.0,
+            "proxy": 0.11759563219296344
+          },
+          "idle_cpu_ms_per_s": {
+            "app": 0.018343136277614563,
+            "db": 1.840494467159348,
+            "proxy": 0.0
+          }
+        }
+      }
+    },
+    {
+      "endpoint": "GET /",
+      "data_size": 100000,
+      "url": "/",
+      "status": 500,
+      "latency_ms": 7.280699908733368,
+      "payload_bytes": 23,
+      "connections_opened": 1,
+      "queries": [],
+      "plans": [],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "GET /{id}",
+      "data_size": 100000,
+      "url": "/1",
+      "status": 500,
+      "latency_ms": 9.375100024044514,
+      "payload_bytes": 23,
+      "connections_opened": 1,
+      "queries": [],
+      "plans": [],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "POST /",
+      "data_size": 100000,
+      "url": "/",
+      "status": 500,
+      "latency_ms": 8.313799975439906,
+      "payload_bytes": 23,
+      "connections_opened": 1,
+      "queries": [],
+      "plans": [],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "PATCH /{id}",
+      "data_size": 100000,
+      "url": "/1",
+      "status": 500,
+      "latency_ms": 7.9907001927495,
+      "payload_bytes": 23,
+      "connections_opened": 1,
+      "queries": [],
+      "plans": [],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "DELETE /",
+      "data_size": 100000,
+      "url": "/",
+      "status": 500,
+      "latency_ms": 7.7512001153081656,
+      "payload_bytes": 23,
+      "connections_opened": 1,
+      "queries": [],
+      "plans": [],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "DELETE /{id}",
+      "data_size": 100000,
+      "url": "/1",
+      "status": 500,
+      "latency_ms": 7.8318000305444,
+      "payload_bytes": 23,
+      "connections_opened": 1,
+      "queries": [],
+      "plans": [],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "GET /healthcheck",
+      "data_size": 1000000,
+      "url": "/healthcheck",
+      "status": 200,
+      "latency_ms": 2.931200200691819,
+      "payload_bytes": 2,
+      "connections_opened": 0,
+      "queries": [],
+      "plans": [],
+      "app_restarts": 0,
+      "service": {
+        "samples": 100,
+        "median_latency_ms": 2.433850080706179,
+        "cpu_ms": {
+          "app": 0.60452,
+          "db": 0.00929,
+          "proxy": 0.9197299999999999
+        },
+        "load": {
+          "offered_rps": 100,
+          "achieved_rps": 100.0,
+          "p95_ms": 48.0,
+          "error_rate": 0.0,
+          "cpu_ms": {
+            "app": 0.24449293710246786,
+            "db": 0.002837554649677841,
+            "proxy": 0.11718092053811612
+          },
+          "idle_cpu_ms_per_s": {
+            "app": 0.020169745382133432,
+            "db": 2.775436844761291,
+            "proxy": 0.0
+          }
+        }
+      }
+    },
+    {
+      "endpoint": "GET /",
+      "data_size": 1000000,
+      "url": "/",
+      "status": 500,
+      "latency_ms": 9.016900090500712,
+      "payload_bytes": 23,
+      "connections_opened": 1,
+      "queries": [],
+      "plans": [],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "GET /{id}",
+      "data_size": 1000000,
+      "url": "/1",
+      "status": 500,
+      "latency_ms": 7.756500039249659,
+      "payload_bytes": 23,
+      "connections_opened": 1,
+      "queries": [],
+      "plans": [],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "POST /",
+      "data_size": 1000000,
+      "url": "/",
+      "status": 500,
+      "latency_ms": 8.591599995270371,
+      "payload_bytes": 23,
+      "connections_opened": 1,
+      "queries": [],
+      "plans": [],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "PATCH /{id}",
+      "data_size": 1000000,
+      "url": "/1",
+      "status": 500,
+      "latency_ms": 7.808200083673,
+      "payload_bytes": 23,
+      "connections_opened": 1,
+      "queries": [],
+      "plans": [],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "DELETE /",
+      "data_size": 1000000,
+      "url": "/",
+      "status": 500,
+      "latency_ms": 8.441400015726686,
+      "payload_bytes": 23,
+      "connections_opened": 1,
+      "queries": [],
+      "plans": [],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "DELETE /{id}",
+      "data_size": 1000000,
+      "url": "/1",
+      "status": 500,
+      "latency_ms": 7.849999936297536,
+      "payload_bytes": 23,
+      "connections_opened": 1,
+      "queries": [],
+      "plans": [],
+      "app_restarts": 0,
+      "service": null
+    }
+  ]
+}

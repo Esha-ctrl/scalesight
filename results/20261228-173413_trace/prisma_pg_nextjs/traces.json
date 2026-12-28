@@ -1,0 +1,3445 @@
+{
+  "sizes": [
+    1000,
+    100000,
+    1000000
+  ],
+  "skipped": [
+    "PUT /api/brand/{id}: changes data and the manifest gives no request for it",
+    "DELETE /api/brand/{id}: changes data and the manifest gives no request for it",
+    "PUT /api/category/{id}: changes data and the manifest gives no request for it",
+    "DELETE /api/category/{id}: changes data and the manifest gives no request for it",
+    "PUT /api/login/{id}: changes data and the manifest gives no request for it",
+    "DELETE /api/login/{id}: changes data and the manifest gives no request for it",
+    "POST /api/login: changes data and the manifest gives no request for it",
+    "DELETE /api/user/{id}: changes data and the manifest gives no request for it"
+  ],
+  "traces": [
+    {
+      "endpoint": "ANY /api",
+      "data_size": 1000,
+      "url": "/api",
+      "status": 403,
+      "latency_ms": 4.501800052821636,
+      "payload_bytes": 14,
+      "connections_opened": 0,
+      "queries": [],
+      "plans": [],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "GET /api/brand/{id}",
+      "data_size": 1000,
+      "url": "/api/brand/1",
+      "status": 200,
+      "latency_ms": 7.9367998987436295,
+      "payload_bytes": 2,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "SELECT \"public\".\"Brand\".\"id\", \"public\".\"Brand\".\"name\", \"public\".\"Brand\".\"image\", \"public\".\"Brand\".\"createdAt\", \"public\".\"Brand\".\"updatedAt\" FROM \"public\".\"Brand\" WHERE \"public\".\"Brand\".\"name\" = $1 OFFSET $2",
+          "calls": 1,
+          "total_ms": 0.015338000000000001,
+          "rows": 0
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT \"public\".\"Brand\".\"id\", \"public\".\"Brand\".\"name\", \"public\".\"Brand\".\"image\", \"public\".\"Brand\".\"createdAt\", \"public\".\"Brand\".\"updatedAt\" FROM \"public\".\"Brand\" WHERE \"public\".\"Brand\".\"name\" = $1 OFFSET $2",
+          "duration_ms": 0.015,
+          "shared_hit_blocks": 2,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Index Scan",
+              "relation": "Brand",
+              "index": "Brand_name_key",
+              "filter": "(name = '1'::text)",
+              "actual_rows": 0.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": {
+        "samples": 100,
+        "median_latency_ms": 4.579099942930043,
+        "cpu_ms": {
+          "app": 2.8745999999999996,
+          "db": 0.24858,
+          "proxy": 1.30722
+        },
+        "load": {
+          "offered_rps": 100,
+          "achieved_rps": 100.0,
+          "p95_ms": 89.0,
+          "error_rate": 0.0,
+          "cpu_ms": {
+            "app": 1.12108205292088,
+            "db": 0.1784860659639881,
+            "proxy": 0.11921744053131943
+          },
+          "idle_cpu_ms_per_s": {
+            "app": 3.7845232151279635,
+            "db": 0.27348976534841146,
+            "proxy": 2.1544682975256206
+          }
+        }
+      }
+    },
+    {
+      "endpoint": "POST /api/brand",
+      "data_size": 1000,
+      "url": "/api/brand",
+      "status": 500,
+      "latency_ms": 19.922500010579824,
+      "payload_bytes": 21,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "BEGIN",
+          "calls": 1,
+          "total_ms": 0.000878,
+          "rows": 0
+        },
+        {
+          "sql": "ROLLBACK",
+          "calls": 1,
+          "total_ms": 0.000783,
+          "rows": 0
+        }
+      ],
+      "plans": [],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "GET /api/brand",
+      "data_size": 1000,
+      "url": "/api/brand",
+      "status": 200,
+      "latency_ms": 14.967999886721373,
+      "payload_bytes": 189871,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "SELECT \"public\".\"Brand\".\"id\", \"public\".\"Brand\".\"name\", \"public\".\"Brand\".\"image\", \"public\".\"Brand\".\"createdAt\", \"public\".\"Brand\".\"updatedAt\" FROM \"public\".\"Brand\" WHERE 1=1 OFFSET $1",
+          "calls": 1,
+          "total_ms": 0.5411809999999999,
+          "rows": 1001
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT \"public\".\"Brand\".\"id\", \"public\".\"Brand\".\"name\", \"public\".\"Brand\".\"image\", \"public\".\"Brand\".\"createdAt\", \"public\".\"Brand\".\"updatedAt\" FROM \"public\".\"Brand\" WHERE 1=1 OFFSET $1",
+          "duration_ms": 0.541,
+          "shared_hit_blocks": 18,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Seq Scan",
+              "relation": "Brand",
+              "index": null,
+              "filter": null,
+              "actual_rows": 1001.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": {
+        "samples": 100,
+        "median_latency_ms": 15.045799897052348,
+        "cpu_ms": {
+          "app": 11.454749999999999,
+          "db": 0.8157,
+          "proxy": 1.55555
+        },
+        "load": {
+          "offered_rps": 34,
+          "achieved_rps": 34.0,
+          "p95_ms": 680.0,
+          "error_rate": 0.0,
+          "cpu_ms": {
+            "app": 20.24007803890759,
+            "db": 0.9881213568474907,
+            "proxy": 0.38837003508382945
+          },
+          "idle_cpu_ms_per_s": {
+            "app": 0.05251597444057229,
+            "db": 0.39087460063657886,
+            "proxy": 0.0
+          }
+        }
+      }
+    },
+    {
+      "endpoint": "GET /api/category/{id}",
+      "data_size": 1000,
+      "url": "/api/category/1",
+      "status": 200,
+      "latency_ms": 5.9275999665260315,
+      "payload_bytes": 2,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "SELECT \"public\".\"Category\".\"id\", \"public\".\"Category\".\"name\", \"public\".\"Category\".\"image\", \"public\".\"Category\".\"createdAt\", \"public\".\"Category\".\"updatedAt\" FROM \"public\".\"Category\" WHERE \"public\".\"Category\".\"name\" = $1 OFFSET $2",
+          "calls": 1,
+          "total_ms": 0.019128,
+          "rows": 0
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT \"public\".\"Category\".\"id\", \"public\".\"Category\".\"name\", \"public\".\"Category\".\"image\", \"public\".\"Category\".\"createdAt\", \"public\".\"Category\".\"updatedAt\" FROM \"public\".\"Category\" WHERE \"public\".\"Category\".\"name\" = $1 OFFSET $2",
+          "duration_ms": 0.019,
+          "shared_hit_blocks": 2,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Index Scan",
+              "relation": "Category",
+              "index": "Category_name_key",
+              "filter": "(name = '1'::text)",
+              "actual_rows": 0.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": {
+        "samples": 100,
+        "median_latency_ms": 3.832950023934245,
+        "cpu_ms": {
+          "app": 1.67788,
+          "db": 0.21599000000000002,
+          "proxy": 1.05984
+        },
+        "load": {
+          "offered_rps": 100,
+          "achieved_rps": 100.0,
+          "p95_ms": 64.0,
+          "error_rate": 0.0,
+          "cpu_ms": {
+            "app": 1.0634334376799992,
+            "db": 0.16679297192751075,
+            "proxy": 0.12698544045222565
+          },
+          "idle_cpu_ms_per_s": {
+            "app": 0.06908945686858559,
+            "db": 0.4056509584639642,
+            "proxy": 0.0
+          }
+        }
+      }
+    },
+    {
+      "endpoint": "POST /api/category",
+      "data_size": 1000,
+      "url": "/api/category",
+      "status": 500,
+      "latency_ms": 7.258400088176131,
+      "payload_bytes": 21,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "BEGIN",
+          "calls": 1,
+          "total_ms": 0.000899,
+          "rows": 0
+        },
+        {
+          "sql": "ROLLBACK",
+          "calls": 1,
+          "total_ms": 0.000884,
+          "rows": 0
+        }
+      ],
+      "plans": [],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "GET /api/category",
+      "data_size": 1000,
+      "url": "/api/category",
+      "status": 200,
+      "latency_ms": 32.63260005041957,
+      "payload_bytes": 189797,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "SELECT \"public\".\"Category\".\"id\", \"public\".\"Category\".\"name\", \"public\".\"Category\".\"image\", \"public\".\"Category\".\"createdAt\", \"public\".\"Category\".\"updatedAt\" FROM \"public\".\"Category\" WHERE 1=1 OFFSET $1",
+          "calls": 1,
+          "total_ms": 0.377331,
+          "rows": 1001
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT \"public\".\"Category\".\"id\", \"public\".\"Category\".\"name\", \"public\".\"Category\".\"image\", \"public\".\"Category\".\"createdAt\", \"public\".\"Category\".\"updatedAt\" FROM \"public\".\"Category\" WHERE 1=1 OFFSET $1",
+          "duration_ms": 0.377,
+          "shared_hit_blocks": 18,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Seq Scan",
+              "relation": "Category",
+              "index": null,
+              "filter": null,
+              "actual_rows": 1001.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": {
+        "samples": 100,
+        "median_latency_ms": 14.898100052960217,
+        "cpu_ms": {
+          "app": 11.80417,
+          "db": 0.9067799999999999,
+          "proxy": 1.3643299999999998
+        },
+        "load": {
+          "offered_rps": 33,
+          "achieved_rps": 33.0,
+          "p95_ms": 620.0,
+          "error_rate": 0.0,
+          "cpu_ms": {
+            "app": 19.834320477273433,
+            "db": 0.9228790619462663,
+            "proxy": 0.3898099037925175
+          },
+          "idle_cpu_ms_per_s": {
+            "app": 0.029852236421542038,
+            "db": 0.27605830670757103,
+            "proxy": 0.0
+          }
+        }
+      }
+    },
+    {
+      "endpoint": "GET /api/login/{id}",
+      "data_size": 1000,
+      "url": "/api/login/1",
+      "status": 401,
+      "latency_ms": 60.8581998385489,
+      "payload_bytes": 39,
+      "connections_opened": 0,
+      "queries": [],
+      "plans": [],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "GET /api/login",
+      "data_size": 1000,
+      "url": "/api/login",
+      "status": 403,
+      "latency_ms": 3.102000104263425,
+      "payload_bytes": 26,
+      "connections_opened": 0,
+      "queries": [],
+      "plans": [],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "PUT /api/product/{id}",
+      "data_size": 1000,
+      "url": "/api/product/1",
+      "status": 500,
+      "latency_ms": 17.027399968355894,
+      "payload_bytes": 21,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "SELECT \"public\".\"Product\".\"id\" FROM \"public\".\"Product\" WHERE (\"public\".\"Product\".\"id\" = $1 AND 1=1)",
+          "calls": 1,
+          "total_ms": 0.011991,
+          "rows": 0
+        },
+        {
+          "sql": "BEGIN",
+          "calls": 1,
+          "total_ms": 0.000822,
+          "rows": 0
+        },
+        {
+          "sql": "ROLLBACK",
+          "calls": 1,
+          "total_ms": 0.000533,
+          "rows": 0
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT \"public\".\"Product\".\"id\" FROM \"public\".\"Product\" WHERE (\"public\".\"Product\".\"id\" = $1 AND 1=1)",
+          "duration_ms": 0.012,
+          "shared_hit_blocks": 2,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Index Only Scan",
+              "relation": "Product",
+              "index": "Product_id_key",
+              "filter": "(id = '1'::text)",
+              "actual_rows": 0.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "DELETE /api/product/{id}",
+      "data_size": 1000,
+      "url": "/api/product/1",
+      "status": 201,
+      "latency_ms": 6.809399928897619,
+      "payload_bytes": 2,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "SELECT \"public\".\"Product\".\"id\" FROM \"public\".\"Product\" WHERE \"public\".\"Product\".\"id\" = $1 OFFSET $2",
+          "calls": 1,
+          "total_ms": 0.024766,
+          "rows": 0
+        },
+        {
+          "sql": "SELECT \"public\".\"Product\".\"id\", \"public\".\"Product\".\"image\", \"public\".\"Product\".\"title\", \"public\".\"Product\".\"description\", \"public\".\"Product\".\"quantity\", \"public\".\"Product\".\"price\", \"public\".\"Product\".\"authenticity\", \"public\".\"Product\".\"returnPolicy\", \"public\".\"Product\".\"warranty\", \"public\".\"Product\".\"createdAt\", \"public\".\"Product\".\"updatedAt\" FROM \"public\".\"Product\" WHERE \"public\".\"Product\".\"id\" = $1 OFFSET $2",
+          "calls": 1,
+          "total_ms": 0.010322000000000001,
+          "rows": 0
+        },
+        {
+          "sql": "SELECT \"public\".\"Product\".\"id\" FROM \"public\".\"Product\" WHERE \"public\".\"Product\".\"id\" = $1",
+          "calls": 1,
+          "total_ms": 0.006252,
+          "rows": 0
+        },
+        {
+          "sql": "BEGIN",
+          "calls": 1,
+          "total_ms": 0.000933,
+          "rows": 0
+        },
+        {
+          "sql": "COMMIT",
+          "calls": 1,
+          "total_ms": 0.000912,
+          "rows": 0
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT \"public\".\"Product\".\"id\" FROM \"public\".\"Product\" WHERE \"public\".\"Product\".\"id\" = $1 OFFSET $2",
+          "duration_ms": 0.025,
+          "shared_hit_blocks": 2,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Index Only Scan",
+              "relation": "Product",
+              "index": "Product_id_key",
+              "filter": "(id = '1'::text)",
+              "actual_rows": 0.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        },
+        {
+          "query": "SELECT \"public\".\"Product\".\"id\" FROM \"public\".\"Product\" WHERE \"public\".\"Product\".\"id\" = $1",
+          "duration_ms": 0.006,
+          "shared_hit_blocks": 2,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Index Only Scan",
+              "relation": "Product",
+              "index": "Product_id_key",
+              "filter": "(id = '1'::text)",
+              "actual_rows": 0.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        },
+        {
+          "query": "SELECT \"public\".\"Product\".\"id\", \"public\".\"Product\".\"image\", \"public\".\"Product\".\"title\", \"public\".\"Product\".\"description\", \"public\".\"Product\".\"quantity\", \"public\".\"Product\".\"price\", \"public\".\"Product\".\"authenticity\", \"public\".\"Product\".\"returnPolicy\", \"public\".\"Product\".\"warranty\", \"public\".\"Product\".\"createdAt\", \"public\".\"Product\".\"updatedAt\" FROM \"public\".\"Product\" WHERE \"public\".\"Product\".\"id\" = $1 OFFSET $2",
+          "duration_ms": 0.01,
+          "shared_hit_blocks": 2,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Index Scan",
+              "relation": "Product",
+              "index": "Product_id_key",
+              "filter": "(id = '1'::text)",
+              "actual_rows": 0.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": {
+        "samples": 100,
+        "median_latency_ms": 4.936449928209186,
+        "cpu_ms": {
+          "app": 2.48113,
+          "db": 0.5772200000000001,
+          "proxy": 0.82416
+        },
+        "load": {
+          "offered_rps": 100,
+          "achieved_rps": 100.7,
+          "p95_ms": 140.0,
+          "error_rate": 0.0,
+          "cpu_ms": {
+            "app": 1.694809934300156,
+            "db": 0.5474506310223609,
+            "proxy": 0.12880347372315362
+          },
+          "idle_cpu_ms_per_s": {
+            "app": 0.030103668261892768,
+            "db": 0.1568979266364875,
+            "proxy": 0.0
+          }
+        }
+      }
+    },
+    {
+      "endpoint": "GET /api/product/{id}",
+      "data_size": 1000,
+      "url": "/api/product/1",
+      "status": 200,
+      "latency_ms": 4.807799821719527,
+      "payload_bytes": 2,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "SELECT \"public\".\"Product\".\"id\", \"public\".\"Product\".\"image\", \"public\".\"Product\".\"title\", \"public\".\"Product\".\"description\", \"public\".\"Product\".\"quantity\", \"public\".\"Product\".\"price\", \"public\".\"Product\".\"authenticity\", \"public\".\"Product\".\"returnPolicy\", \"public\".\"Product\".\"warranty\", \"public\".\"Product\".\"createdAt\", \"public\".\"Product\".\"updatedAt\" FROM \"public\".\"Product\" WHERE \"public\".\"Product\".\"id\" = $1 OFFSET $2",
+          "calls": 1,
+          "total_ms": 0.021288,
+          "rows": 0
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT \"public\".\"Product\".\"id\", \"public\".\"Product\".\"image\", \"public\".\"Product\".\"title\", \"public\".\"Product\".\"description\", \"public\".\"Product\".\"quantity\", \"public\".\"Product\".\"price\", \"public\".\"Product\".\"authenticity\", \"public\".\"Product\".\"returnPolicy\", \"public\".\"Product\".\"warranty\", \"public\".\"Product\".\"createdAt\", \"public\".\"Product\".\"updatedAt\" FROM \"public\".\"Product\" WHERE \"public\".\"Product\".\"id\" = $1 OFFSET $2",
+          "duration_ms": 0.021,
+          "shared_hit_blocks": 2,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Limit",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 0.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Index Scan",
+              "relation": "Product",
+              "index": "Product_id_key",
+              "filter": "(id = $1)",
+              "actual_rows": 0.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": {
+        "samples": 100,
+        "median_latency_ms": 3.6576000275090337,
+        "cpu_ms": {
+          "app": 1.5678899999999998,
+          "db": 0.21332,
+          "proxy": 0.8032299999999999
+        },
+        "load": {
+          "offered_rps": 100,
+          "achieved_rps": 101.1,
+          "p95_ms": 77.0,
+          "error_rate": 0.0,
+          "cpu_ms": {
+            "app": 1.0687831312190288,
+            "db": 0.1701955585595451,
+            "proxy": 0.1300404052158285
+          },
+          "idle_cpu_ms_per_s": {
+            "app": 9.69488817885424,
+            "db": 0.16813099041430365,
+            "proxy": 0.0
+          }
+        }
+      }
+    },
+    {
+      "endpoint": "POST /api/product",
+      "data_size": 1000,
+      "url": "/api/product",
+      "status": 201,
+      "latency_ms": 6.490499945357442,
+      "payload_bytes": 235,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "INSERT INTO \"public\".\"Product\" (\"id\",\"title\",\"quantity\",\"price\",\"createdAt\",\"updatedAt\") VALUES ($1,$2,$3,$4,$5,$6) RETURNING \"public\".\"Product\".\"id\"",
+          "calls": 1,
+          "total_ms": 0.042956,
+          "rows": 1
+        },
+        {
+          "sql": "SELECT \"public\".\"Product\".\"id\", \"public\".\"Product\".\"image\", \"public\".\"Product\".\"title\", \"public\".\"Product\".\"description\", \"public\".\"Product\".\"quantity\", \"public\".\"Product\".\"price\", \"public\".\"Product\".\"authenticity\", \"public\".\"Product\".\"returnPolicy\", \"public\".\"Product\".\"warranty\", \"public\".\"Product\".\"createdAt\", \"public\".\"Product\".\"updatedAt\" FROM \"public\".\"Product\" WHERE \"public\".\"Product\".\"id\" = $1 LIMIT $2 OFFSET $3",
+          "calls": 1,
+          "total_ms": 0.014035,
+          "rows": 1
+        },
+        {
+          "sql": "BEGIN",
+          "calls": 1,
+          "total_ms": 0.001019,
+          "rows": 0
+        },
+        {
+          "sql": "COMMIT",
+          "calls": 1,
+          "total_ms": 0.000548,
+          "rows": 0
+        }
+      ],
+      "plans": [
+        {
+          "query": "INSERT INTO \"public\".\"Product\" (\"id\",\"title\",\"quantity\",\"price\",\"createdAt\",\"updatedAt\") VALUES ($1,$2,$3,$4,$5,$6) RETURNING \"public\".\"Product\".\"id\"",
+          "duration_ms": 0.043,
+          "shared_hit_blocks": 7,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "ModifyTable",
+              "relation": "Product",
+              "index": null,
+              "filter": null,
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Result",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        },
+        {
+          "query": "SELECT \"public\".\"Product\".\"id\", \"public\".\"Product\".\"image\", \"public\".\"Product\".\"title\", \"public\".\"Product\".\"description\", \"public\".\"Product\".\"quantity\", \"public\".\"Product\".\"price\", \"public\".\"Product\".\"authenticity\", \"public\".\"Product\".\"returnPolicy\", \"public\".\"Product\".\"warranty\", \"public\".\"Product\".\"createdAt\", \"public\".\"Product\".\"updatedAt\" FROM \"public\".\"Product\" WHERE \"public\".\"Product\".\"id\" = $1 LIMIT $2 OFFSET $3",
+          "duration_ms": 0.014,
+          "shared_hit_blocks": 3,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Limit",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Index Scan",
+              "relation": "Product",
+              "index": "Product_id_key",
+              "filter": "(id = 'cmy7jcufg000ani0ls5auxtdj'::text)",
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": {
+        "samples": 100,
+        "median_latency_ms": 5.659350077621639,
+        "cpu_ms": {
+          "app": 2.2385900000000003,
+          "db": 0.6687000000000001,
+          "proxy": 0.8928100000000001
+        },
+        "load": {
+          "offered_rps": 100,
+          "achieved_rps": 100.0,
+          "p95_ms": 190.0,
+          "error_rate": 0.0,
+          "cpu_ms": {
+            "app": 1.8260839513343576,
+            "db": 0.6824938502069312,
+            "proxy": 0.14421650780318898
+          },
+          "idle_cpu_ms_per_s": {
+            "app": 0.022064696485487593,
+            "db": 0.6799121405709073,
+            "proxy": 0.0
+          }
+        }
+      }
+    },
+    {
+      "endpoint": "GET /api/product",
+      "data_size": 1000,
+      "url": "/api/product",
+      "status": 200,
+      "latency_ms": 158.79009990021586,
+      "payload_bytes": 1000030,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "SELECT \"public\".\"Product\".\"id\", \"public\".\"Product\".\"image\", \"public\".\"Product\".\"title\", \"public\".\"Product\".\"description\", \"public\".\"Product\".\"quantity\", \"public\".\"Product\".\"price\", \"public\".\"Product\".\"authenticity\", \"public\".\"Product\".\"returnPolicy\", \"public\".\"Product\".\"warranty\", \"public\".\"Product\".\"createdAt\", \"public\".\"Product\".\"updatedAt\" FROM \"public\".\"Product\" WHERE 1=1 OFFSET $1",
+          "calls": 1,
+          "total_ms": 5.05766,
+          "rows": 3702
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT \"public\".\"Product\".\"id\", \"public\".\"Product\".\"image\", \"public\".\"Product\".\"title\", \"public\".\"Product\".\"description\", \"public\".\"Product\".\"quantity\", \"public\".\"Product\".\"price\", \"public\".\"Product\".\"authenticity\", \"public\".\"Product\".\"returnPolicy\", \"public\".\"Product\".\"warranty\", \"public\".\"Product\".\"createdAt\", \"public\".\"Product\".\"updatedAt\" FROM \"public\".\"Product\" WHERE 1=1 OFFSET $1",
+          "duration_ms": 5.058,
+          "shared_hit_blocks": 63,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Seq Scan",
+              "relation": "Product",
+              "index": null,
+              "filter": null,
+              "actual_rows": 3702.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": {
+        "samples": 100,
+        "median_latency_ms": 65.34024991560727,
+        "cpu_ms": {
+          "app": 56.6813,
+          "db": 3.10926,
+          "proxy": 2.6238099999999998
+        },
+        "load": {
+          "offered_rps": 7,
+          "achieved_rps": 7.0,
+          "p95_ms": 750.0,
+          "error_rate": 0.0,
+          "cpu_ms": {
+            "app": 101.67537611907854,
+            "db": 3.789647053762287,
+            "proxy": 0.8518818292121971
+          },
+          "idle_cpu_ms_per_s": {
+            "app": 0.011481629393167686,
+            "db": 0.6688298722159158,
+            "proxy": 0.0
+          }
+        }
+      }
+    },
+    {
+      "endpoint": "PUT /api/sell/{id}",
+      "data_size": 1000,
+      "url": "/api/sell/1",
+      "status": 500,
+      "latency_ms": 6.345800124108791,
+      "payload_bytes": 21,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "BEGIN",
+          "calls": 1,
+          "total_ms": 0.020985,
+          "rows": 0
+        },
+        {
+          "sql": "SELECT \"public\".\"Sell\".\"id\" FROM \"public\".\"Sell\" WHERE (\"public\".\"Sell\".\"id\" = $1 AND 1=1)",
+          "calls": 1,
+          "total_ms": 0.012983,
+          "rows": 0
+        },
+        {
+          "sql": "ROLLBACK",
+          "calls": 1,
+          "total_ms": 0.000645,
+          "rows": 0
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT \"public\".\"Sell\".\"id\" FROM \"public\".\"Sell\" WHERE (\"public\".\"Sell\".\"id\" = $1 AND 1=1)",
+          "duration_ms": 0.013,
+          "shared_hit_blocks": 2,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Index Only Scan",
+              "relation": "Sell",
+              "index": "Sell_id_key",
+              "filter": "(id = '1'::text)",
+              "actual_rows": 0.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "DELETE /api/sell/{id}",
+      "data_size": 1000,
+      "url": "/api/sell/1",
+      "status": 201,
+      "latency_ms": 6.410900037735701,
+      "payload_bytes": 2,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "SELECT \"public\".\"Sell\".\"id\" FROM \"public\".\"Sell\" WHERE \"public\".\"Sell\".\"id\" = $1 OFFSET $2",
+          "calls": 1,
+          "total_ms": 0.013724,
+          "rows": 0
+        },
+        {
+          "sql": "SELECT \"public\".\"Sell\".\"id\", \"public\".\"Sell\".\"userId\", \"public\".\"Sell\".\"address\", \"public\".\"Sell\".\"price\", \"public\".\"Sell\".\"status\", \"public\".\"Sell\".\"sold\", \"public\".\"Sell\".\"createdAt\", \"public\".\"Sell\".\"updatedAt\" FROM \"public\".\"Sell\" WHERE \"public\".\"Sell\".\"id\" = $1 OFFSET $2",
+          "calls": 1,
+          "total_ms": 0.006707,
+          "rows": 0
+        },
+        {
+          "sql": "SELECT \"public\".\"Sell\".\"id\" FROM \"public\".\"Sell\" WHERE \"public\".\"Sell\".\"id\" = $1",
+          "calls": 1,
+          "total_ms": 0.00496,
+          "rows": 0
+        },
+        {
+          "sql": "BEGIN",
+          "calls": 1,
+          "total_ms": 0.000856,
+          "rows": 0
+        },
+        {
+          "sql": "COMMIT",
+          "calls": 1,
+          "total_ms": 0.000545,
+          "rows": 0
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT \"public\".\"Sell\".\"id\" FROM \"public\".\"Sell\" WHERE \"public\".\"Sell\".\"id\" = $1 OFFSET $2",
+          "duration_ms": 0.014,
+          "shared_hit_blocks": 2,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Index Only Scan",
+              "relation": "Sell",
+              "index": "Sell_id_key",
+              "filter": "(id = '1'::text)",
+              "actual_rows": 0.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        },
+        {
+          "query": "SELECT \"public\".\"Sell\".\"id\" FROM \"public\".\"Sell\" WHERE \"public\".\"Sell\".\"id\" = $1",
+          "duration_ms": 0.005,
+          "shared_hit_blocks": 2,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Index Only Scan",
+              "relation": "Sell",
+              "index": "Sell_id_key",
+              "filter": "(id = '1'::text)",
+              "actual_rows": 0.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        },
+        {
+          "query": "SELECT \"public\".\"Sell\".\"id\", \"public\".\"Sell\".\"userId\", \"public\".\"Sell\".\"address\", \"public\".\"Sell\".\"price\", \"public\".\"Sell\".\"status\", \"public\".\"Sell\".\"sold\", \"public\".\"Sell\".\"createdAt\", \"public\".\"Sell\".\"updatedAt\" FROM \"public\".\"Sell\" WHERE \"public\".\"Sell\".\"id\" = $1 OFFSET $2",
+          "duration_ms": 0.007,
+          "shared_hit_blocks": 2,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Index Scan",
+              "relation": "Sell",
+              "index": "Sell_id_key",
+              "filter": "(id = '1'::text)",
+              "actual_rows": 0.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": {
+        "samples": 100,
+        "median_latency_ms": 4.929600050672889,
+        "cpu_ms": {
+          "app": 2.46659,
+          "db": 0.7564,
+          "proxy": 0.84635
+        },
+        "load": {
+          "offered_rps": 100,
+          "achieved_rps": 100.85,
+          "p95_ms": 140.0,
+          "error_rate": 0.0,
+          "cpu_ms": {
+            "app": 1.789876011644142,
+            "db": 0.5441158633660463,
+            "proxy": 0.1544622344062398
+          },
+          "idle_cpu_ms_per_s": {
+            "app": 0.06689965052489802,
+            "db": 1.556764852736843,
+            "proxy": 0.0
+          }
+        }
+      }
+    },
+    {
+      "endpoint": "GET /api/sell/{id}",
+      "data_size": 1000,
+      "url": "/api/sell/1",
+      "status": 401,
+      "latency_ms": 23.616999853402376,
+      "payload_bytes": 39,
+      "connections_opened": 0,
+      "queries": [],
+      "plans": [],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "POST /api/sell",
+      "data_size": 1000,
+      "url": "/api/sell",
+      "status": 201,
+      "latency_ms": 7.147599942982197,
+      "payload_bytes": 177,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "INSERT INTO \"public\".\"Sell\" (\"id\",\"price\",\"createdAt\",\"updatedAt\") VALUES ($1,$2,$3,$4) RETURNING \"public\".\"Sell\".\"id\"",
+          "calls": 1,
+          "total_ms": 0.042329,
+          "rows": 1
+        },
+        {
+          "sql": "SELECT \"public\".\"Sell\".\"id\", \"public\".\"Sell\".\"userId\", \"public\".\"Sell\".\"address\", \"public\".\"Sell\".\"price\", \"public\".\"Sell\".\"status\", \"public\".\"Sell\".\"sold\", \"public\".\"Sell\".\"createdAt\", \"public\".\"Sell\".\"updatedAt\" FROM \"public\".\"Sell\" WHERE \"public\".\"Sell\".\"id\" = $1 LIMIT $2 OFFSET $3",
+          "calls": 1,
+          "total_ms": 0.015611,
+          "rows": 1
+        },
+        {
+          "sql": "BEGIN",
+          "calls": 1,
+          "total_ms": 0.000873,
+          "rows": 0
+        },
+        {
+          "sql": "COMMIT",
+          "calls": 1,
+          "total_ms": 0.000632,
+          "rows": 0
+        }
+      ],
+      "plans": [
+        {
+          "query": "INSERT INTO \"public\".\"Sell\" (\"id\",\"price\",\"createdAt\",\"updatedAt\") VALUES ($1,$2,$3,$4) RETURNING \"public\".\"Sell\".\"id\"",
+          "duration_ms": 0.042,
+          "shared_hit_blocks": 7,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "ModifyTable",
+              "relation": "Sell",
+              "index": null,
+              "filter": null,
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Result",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        },
+        {
+          "query": "SELECT \"public\".\"Sell\".\"id\", \"public\".\"Sell\".\"userId\", \"public\".\"Sell\".\"address\", \"public\".\"Sell\".\"price\", \"public\".\"Sell\".\"status\", \"public\".\"Sell\".\"sold\", \"public\".\"Sell\".\"createdAt\", \"public\".\"Sell\".\"updatedAt\" FROM \"public\".\"Sell\" WHERE \"public\".\"Sell\".\"id\" = $1 LIMIT $2 OFFSET $3",
+          "duration_ms": 0.016,
+          "shared_hit_blocks": 3,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Limit",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Index Scan",
+              "relation": "Sell",
+              "index": "Sell_id_key",
+              "filter": "(id = 'cmy7jffv4046eni0lk3dx55f3'::text)",
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": {
+        "samples": 100,
+        "median_latency_ms": 5.496199941262603,
+        "cpu_ms": {
+          "app": 2.1712000000000002,
+          "db": 0.66372,
+          "proxy": 0.8758400000000001
+        },
+        "load": {
+          "offered_rps": 100,
+          "achieved_rps": 100.0,
+          "p95_ms": 130.0,
+          "error_rate": 0.0,
+          "cpu_ms": {
+            "app": 1.586495566001645,
+            "db": 0.6674639247927332,
+            "proxy": 0.15123126113864654
+          },
+          "idle_cpu_ms_per_s": {
+            "app": 0.028554313099530066,
+            "db": 2.095047923358528,
+            "proxy": 0.0
+          }
+        }
+      }
+    },
+    {
+      "endpoint": "GET /api/sell",
+      "data_size": 1000,
+      "url": "/api/sell",
+      "status": 401,
+      "latency_ms": 3.2483998220413923,
+      "payload_bytes": 39,
+      "connections_opened": 0,
+      "queries": [],
+      "plans": [],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "PUT /api/user/{id}",
+      "data_size": 1000,
+      "url": "/api/user/1",
+      "status": 500,
+      "latency_ms": 5.436599953100085,
+      "payload_bytes": 21,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "SELECT \"public\".\"User\".\"id\" FROM \"public\".\"User\" WHERE (\"public\".\"User\".\"id\" = $1 AND 1=1)",
+          "calls": 1,
+          "total_ms": 0.018802,
+          "rows": 0
+        },
+        {
+          "sql": "BEGIN",
+          "calls": 1,
+          "total_ms": 0.000896,
+          "rows": 0
+        },
+        {
+          "sql": "ROLLBACK",
+          "calls": 1,
+          "total_ms": 0.000495,
+          "rows": 0
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT \"public\".\"User\".\"id\" FROM \"public\".\"User\" WHERE (\"public\".\"User\".\"id\" = $1 AND 1=1)",
+          "duration_ms": 0.019,
+          "shared_hit_blocks": 2,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Index Only Scan",
+              "relation": "User",
+              "index": "User_id_key",
+              "filter": "(id = '1'::text)",
+              "actual_rows": 0.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "GET /api/user/{id}",
+      "data_size": 1000,
+      "url": "/api/user/1",
+      "status": 401,
+      "latency_ms": 3.3325999975204468,
+      "payload_bytes": 39,
+      "connections_opened": 0,
+      "queries": [],
+      "plans": [],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "POST /api/user",
+      "data_size": 1000,
+      "url": "/api/user",
+      "status": 500,
+      "latency_ms": 5.069399951025844,
+      "payload_bytes": 21,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "SELECT \"public\".\"User\".\"id\", \"public\".\"User\".\"password\", \"public\".\"User\".\"phone\", \"public\".\"User\".\"name\", \"public\".\"User\".\"surname\", \"public\".\"User\".\"email\", \"public\".\"User\".\"email_verified\", \"public\".\"User\".\"image\", \"public\".\"User\".\"created_at\", \"public\".\"User\".\"updated_at\" FROM \"public\".\"User\" WHERE (\"public\".\"User\".\"email\" = $1 AND 1=1) LIMIT $2 OFFSET $3",
+          "calls": 1,
+          "total_ms": 0.021613,
+          "rows": 1
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT \"public\".\"User\".\"id\", \"public\".\"User\".\"password\", \"public\".\"User\".\"phone\", \"public\".\"User\".\"name\", \"public\".\"User\".\"surname\", \"public\".\"User\".\"email\", \"public\".\"User\".\"email_verified\", \"public\".\"User\".\"image\", \"public\".\"User\".\"created_at\", \"public\".\"User\".\"updated_at\" FROM \"public\".\"User\" WHERE (\"public\".\"User\".\"email\" = $1 AND 1=1) LIMIT $2 OFFSET $3",
+          "duration_ms": 0.022,
+          "shared_hit_blocks": 3,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Limit",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Index Scan",
+              "relation": "User",
+              "index": "User_email_key",
+              "filter": "(email = 'bench@example.com'::text)",
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "GET /api/user",
+      "data_size": 1000,
+      "url": "/api/user",
+      "status": 403,
+      "latency_ms": 3.2762999180704355,
+      "payload_bytes": 26,
+      "connections_opened": 0,
+      "queries": [],
+      "plans": [],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "ANY /api",
+      "data_size": 100000,
+      "url": "/api",
+      "status": 403,
+      "latency_ms": 3.1302000861614943,
+      "payload_bytes": 14,
+      "connections_opened": 0,
+      "queries": [],
+      "plans": [],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "GET /api/brand/{id}",
+      "data_size": 100000,
+      "url": "/api/brand/1",
+      "status": 200,
+      "latency_ms": 7.111300015822053,
+      "payload_bytes": 2,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "SELECT \"public\".\"Brand\".\"id\", \"public\".\"Brand\".\"name\", \"public\".\"Brand\".\"image\", \"public\".\"Brand\".\"createdAt\", \"public\".\"Brand\".\"updatedAt\" FROM \"public\".\"Brand\" WHERE \"public\".\"Brand\".\"name\" = $1 OFFSET $2",
+          "calls": 1,
+          "total_ms": 0.016505,
+          "rows": 0
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT \"public\".\"Brand\".\"id\", \"public\".\"Brand\".\"name\", \"public\".\"Brand\".\"image\", \"public\".\"Brand\".\"createdAt\", \"public\".\"Brand\".\"updatedAt\" FROM \"public\".\"Brand\" WHERE \"public\".\"Brand\".\"name\" = $1 OFFSET $2",
+          "duration_ms": 0.017,
+          "shared_hit_blocks": 3,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Index Scan",
+              "relation": "Brand",
+              "index": "Brand_name_key",
+              "filter": "(name = '1'::text)",
+              "actual_rows": 0.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": {
+        "samples": 100,
+        "median_latency_ms": 3.532449947670102,
+        "cpu_ms": {
+          "app": 1.88531,
+          "db": 0.21407,
+          "proxy": 0.72977
+        },
+        "load": {
+          "offered_rps": 100,
+          "achieved_rps": 100.0,
+          "p95_ms": 140.0,
+          "error_rate": 0.0,
+          "cpu_ms": {
+            "app": 1.1190927241030673,
+            "db": 0.14624801198711668,
+            "proxy": 0.12132508648718345
+          },
+          "idle_cpu_ms_per_s": {
+            "app": 0.03993610223617664,
+            "db": 2.5513178913581447,
+            "proxy": 0.0
+          }
+        }
+      }
+    },
+    {
+      "endpoint": "POST /api/brand",
+      "data_size": 100000,
+      "url": "/api/brand",
+      "status": 500,
+      "latency_ms": 6.347900023683906,
+      "payload_bytes": 21,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "BEGIN",
+          "calls": 1,
+          "total_ms": 0.000956,
+          "rows": 0
+        },
+        {
+          "sql": "ROLLBACK",
+          "calls": 1,
+          "total_ms": 0.000851,
+          "rows": 0
+        }
+      ],
+      "plans": [],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "GET /api/brand",
+      "data_size": 100000,
+      "url": "/api/brand",
+      "status": 200,
+      "latency_ms": 1137.1220999862999,
+      "payload_bytes": 19468917,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "SELECT \"public\".\"Brand\".\"id\", \"public\".\"Brand\".\"name\", \"public\".\"Brand\".\"image\", \"public\".\"Brand\".\"createdAt\", \"public\".\"Brand\".\"updatedAt\" FROM \"public\".\"Brand\" WHERE 1=1 OFFSET $1",
+          "calls": 1,
+          "total_ms": 58.734351,
+          "rows": 100001
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT \"public\".\"Brand\".\"id\", \"public\".\"Brand\".\"name\", \"public\".\"Brand\".\"image\", \"public\".\"Brand\".\"createdAt\", \"public\".\"Brand\".\"updatedAt\" FROM \"public\".\"Brand\" WHERE 1=1 OFFSET $1",
+          "duration_ms": 58.734,
+          "shared_hit_blocks": 1704,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Seq Scan",
+              "relation": "Brand",
+              "index": null,
+              "filter": null,
+              "actual_rows": 100001.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": {
+        "samples": 14,
+        "median_latency_ms": 1082.2990000015125,
+        "cpu_ms": {
+          "app": 1041.8829285714287,
+          "db": 68.67785714285715,
+          "proxy": 20.489857142857144
+        },
+        "load": null
+      }
+    },
+    {
+      "endpoint": "GET /api/category/{id}",
+      "data_size": 100000,
+      "url": "/api/category/1",
+      "status": 200,
+      "latency_ms": 4.43299999460578,
+      "payload_bytes": 2,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "SELECT \"public\".\"Category\".\"id\", \"public\".\"Category\".\"name\", \"public\".\"Category\".\"image\", \"public\".\"Category\".\"createdAt\", \"public\".\"Category\".\"updatedAt\" FROM \"public\".\"Category\" WHERE \"public\".\"Category\".\"name\" = $1 OFFSET $2",
+          "calls": 1,
+          "total_ms": 0.016188,
+          "rows": 0
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT \"public\".\"Category\".\"id\", \"public\".\"Category\".\"name\", \"public\".\"Category\".\"image\", \"public\".\"Category\".\"createdAt\", \"public\".\"Category\".\"updatedAt\" FROM \"public\".\"Category\" WHERE \"public\".\"Category\".\"name\" = $1 OFFSET $2",
+          "duration_ms": 0.016,
+          "shared_hit_blocks": 3,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Index Scan",
+              "relation": "Category",
+              "index": "Category_name_key",
+              "filter": "(name = '1'::text)",
+              "actual_rows": 0.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": {
+        "samples": 100,
+        "median_latency_ms": 3.477749996818602,
+        "cpu_ms": {
+          "app": 1.5553299999999999,
+          "db": 0.21230000000000002,
+          "proxy": 0.7016899999999999
+        },
+        "load": {
+          "offered_rps": 100,
+          "achieved_rps": 100.0,
+          "p95_ms": 110.0,
+          "error_rate": 0.0,
+          "cpu_ms": {
+            "app": 1.1576756184614456,
+            "db": 0.14858129523492242,
+            "proxy": 0.12612287581699347
+          },
+          "idle_cpu_ms_per_s": {
+            "app": 0.055810702875056864,
+            "db": 1.7692691693182157,
+            "proxy": 0.0
+          }
+        }
+      }
+    },
+    {
+      "endpoint": "POST /api/category",
+      "data_size": 100000,
+      "url": "/api/category",
+      "status": 500,
+      "latency_ms": 7.031100103631616,
+      "payload_bytes": 21,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "BEGIN",
+          "calls": 1,
+          "total_ms": 0.000968,
+          "rows": 0
+        },
+        {
+          "sql": "ROLLBACK",
+          "calls": 1,
+          "total_ms": 0.000731,
+          "rows": 0
+        }
+      ],
+      "plans": [],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "GET /api/category",
+      "data_size": 100000,
+      "url": "/api/category",
+      "status": 200,
+      "latency_ms": 1153.785000089556,
+      "payload_bytes": 19453894,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "SELECT \"public\".\"Category\".\"id\", \"public\".\"Category\".\"name\", \"public\".\"Category\".\"image\", \"public\".\"Category\".\"createdAt\", \"public\".\"Category\".\"updatedAt\" FROM \"public\".\"Category\" WHERE 1=1 OFFSET $1",
+          "calls": 1,
+          "total_ms": 51.992326,
+          "rows": 100001
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT \"public\".\"Category\".\"id\", \"public\".\"Category\".\"name\", \"public\".\"Category\".\"image\", \"public\".\"Category\".\"createdAt\", \"public\".\"Category\".\"updatedAt\" FROM \"public\".\"Category\" WHERE 1=1 OFFSET $1",
+          "duration_ms": 51.992,
+          "shared_hit_blocks": 1704,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Seq Scan",
+              "relation": "Category",
+              "index": null,
+              "filter": null,
+              "actual_rows": 100001.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": {
+        "samples": 13,
+        "median_latency_ms": 1147.7262999396771,
+        "cpu_ms": {
+          "app": 1101.5896153846154,
+          "db": 69.931,
+          "proxy": 22.314384615384615
+        },
+        "load": null
+      }
+    },
+    {
+      "endpoint": "GET /api/login/{id}",
+      "data_size": 100000,
+      "url": "/api/login/1",
+      "status": 401,
+      "latency_ms": 3.0599001329392195,
+      "payload_bytes": 39,
+      "connections_opened": 0,
+      "queries": [],
+      "plans": [],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "GET /api/login",
+      "data_size": 100000,
+      "url": "/api/login",
+      "status": 403,
+      "latency_ms": 3.2468000426888466,
+      "payload_bytes": 26,
+      "connections_opened": 0,
+      "queries": [],
+      "plans": [],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "PUT /api/product/{id}",
+      "data_size": 100000,
+      "url": "/api/product/1",
+      "status": 500,
+      "latency_ms": 5.611400119960308,
+      "payload_bytes": 21,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "SELECT \"public\".\"Product\".\"id\" FROM \"public\".\"Product\" WHERE (\"public\".\"Product\".\"id\" = $1 AND 1=1)",
+          "calls": 1,
+          "total_ms": 0.01663,
+          "rows": 0
+        },
+        {
+          "sql": "BEGIN",
+          "calls": 1,
+          "total_ms": 0.001302,
+          "rows": 0
+        },
+        {
+          "sql": "ROLLBACK",
+          "calls": 1,
+          "total_ms": 0.000457,
+          "rows": 0
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT \"public\".\"Product\".\"id\" FROM \"public\".\"Product\" WHERE (\"public\".\"Product\".\"id\" = $1 AND 1=1)",
+          "duration_ms": 0.017,
+          "shared_hit_blocks": 3,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Index Only Scan",
+              "relation": "Product",
+              "index": "Product_id_key",
+              "filter": "(id = '1'::text)",
+              "actual_rows": 0.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "DELETE /api/product/{id}",
+      "data_size": 100000,
+      "url": "/api/product/1",
+      "status": 201,
+      "latency_ms": 7.5211001094430685,
+      "payload_bytes": 2,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "SELECT \"public\".\"Product\".\"id\" FROM \"public\".\"Product\" WHERE \"public\".\"Product\".\"id\" = $1 OFFSET $2",
+          "calls": 1,
+          "total_ms": 0.025278000000000002,
+          "rows": 0
+        },
+        {
+          "sql": "SELECT \"public\".\"Product\".\"id\", \"public\".\"Product\".\"image\", \"public\".\"Product\".\"title\", \"public\".\"Product\".\"description\", \"public\".\"Product\".\"quantity\", \"public\".\"Product\".\"price\", \"public\".\"Product\".\"authenticity\", \"public\".\"Product\".\"returnPolicy\", \"public\".\"Product\".\"warranty\", \"public\".\"Product\".\"createdAt\", \"public\".\"Product\".\"updatedAt\" FROM \"public\".\"Product\" WHERE \"public\".\"Product\".\"id\" = $1 OFFSET $2",
+          "calls": 1,
+          "total_ms": 0.01042,
+          "rows": 0
+        },
+        {
+          "sql": "SELECT \"public\".\"Product\".\"id\" FROM \"public\".\"Product\" WHERE \"public\".\"Product\".\"id\" = $1",
+          "calls": 1,
+          "total_ms": 0.005795000000000001,
+          "rows": 0
+        },
+        {
+          "sql": "BEGIN",
+          "calls": 1,
+          "total_ms": 0.001411,
+          "rows": 0
+        },
+        {
+          "sql": "COMMIT",
+          "calls": 1,
+          "total_ms": 0.000946,
+          "rows": 0
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT \"public\".\"Product\".\"id\" FROM \"public\".\"Product\" WHERE \"public\".\"Product\".\"id\" = $1 OFFSET $2",
+          "duration_ms": 0.025,
+          "shared_hit_blocks": 3,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Index Only Scan",
+              "relation": "Product",
+              "index": "Product_id_key",
+              "filter": "(id = '1'::text)",
+              "actual_rows": 0.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        },
+        {
+          "query": "SELECT \"public\".\"Product\".\"id\" FROM \"public\".\"Product\" WHERE \"public\".\"Product\".\"id\" = $1",
+          "duration_ms": 0.006,
+          "shared_hit_blocks": 3,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Index Only Scan",
+              "relation": "Product",
+              "index": "Product_id_key",
+              "filter": "(id = '1'::text)",
+              "actual_rows": 0.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        },
+        {
+          "query": "SELECT \"public\".\"Product\".\"id\", \"public\".\"Product\".\"image\", \"public\".\"Product\".\"title\", \"public\".\"Product\".\"description\", \"public\".\"Product\".\"quantity\", \"public\".\"Product\".\"price\", \"public\".\"Product\".\"authenticity\", \"public\".\"Product\".\"returnPolicy\", \"public\".\"Product\".\"warranty\", \"public\".\"Product\".\"createdAt\", \"public\".\"Product\".\"updatedAt\" FROM \"public\".\"Product\" WHERE \"public\".\"Product\".\"id\" = $1 OFFSET $2",
+          "duration_ms": 0.01,
+          "shared_hit_blocks": 3,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Index Scan",
+              "relation": "Product",
+              "index": "Product_id_key",
+              "filter": "(id = '1'::text)",
+              "actual_rows": 0.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": {
+        "samples": 100,
+        "median_latency_ms": 5.08084986358881,
+        "cpu_ms": {
+          "app": 2.5811599999999997,
+          "db": 0.59739,
+          "proxy": 0.85735
+        },
+        "load": {
+          "offered_rps": 100,
+          "achieved_rps": 100.0,
+          "p95_ms": 120.0,
+          "error_rate": 0.0,
+          "cpu_ms": {
+            "app": 1.7021798833368644,
+            "db": 0.5337665984792689,
+            "proxy": 0.1400781618853871
+          },
+          "idle_cpu_ms_per_s": {
+            "app": 11.904552715858626,
+            "db": 1.9703474441231674,
+            "proxy": 0.0
+          }
+        }
+      }
+    },
+    {
+      "endpoint": "GET /api/product/{id}",
+      "data_size": 100000,
+      "url": "/api/product/1",
+      "status": 200,
+      "latency_ms": 4.340299870818853,
+      "payload_bytes": 2,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "SELECT \"public\".\"Product\".\"id\", \"public\".\"Product\".\"image\", \"public\".\"Product\".\"title\", \"public\".\"Product\".\"description\", \"public\".\"Product\".\"quantity\", \"public\".\"Product\".\"price\", \"public\".\"Product\".\"authenticity\", \"public\".\"Product\".\"returnPolicy\", \"public\".\"Product\".\"warranty\", \"public\".\"Product\".\"createdAt\", \"public\".\"Product\".\"updatedAt\" FROM \"public\".\"Product\" WHERE \"public\".\"Product\".\"id\" = $1 OFFSET $2",
+          "calls": 1,
+          "total_ms": 0.021467999999999998,
+          "rows": 0
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT \"public\".\"Product\".\"id\", \"public\".\"Product\".\"image\", \"public\".\"Product\".\"title\", \"public\".\"Product\".\"description\", \"public\".\"Product\".\"quantity\", \"public\".\"Product\".\"price\", \"public\".\"Product\".\"authenticity\", \"public\".\"Product\".\"returnPolicy\", \"public\".\"Product\".\"warranty\", \"public\".\"Product\".\"createdAt\", \"public\".\"Product\".\"updatedAt\" FROM \"public\".\"Product\" WHERE \"public\".\"Product\".\"id\" = $1 OFFSET $2",
+          "duration_ms": 0.021,
+          "shared_hit_blocks": 3,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Limit",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 0.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Index Scan",
+              "relation": "Product",
+              "index": "Product_id_key",
+              "filter": "(id = $1)",
+              "actual_rows": 0.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": {
+        "samples": 100,
+        "median_latency_ms": 3.4275000216439366,
+        "cpu_ms": {
+          "app": 1.5546799999999998,
+          "db": 0.20815999999999998,
+          "proxy": 0.72792
+        },
+        "load": {
+          "offered_rps": 100,
+          "achieved_rps": 100.0,
+          "p95_ms": 69.0,
+          "error_rate": 0.0,
+          "cpu_ms": {
+            "app": 1.009631621565999,
+            "db": 0.1451130556584614,
+            "proxy": 0.12238641144259976
+          },
+          "idle_cpu_ms_per_s": {
+            "app": 0.030106669325215205,
+            "db": 2.7992224105388006,
+            "proxy": 0.0
+          }
+        }
+      }
+    },
+    {
+      "endpoint": "POST /api/product",
+      "data_size": 100000,
+      "url": "/api/product",
+      "status": 201,
+      "latency_ms": 6.203900091350079,
+      "payload_bytes": 235,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "INSERT INTO \"public\".\"Product\" (\"id\",\"title\",\"quantity\",\"price\",\"createdAt\",\"updatedAt\") VALUES ($1,$2,$3,$4,$5,$6) RETURNING \"public\".\"Product\".\"id\"",
+          "calls": 1,
+          "total_ms": 0.058079,
+          "rows": 1
+        },
+        {
+          "sql": "SELECT \"public\".\"Product\".\"id\", \"public\".\"Product\".\"image\", \"public\".\"Product\".\"title\", \"public\".\"Product\".\"description\", \"public\".\"Product\".\"quantity\", \"public\".\"Product\".\"price\", \"public\".\"Product\".\"authenticity\", \"public\".\"Product\".\"returnPolicy\", \"public\".\"Product\".\"warranty\", \"public\".\"Product\".\"createdAt\", \"public\".\"Product\".\"updatedAt\" FROM \"public\".\"Product\" WHERE \"public\".\"Product\".\"id\" = $1 LIMIT $2 OFFSET $3",
+          "calls": 1,
+          "total_ms": 0.015045000000000001,
+          "rows": 1
+        },
+        {
+          "sql": "BEGIN",
+          "calls": 1,
+          "total_ms": 0.000904,
+          "rows": 0
+        },
+        {
+          "sql": "COMMIT",
+          "calls": 1,
+          "total_ms": 0.000549,
+          "rows": 0
+        }
+      ],
+      "plans": [
+        {
+          "query": "INSERT INTO \"public\".\"Product\" (\"id\",\"title\",\"quantity\",\"price\",\"createdAt\",\"updatedAt\") VALUES ($1,$2,$3,$4,$5,$6) RETURNING \"public\".\"Product\".\"id\"",
+          "duration_ms": 0.058,
+          "shared_hit_blocks": 10,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "ModifyTable",
+              "relation": "Product",
+              "index": null,
+              "filter": null,
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Result",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        },
+        {
+          "query": "SELECT \"public\".\"Product\".\"id\", \"public\".\"Product\".\"image\", \"public\".\"Product\".\"title\", \"public\".\"Product\".\"description\", \"public\".\"Product\".\"quantity\", \"public\".\"Product\".\"price\", \"public\".\"Product\".\"authenticity\", \"public\".\"Product\".\"returnPolicy\", \"public\".\"Product\".\"warranty\", \"public\".\"Product\".\"createdAt\", \"public\".\"Product\".\"updatedAt\" FROM \"public\".\"Product\" WHERE \"public\".\"Product\".\"id\" = $1 LIMIT $2 OFFSET $3",
+          "duration_ms": 0.015,
+          "shared_hit_blocks": 4,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Limit",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Index Scan",
+              "relation": "Product",
+              "index": "Product_id_key",
+              "filter": "(id = 'cmy7jmmw308csni0lcw2fr6go'::text)",
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": {
+        "samples": 100,
+        "median_latency_ms": 5.259850062429905,
+        "cpu_ms": {
+          "app": 2.10275,
+          "db": 0.64874,
+          "proxy": 0.80755
+        },
+        "load": {
+          "offered_rps": 100,
+          "achieved_rps": 100.0,
+          "p95_ms": 100.0,
+          "error_rate": 0.0,
+          "cpu_ms": {
+            "app": 1.625062936936565,
+            "db": 0.6658547896635159,
+            "proxy": 0.14106269032801574
+          },
+          "idle_cpu_ms_per_s": {
+            "app": 0.044163094407517665,
+            "db": 2.847472834225569,
+            "proxy": 0.0
+          }
+        }
+      }
+    },
+    {
+      "endpoint": "GET /api/product",
+      "data_size": 100000,
+      "url": "/api/product",
+      "status": 200,
+      "latency_ms": 1973.1440998148173,
+      "payload_bytes": 37091292,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "SELECT \"public\".\"Product\".\"id\", \"public\".\"Product\".\"image\", \"public\".\"Product\".\"title\", \"public\".\"Product\".\"description\", \"public\".\"Product\".\"quantity\", \"public\".\"Product\".\"price\", \"public\".\"Product\".\"authenticity\", \"public\".\"Product\".\"returnPolicy\", \"public\".\"Product\".\"warranty\", \"public\".\"Product\".\"createdAt\", \"public\".\"Product\".\"updatedAt\" FROM \"public\".\"Product\" WHERE 1=1 OFFSET $1",
+          "calls": 1,
+          "total_ms": 125.31186,
+          "rows": 102702
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT \"public\".\"Product\".\"id\", \"public\".\"Product\".\"image\", \"public\".\"Product\".\"title\", \"public\".\"Product\".\"description\", \"public\".\"Product\".\"quantity\", \"public\".\"Product\".\"price\", \"public\".\"Product\".\"authenticity\", \"public\".\"Product\".\"returnPolicy\", \"public\".\"Product\".\"warranty\", \"public\".\"Product\".\"createdAt\", \"public\".\"Product\".\"updatedAt\" FROM \"public\".\"Product\" WHERE 1=1 OFFSET $1",
+          "duration_ms": 125.312,
+          "shared_hit_blocks": 2928,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Seq Scan",
+              "relation": "Product",
+              "index": null,
+              "filter": null,
+              "actual_rows": 102702.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": {
+        "samples": 8,
+        "median_latency_ms": 1979.0570999030024,
+        "cpu_ms": {
+          "app": 1760.2385,
+          "db": 137.2215,
+          "proxy": 32.491
+        },
+        "load": null
+      }
+    },
+    {
+      "endpoint": "PUT /api/sell/{id}",
+      "data_size": 100000,
+      "url": "/api/sell/1",
+      "status": 500,
+      "latency_ms": 5.248000146821141,
+      "payload_bytes": 21,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "SELECT \"public\".\"Sell\".\"id\" FROM \"public\".\"Sell\" WHERE (\"public\".\"Sell\".\"id\" = $1 AND 1=1)",
+          "calls": 1,
+          "total_ms": 0.015704,
+          "rows": 0
+        },
+        {
+          "sql": "BEGIN",
+          "calls": 1,
+          "total_ms": 0.000907,
+          "rows": 0
+        },
+        {
+          "sql": "ROLLBACK",
+          "calls": 1,
+          "total_ms": 0.000572,
+          "rows": 0
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT \"public\".\"Sell\".\"id\" FROM \"public\".\"Sell\" WHERE (\"public\".\"Sell\".\"id\" = $1 AND 1=1)",
+          "duration_ms": 0.016,
+          "shared_hit_blocks": 3,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Index Only Scan",
+              "relation": "Sell",
+              "index": "Sell_id_key",
+              "filter": "(id = '1'::text)",
+              "actual_rows": 0.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "DELETE /api/sell/{id}",
+      "data_size": 100000,
+      "url": "/api/sell/1",
+      "status": 201,
+      "latency_ms": 5.653599975630641,
+      "payload_bytes": 2,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "SELECT \"public\".\"Sell\".\"id\" FROM \"public\".\"Sell\" WHERE \"public\".\"Sell\".\"id\" = $1 OFFSET $2",
+          "calls": 1,
+          "total_ms": 0.015553,
+          "rows": 0
+        },
+        {
+          "sql": "SELECT \"public\".\"Sell\".\"id\" FROM \"public\".\"Sell\" WHERE \"public\".\"Sell\".\"id\" = $1",
+          "calls": 1,
+          "total_ms": 0.009211,
+          "rows": 0
+        },
+        {
+          "sql": "SELECT \"public\".\"Sell\".\"id\", \"public\".\"Sell\".\"userId\", \"public\".\"Sell\".\"address\", \"public\".\"Sell\".\"price\", \"public\".\"Sell\".\"status\", \"public\".\"Sell\".\"sold\", \"public\".\"Sell\".\"createdAt\", \"public\".\"Sell\".\"updatedAt\" FROM \"public\".\"Sell\" WHERE \"public\".\"Sell\".\"id\" = $1 OFFSET $2",
+          "calls": 1,
+          "total_ms": 0.008617000000000001,
+          "rows": 0
+        },
+        {
+          "sql": "BEGIN",
+          "calls": 1,
+          "total_ms": 0.000932,
+          "rows": 0
+        },
+        {
+          "sql": "COMMIT",
+          "calls": 1,
+          "total_ms": 0.000411,
+          "rows": 0
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT \"public\".\"Sell\".\"id\" FROM \"public\".\"Sell\" WHERE \"public\".\"Sell\".\"id\" = $1 OFFSET $2",
+          "duration_ms": 0.016,
+          "shared_hit_blocks": 3,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Index Only Scan",
+              "relation": "Sell",
+              "index": "Sell_id_key",
+              "filter": "(id = '1'::text)",
+              "actual_rows": 0.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        },
+        {
+          "query": "SELECT \"public\".\"Sell\".\"id\" FROM \"public\".\"Sell\" WHERE \"public\".\"Sell\".\"id\" = $1",
+          "duration_ms": 0.009,
+          "shared_hit_blocks": 3,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Index Only Scan",
+              "relation": "Sell",
+              "index": "Sell_id_key",
+              "filter": "(id = '1'::text)",
+              "actual_rows": 0.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        },
+        {
+          "query": "SELECT \"public\".\"Sell\".\"id\", \"public\".\"Sell\".\"userId\", \"public\".\"Sell\".\"address\", \"public\".\"Sell\".\"price\", \"public\".\"Sell\".\"status\", \"public\".\"Sell\".\"sold\", \"public\".\"Sell\".\"createdAt\", \"public\".\"Sell\".\"updatedAt\" FROM \"public\".\"Sell\" WHERE \"public\".\"Sell\".\"id\" = $1 OFFSET $2",
+          "duration_ms": 0.009,
+          "shared_hit_blocks": 3,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Index Scan",
+              "relation": "Sell",
+              "index": "Sell_id_key",
+              "filter": "(id = '1'::text)",
+              "actual_rows": 0.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": {
+        "samples": 100,
+        "median_latency_ms": 4.502550116740167,
+        "cpu_ms": {
+          "app": 2.14337,
+          "db": 0.54539,
+          "proxy": 0.7486799999999999
+        },
+        "load": {
+          "offered_rps": 100,
+          "achieved_rps": 100.0,
+          "p95_ms": 170.0,
+          "error_rate": 0.0,
+          "cpu_ms": {
+            "app": 1.6028417931719317,
+            "db": 0.5043267785006804,
+            "proxy": 0.13983132783383584
+          },
+          "idle_cpu_ms_per_s": {
+            "app": 13.153369944911132,
+            "db": 2.8431352970174038,
+            "proxy": 0.0
+          }
+        }
+      }
+    },
+    {
+      "endpoint": "GET /api/sell/{id}",
+      "data_size": 100000,
+      "url": "/api/sell/1",
+      "status": 401,
+      "latency_ms": 3.0055001843720675,
+      "payload_bytes": 39,
+      "connections_opened": 0,
+      "queries": [],
+      "plans": [],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "POST /api/sell",
+      "data_size": 100000,
+      "url": "/api/sell",
+      "status": 201,
+      "latency_ms": 6.284900009632111,
+      "payload_bytes": 177,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "INSERT INTO \"public\".\"Sell\" (\"id\",\"price\",\"createdAt\",\"updatedAt\") VALUES ($1,$2,$3,$4) RETURNING \"public\".\"Sell\".\"id\"",
+          "calls": 1,
+          "total_ms": 0.103589,
+          "rows": 1
+        },
+        {
+          "sql": "SELECT \"public\".\"Sell\".\"id\", \"public\".\"Sell\".\"userId\", \"public\".\"Sell\".\"address\", \"public\".\"Sell\".\"price\", \"public\".\"Sell\".\"status\", \"public\".\"Sell\".\"sold\", \"public\".\"Sell\".\"createdAt\", \"public\".\"Sell\".\"updatedAt\" FROM \"public\".\"Sell\" WHERE \"public\".\"Sell\".\"id\" = $1 LIMIT $2 OFFSET $3",
+          "calls": 1,
+          "total_ms": 0.018132,
+          "rows": 1
+        },
+        {
+          "sql": "BEGIN",
+          "calls": 1,
+          "total_ms": 0.000984,
+          "rows": 0
+        },
+        {
+          "sql": "COMMIT",
+          "calls": 1,
+          "total_ms": 0.000553,
+          "rows": 0
+        }
+      ],
+      "plans": [
+        {
+          "query": "INSERT INTO \"public\".\"Sell\" (\"id\",\"price\",\"createdAt\",\"updatedAt\") VALUES ($1,$2,$3,$4) RETURNING \"public\".\"Sell\".\"id\"",
+          "duration_ms": 0.104,
+          "shared_hit_blocks": 9,
+          "shared_read_blocks": 1,
+          "nodes": [
+            {
+              "node_type": "ModifyTable",
+              "relation": "Sell",
+              "index": null,
+              "filter": null,
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Result",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        },
+        {
+          "query": "SELECT \"public\".\"Sell\".\"id\", \"public\".\"Sell\".\"userId\", \"public\".\"Sell\".\"address\", \"public\".\"Sell\".\"price\", \"public\".\"Sell\".\"status\", \"public\".\"Sell\".\"sold\", \"public\".\"Sell\".\"createdAt\", \"public\".\"Sell\".\"updatedAt\" FROM \"public\".\"Sell\" WHERE \"public\".\"Sell\".\"id\" = $1 LIMIT $2 OFFSET $3",
+          "duration_ms": 0.018,
+          "shared_hit_blocks": 4,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Limit",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Index Scan",
+              "relation": "Sell",
+              "index": "Sell_id_key",
+              "filter": "(id = 'cmy7jopmj0ciwni0li5yur0t2'::text)",
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": {
+        "samples": 100,
+        "median_latency_ms": 5.251999944448471,
+        "cpu_ms": {
+          "app": 1.9565100000000002,
+          "db": 0.66644,
+          "proxy": 0.77042
+        },
+        "load": {
+          "offered_rps": 100,
+          "achieved_rps": 100.0,
+          "p95_ms": 79.0,
+          "error_rate": 0.0,
+          "cpu_ms": {
+            "app": 1.5192942814196195,
+            "db": 0.6189092160955519,
+            "proxy": 0.13474216486627316
+          },
+          "idle_cpu_ms_per_s": {
+            "app": 0.05271565495297859,
+            "db": 3.3468450479805836,
+            "proxy": 0.0
+          }
+        }
+      }
+    },
+    {
+      "endpoint": "GET /api/sell",
+      "data_size": 100000,
+      "url": "/api/sell",
+      "status": 401,
+      "latency_ms": 26.85839985497296,
+      "payload_bytes": 39,
+      "connections_opened": 0,
+      "queries": [],
+      "plans": [],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "PUT /api/user/{id}",
+      "data_size": 100000,
+      "url": "/api/user/1",
+      "status": 500,
+      "latency_ms": 31.38019982725382,
+      "payload_bytes": 21,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "SELECT \"public\".\"User\".\"id\" FROM \"public\".\"User\" WHERE (\"public\".\"User\".\"id\" = $1 AND 1=1)",
+          "calls": 1,
+          "total_ms": 0.02701,
+          "rows": 0
+        },
+        {
+          "sql": "BEGIN",
+          "calls": 1,
+          "total_ms": 0.001048,
+          "rows": 0
+        },
+        {
+          "sql": "ROLLBACK",
+          "calls": 1,
+          "total_ms": 0.00057,
+          "rows": 0
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT \"public\".\"User\".\"id\" FROM \"public\".\"User\" WHERE (\"public\".\"User\".\"id\" = $1 AND 1=1)",
+          "duration_ms": 0.027,
+          "shared_hit_blocks": 3,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Index Only Scan",
+              "relation": "User",
+              "index": "User_id_key",
+              "filter": "(id = '1'::text)",
+              "actual_rows": 0.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "GET /api/user/{id}",
+      "data_size": 100000,
+      "url": "/api/user/1",
+      "status": 401,
+      "latency_ms": 3.0652000568807125,
+      "payload_bytes": 39,
+      "connections_opened": 0,
+      "queries": [],
+      "plans": [],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "POST /api/user",
+      "data_size": 100000,
+      "url": "/api/user",
+      "status": 500,
+      "latency_ms": 4.675100091844797,
+      "payload_bytes": 21,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "SELECT \"public\".\"User\".\"id\", \"public\".\"User\".\"password\", \"public\".\"User\".\"phone\", \"public\".\"User\".\"name\", \"public\".\"User\".\"surname\", \"public\".\"User\".\"email\", \"public\".\"User\".\"email_verified\", \"public\".\"User\".\"image\", \"public\".\"User\".\"created_at\", \"public\".\"User\".\"updated_at\" FROM \"public\".\"User\" WHERE (\"public\".\"User\".\"email\" = $1 AND 1=1) LIMIT $2 OFFSET $3",
+          "calls": 1,
+          "total_ms": 0.031399,
+          "rows": 1
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT \"public\".\"User\".\"id\", \"public\".\"User\".\"password\", \"public\".\"User\".\"phone\", \"public\".\"User\".\"name\", \"public\".\"User\".\"surname\", \"public\".\"User\".\"email\", \"public\".\"User\".\"email_verified\", \"public\".\"User\".\"image\", \"public\".\"User\".\"created_at\", \"public\".\"User\".\"updated_at\" FROM \"public\".\"User\" WHERE (\"public\".\"User\".\"email\" = $1 AND 1=1) LIMIT $2 OFFSET $3",
+          "duration_ms": 0.031,
+          "shared_hit_blocks": 4,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Limit",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Index Scan",
+              "relation": "User",
+              "index": "User_email_key",
+              "filter": "(email = 'bench@example.com'::text)",
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "GET /api/user",
+      "data_size": 100000,
+      "url": "/api/user",
+      "status": 403,
+      "latency_ms": 3.106299787759781,
+      "payload_bytes": 26,
+      "connections_opened": 0,
+      "queries": [],
+      "plans": [],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "ANY /api",
+      "data_size": 1000000,
+      "url": "/api",
+      "status": 403,
+      "latency_ms": 2.9323999769985676,
+      "payload_bytes": 14,
+      "connections_opened": 0,
+      "queries": [],
+      "plans": [],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "GET /api/brand/{id}",
+      "data_size": 1000000,
+      "url": "/api/brand/1",
+      "status": 200,
+      "latency_ms": 4.0305000729858875,
+      "payload_bytes": 2,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "SELECT \"public\".\"Brand\".\"id\", \"public\".\"Brand\".\"name\", \"public\".\"Brand\".\"image\", \"public\".\"Brand\".\"createdAt\", \"public\".\"Brand\".\"updatedAt\" FROM \"public\".\"Brand\" WHERE \"public\".\"Brand\".\"name\" = $1 OFFSET $2",
+          "calls": 1,
+          "total_ms": 0.015894000000000002,
+          "rows": 0
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT \"public\".\"Brand\".\"id\", \"public\".\"Brand\".\"name\", \"public\".\"Brand\".\"image\", \"public\".\"Brand\".\"createdAt\", \"public\".\"Brand\".\"updatedAt\" FROM \"public\".\"Brand\" WHERE \"public\".\"Brand\".\"name\" = $1 OFFSET $2",
+          "duration_ms": 0.016,
+          "shared_hit_blocks": 3,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Index Scan",
+              "relation": "Brand",
+              "index": "Brand_name_key",
+              "filter": "(name = '1'::text)",
+              "actual_rows": 0.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": {
+        "samples": 100,
+        "median_latency_ms": 3.433200065046549,
+        "cpu_ms": {
+          "app": 1.49668,
+          "db": 0.20235,
+          "proxy": 0.76544
+        },
+        "load": {
+          "offered_rps": 100,
+          "achieved_rps": 100.0,
+          "p95_ms": 110.0,
+          "error_rate": 0.0,
+          "cpu_ms": {
+            "app": 0.9530453293633581,
+            "db": 0.1438367521445286,
+            "proxy": 0.11643956044035489
+          },
+          "idle_cpu_ms_per_s": {
+            "app": 0.03863817891439908,
+            "db": 1.661641373830346,
+            "proxy": 0.0
+          }
+        }
+      }
+    },
+    {
+      "endpoint": "POST /api/brand",
+      "data_size": 1000000,
+      "url": "/api/brand",
+      "status": 500,
+      "latency_ms": 6.03719986975193,
+      "payload_bytes": 21,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "BEGIN",
+          "calls": 1,
+          "total_ms": 0.001039,
+          "rows": 0
+        },
+        {
+          "sql": "ROLLBACK",
+          "calls": 1,
+          "total_ms": 0.000905,
+          "rows": 0
+        }
+      ],
+      "plans": [],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "GET /api/brand",
+      "data_size": 1000000,
+      "url": "/api/brand",
+      "status": 200,
+      "latency_ms": 16543.134900042787,
+      "payload_bytes": 196602236,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "SELECT \"public\".\"Brand\".\"id\", \"public\".\"Brand\".\"name\", \"public\".\"Brand\".\"image\", \"public\".\"Brand\".\"createdAt\", \"public\".\"Brand\".\"updatedAt\" FROM \"public\".\"Brand\" WHERE 1=1 OFFSET $1",
+          "calls": 1,
+          "total_ms": 497.592784,
+          "rows": 1000001
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT \"public\".\"Brand\".\"id\", \"public\".\"Brand\".\"name\", \"public\".\"Brand\".\"image\", \"public\".\"Brand\".\"createdAt\", \"public\".\"Brand\".\"updatedAt\" FROM \"public\".\"Brand\" WHERE 1=1 OFFSET $1",
+          "duration_ms": 497.593,
+          "shared_hit_blocks": 61,
+          "shared_read_blocks": 16982,
+          "nodes": [
+            {
+              "node_type": "Seq Scan",
+              "relation": "Brand",
+              "index": null,
+              "filter": null,
+              "actual_rows": 1000001.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": {
+        "samples": 1,
+        "median_latency_ms": 16671.26900004223,
+        "cpu_ms": {
+          "app": 13278.564,
+          "db": 512.368,
+          "proxy": 198.255
+        },
+        "load": null
+      }
+    },
+    {
+      "endpoint": "GET /api/category/{id}",
+      "data_size": 1000000,
+      "url": "/api/category/1",
+      "status": 200,
+      "latency_ms": 11.024900013580918,
+      "payload_bytes": 2,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "SELECT \"public\".\"Category\".\"id\", \"public\".\"Category\".\"name\", \"public\".\"Category\".\"image\", \"public\".\"Category\".\"createdAt\", \"public\".\"Category\".\"updatedAt\" FROM \"public\".\"Category\" WHERE \"public\".\"Category\".\"name\" = $1 OFFSET $2",
+          "calls": 1,
+          "total_ms": 0.017892,
+          "rows": 0
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT \"public\".\"Category\".\"id\", \"public\".\"Category\".\"name\", \"public\".\"Category\".\"image\", \"public\".\"Category\".\"createdAt\", \"public\".\"Category\".\"updatedAt\" FROM \"public\".\"Category\" WHERE \"public\".\"Category\".\"name\" = $1 OFFSET $2",
+          "duration_ms": 0.018,
+          "shared_hit_blocks": 3,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Index Scan",
+              "relation": "Category",
+              "index": "Category_name_key",
+              "filter": "(name = '1'::text)",
+              "actual_rows": 0.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": {
+        "samples": 100,
+        "median_latency_ms": 3.5713500110432506,
+        "cpu_ms": {
+          "app": 2.7217200000000004,
+          "db": 0.21064,
+          "proxy": 0.80045
+        },
+        "load": {
+          "offered_rps": 100,
+          "achieved_rps": 100.85,
+          "p95_ms": 75.0,
+          "error_rate": 0.0,
+          "cpu_ms": {
+            "app": 0.8896744357071762,
+            "db": 0.1576851511917622,
+            "proxy": 0.12621163179576594
+          },
+          "idle_cpu_ms_per_s": {
+            "app": 14.438542186531945,
+            "db": 0.04742885671431013,
+            "proxy": 0.0
+          }
+        }
+      }
+    },
+    {
+      "endpoint": "POST /api/category",
+      "data_size": 1000000,
+      "url": "/api/category",
+      "status": 500,
+      "latency_ms": 32.04540000297129,
+      "payload_bytes": 21,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "BEGIN",
+          "calls": 1,
+          "total_ms": 0.000827,
+          "rows": 0
+        },
+        {
+          "sql": "ROLLBACK",
+          "calls": 1,
+          "total_ms": 0.000816,
+          "rows": 0
+        }
+      ],
+      "plans": [],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "GET /api/category",
+      "data_size": 1000000,
+      "url": "/api/category",
+      "status": 0,
+      "latency_ms": 2.987499814480543,
+      "payload_bytes": 0,
+      "connections_opened": 0,
+      "queries": [],
+      "plans": [],
+      "app_restarts": 1,
+      "service": null
+    },
+    {
+      "endpoint": "GET /api/login/{id}",
+      "data_size": 1000000,
+      "url": "/api/login/1",
+      "status": 0,
+      "latency_ms": 2.4820000398904085,
+      "payload_bytes": 0,
+      "connections_opened": 0,
+      "queries": [],
+      "plans": [],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "GET /api/login",
+      "data_size": 1000000,
+      "url": "/api/login",
+      "status": 403,
+      "latency_ms": 4.678499884903431,
+      "payload_bytes": 26,
+      "connections_opened": 0,
+      "queries": [],
+      "plans": [],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "PUT /api/product/{id}",
+      "data_size": 1000000,
+      "url": "/api/product/1",
+      "status": 500,
+      "latency_ms": 6.722099846228957,
+      "payload_bytes": 21,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "SELECT \"public\".\"Product\".\"id\" FROM \"public\".\"Product\" WHERE (\"public\".\"Product\".\"id\" = $1 AND 1=1)",
+          "calls": 1,
+          "total_ms": 0.016045,
+          "rows": 0
+        },
+        {
+          "sql": "BEGIN",
+          "calls": 1,
+          "total_ms": 0.000917,
+          "rows": 0
+        },
+        {
+          "sql": "ROLLBACK",
+          "calls": 1,
+          "total_ms": 0.000593,
+          "rows": 0
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT \"public\".\"Product\".\"id\" FROM \"public\".\"Product\" WHERE (\"public\".\"Product\".\"id\" = $1 AND 1=1)",
+          "duration_ms": 0.016,
+          "shared_hit_blocks": 3,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Index Only Scan",
+              "relation": "Product",
+              "index": "Product_id_key",
+              "filter": "(id = '1'::text)",
+              "actual_rows": 0.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "DELETE /api/product/{id}",
+      "data_size": 1000000,
+      "url": "/api/product/1",
+      "status": 201,
+      "latency_ms": 6.8374997936189175,
+      "payload_bytes": 2,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "SELECT \"public\".\"Product\".\"id\" FROM \"public\".\"Product\" WHERE \"public\".\"Product\".\"id\" = $1 OFFSET $2",
+          "calls": 1,
+          "total_ms": 0.020388,
+          "rows": 0
+        },
+        {
+          "sql": "SELECT \"public\".\"Product\".\"id\", \"public\".\"Product\".\"image\", \"public\".\"Product\".\"title\", \"public\".\"Product\".\"description\", \"public\".\"Product\".\"quantity\", \"public\".\"Product\".\"price\", \"public\".\"Product\".\"authenticity\", \"public\".\"Product\".\"returnPolicy\", \"public\".\"Product\".\"warranty\", \"public\".\"Product\".\"createdAt\", \"public\".\"Product\".\"updatedAt\" FROM \"public\".\"Product\" WHERE \"public\".\"Product\".\"id\" = $1 OFFSET $2",
+          "calls": 1,
+          "total_ms": 0.00666,
+          "rows": 0
+        },
+        {
+          "sql": "SELECT \"public\".\"Product\".\"id\" FROM \"public\".\"Product\" WHERE \"public\".\"Product\".\"id\" = $1",
+          "calls": 1,
+          "total_ms": 0.006324,
+          "rows": 0
+        },
+        {
+          "sql": "BEGIN",
+          "calls": 1,
+          "total_ms": 0.000981,
+          "rows": 0
+        },
+        {
+          "sql": "COMMIT",
+          "calls": 1,
+          "total_ms": 0.000635,
+          "rows": 0
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT \"public\".\"Product\".\"id\" FROM \"public\".\"Product\" WHERE \"public\".\"Product\".\"id\" = $1 OFFSET $2",
+          "duration_ms": 0.02,
+          "shared_hit_blocks": 3,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Index Only Scan",
+              "relation": "Product",
+              "index": "Product_id_key",
+              "filter": "(id = '1'::text)",
+              "actual_rows": 0.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        },
+        {
+          "query": "SELECT \"public\".\"Product\".\"id\" FROM \"public\".\"Product\" WHERE \"public\".\"Product\".\"id\" = $1",
+          "duration_ms": 0.006,
+          "shared_hit_blocks": 3,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Index Only Scan",
+              "relation": "Product",
+              "index": "Product_id_key",
+              "filter": "(id = '1'::text)",
+              "actual_rows": 0.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        },
+        {
+          "query": "SELECT \"public\".\"Product\".\"id\", \"public\".\"Product\".\"image\", \"public\".\"Product\".\"title\", \"public\".\"Product\".\"description\", \"public\".\"Product\".\"quantity\", \"public\".\"Product\".\"price\", \"public\".\"Product\".\"authenticity\", \"public\".\"Product\".\"returnPolicy\", \"public\".\"Product\".\"warranty\", \"public\".\"Product\".\"createdAt\", \"public\".\"Product\".\"updatedAt\" FROM \"public\".\"Product\" WHERE \"public\".\"Product\".\"id\" = $1 OFFSET $2",
+          "duration_ms": 0.007,
+          "shared_hit_blocks": 3,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Index Scan",
+              "relation": "Product",
+              "index": "Product_id_key",
+              "filter": "(id = '1'::text)",
+              "actual_rows": 0.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": {
+        "samples": 100,
+        "median_latency_ms": 5.113849998451769,
+        "cpu_ms": {
+          "app": 2.9397800000000003,
+          "db": 0.58064,
+          "proxy": 0.8689199999999999
+        },
+        "load": {
+          "offered_rps": 100,
+          "achieved_rps": 100.0,
+          "p95_ms": 160.0,
+          "error_rate": 0.0,
+          "cpu_ms": {
+            "app": 1.779514832938197,
+            "db": 0.6027606166558501,
+            "proxy": 0.146959626187693
+          },
+          "idle_cpu_ms_per_s": {
+            "app": 18.630445618658502,
+            "db": 0.7686172864152624,
+            "proxy": 0.0
+          }
+        }
+      }
+    },
+    {
+      "endpoint": "GET /api/product/{id}",
+      "data_size": 1000000,
+      "url": "/api/product/1",
+      "status": 200,
+      "latency_ms": 21.417099982500076,
+      "payload_bytes": 2,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "SELECT \"public\".\"Product\".\"id\", \"public\".\"Product\".\"image\", \"public\".\"Product\".\"title\", \"public\".\"Product\".\"description\", \"public\".\"Product\".\"quantity\", \"public\".\"Product\".\"price\", \"public\".\"Product\".\"authenticity\", \"public\".\"Product\".\"returnPolicy\", \"public\".\"Product\".\"warranty\", \"public\".\"Product\".\"createdAt\", \"public\".\"Product\".\"updatedAt\" FROM \"public\".\"Product\" WHERE \"public\".\"Product\".\"id\" = $1 OFFSET $2",
+          "calls": 1,
+          "total_ms": 0.019358999999999998,
+          "rows": 0
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT \"public\".\"Product\".\"id\", \"public\".\"Product\".\"image\", \"public\".\"Product\".\"title\", \"public\".\"Product\".\"description\", \"public\".\"Product\".\"quantity\", \"public\".\"Product\".\"price\", \"public\".\"Product\".\"authenticity\", \"public\".\"Product\".\"returnPolicy\", \"public\".\"Product\".\"warranty\", \"public\".\"Product\".\"createdAt\", \"public\".\"Product\".\"updatedAt\" FROM \"public\".\"Product\" WHERE \"public\".\"Product\".\"id\" = $1 OFFSET $2",
+          "duration_ms": 0.019,
+          "shared_hit_blocks": 3,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Limit",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 0.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Index Scan",
+              "relation": "Product",
+              "index": "Product_id_key",
+              "filter": "(id = $1)",
+              "actual_rows": 0.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": {
+        "samples": 100,
+        "median_latency_ms": 3.437749925069511,
+        "cpu_ms": {
+          "app": 1.6399000000000001,
+          "db": 0.21508,
+          "proxy": 0.83608
+        },
+        "load": {
+          "offered_rps": 100,
+          "achieved_rps": 100.0,
+          "p95_ms": 59.0,
+          "error_rate": 0.0,
+          "cpu_ms": {
+            "app": 0.9267494625835249,
+            "db": 0.15564178380234012,
+            "proxy": 0.11745530080038534
+          },
+          "idle_cpu_ms_per_s": {
+            "app": 0.0382426360463223,
+            "db": 1.0092860709039837,
+            "proxy": 0.0
+          }
+        }
+      }
+    },
+    {
+      "endpoint": "POST /api/product",
+      "data_size": 1000000,
+      "url": "/api/product",
+      "status": 201,
+      "latency_ms": 8.945500012487173,
+      "payload_bytes": 235,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "INSERT INTO \"public\".\"Product\" (\"id\",\"title\",\"quantity\",\"price\",\"createdAt\",\"updatedAt\") VALUES ($1,$2,$3,$4,$5,$6) RETURNING \"public\".\"Product\".\"id\"",
+          "calls": 1,
+          "total_ms": 0.067658,
+          "rows": 1
+        },
+        {
+          "sql": "SELECT \"public\".\"Product\".\"id\", \"public\".\"Product\".\"image\", \"public\".\"Product\".\"title\", \"public\".\"Product\".\"description\", \"public\".\"Product\".\"quantity\", \"public\".\"Product\".\"price\", \"public\".\"Product\".\"authenticity\", \"public\".\"Product\".\"returnPolicy\", \"public\".\"Product\".\"warranty\", \"public\".\"Product\".\"createdAt\", \"public\".\"Product\".\"updatedAt\" FROM \"public\".\"Product\" WHERE \"public\".\"Product\".\"id\" = $1 LIMIT $2 OFFSET $3",
+          "calls": 1,
+          "total_ms": 0.021598,
+          "rows": 1
+        },
+        {
+          "sql": "BEGIN",
+          "calls": 1,
+          "total_ms": 0.001532,
+          "rows": 0
+        },
+        {
+          "sql": "COMMIT",
+          "calls": 1,
+          "total_ms": 0.001052,
+          "rows": 0
+        }
+      ],
+      "plans": [
+        {
+          "query": "INSERT INTO \"public\".\"Product\" (\"id\",\"title\",\"quantity\",\"price\",\"createdAt\",\"updatedAt\") VALUES ($1,$2,$3,$4,$5,$6) RETURNING \"public\".\"Product\".\"id\"",
+          "duration_ms": 0.068,
+          "shared_hit_blocks": 7,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "ModifyTable",
+              "relation": "Product",
+              "index": null,
+              "filter": null,
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Result",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        },
+        {
+          "query": "SELECT \"public\".\"Product\".\"id\", \"public\".\"Product\".\"image\", \"public\".\"Product\".\"title\", \"public\".\"Product\".\"description\", \"public\".\"Product\".\"quantity\", \"public\".\"Product\".\"price\", \"public\".\"Product\".\"authenticity\", \"public\".\"Product\".\"returnPolicy\", \"public\".\"Product\".\"warranty\", \"public\".\"Product\".\"createdAt\", \"public\".\"Product\".\"updatedAt\" FROM \"public\".\"Product\" WHERE \"public\".\"Product\".\"id\" = $1 LIMIT $2 OFFSET $3",
+          "duration_ms": 0.022,
+          "shared_hit_blocks": 4,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Limit",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Index Scan",
+              "relation": "Product",
+              "index": "Product_id_key",
+              "filter": "(id = 'cmy7kg7go0002ni0lrj99y4wi'::text)",
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": {
+        "samples": 100,
+        "median_latency_ms": 7.85840000025928,
+        "cpu_ms": {
+          "app": 2.7988099999999996,
+          "db": 0.8538899999999999,
+          "proxy": 1.1222
+        },
+        "load": {
+          "offered_rps": 100,
+          "achieved_rps": 100.0,
+          "p95_ms": 140.0,
+          "error_rate": 0.0,
+          "cpu_ms": {
+            "app": 1.6375144531540415,
+            "db": 0.6993861587542017,
+            "proxy": 0.13908727865092216
+          },
+          "idle_cpu_ms_per_s": {
+            "app": 0.0736821086257459,
+            "db": 1.3354632587777469,
+            "proxy": 0.0
+          }
+        }
+      }
+    },
+    {
+      "endpoint": "GET /api/product",
+      "data_size": 1000000,
+      "url": "/api/product",
+      "status": 0,
+      "latency_ms": 40892.619099933654,
+      "payload_bytes": 0,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "SELECT \"public\".\"Product\".\"id\", \"public\".\"Product\".\"image\", \"public\".\"Product\".\"title\", \"public\".\"Product\".\"description\", \"public\".\"Product\".\"quantity\", \"public\".\"Product\".\"price\", \"public\".\"Product\".\"authenticity\", \"public\".\"Product\".\"returnPolicy\", \"public\".\"Product\".\"warranty\", \"public\".\"Product\".\"createdAt\", \"public\".\"Product\".\"updatedAt\" FROM \"public\".\"Product\" WHERE $2=$3 OFFSET $1",
+          "calls": 1,
+          "total_ms": 2549.066488,
+          "rows": 1002702
+        },
+        {
+          "sql": "SELECT $1",
+          "calls": 1,
+          "total_ms": 0.006313,
+          "rows": 1
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT 1",
+          "duration_ms": 0.006,
+          "shared_hit_blocks": 0,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Result",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        },
+        {
+          "query": "SELECT \"public\".\"Product\".\"id\", \"public\".\"Product\".\"image\", \"public\".\"Product\".\"title\", \"public\".\"Product\".\"description\", \"public\".\"Product\".\"quantity\", \"public\".\"Product\".\"price\", \"public\".\"Product\".\"authenticity\", \"public\".\"Product\".\"returnPolicy\", \"public\".\"Product\".\"warranty\", \"public\".\"Product\".\"createdAt\", \"public\".\"Product\".\"updatedAt\" FROM \"public\".\"Product\" WHERE 1=1 OFFSET $1",
+          "duration_ms": 2549.066,
+          "shared_hit_blocks": 2101,
+          "shared_read_blocks": 27178,
+          "nodes": [
+            {
+              "node_type": "Seq Scan",
+              "relation": "Product",
+              "index": null,
+              "filter": null,
+              "actual_rows": 1002702.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "PUT /api/sell/{id}",
+      "data_size": 1000000,
+      "url": "/api/sell/1",
+      "status": 0,
+      "latency_ms": 3968.4315000195056,
+      "payload_bytes": 0,
+      "connections_opened": 0,
+      "queries": [],
+      "plans": [],
+      "app_restarts": 1,
+      "service": null
+    },
+    {
+      "endpoint": "DELETE /api/sell/{id}",
+      "data_size": 1000000,
+      "url": "/api/sell/1",
+      "status": 201,
+      "latency_ms": 33.17849989980459,
+      "payload_bytes": 2,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "SELECT \"public\".\"Sell\".\"id\" FROM \"public\".\"Sell\" WHERE \"public\".\"Sell\".\"id\" = $1 OFFSET $2",
+          "calls": 1,
+          "total_ms": 0.023019,
+          "rows": 0
+        },
+        {
+          "sql": "SELECT \"public\".\"Sell\".\"id\" FROM \"public\".\"Sell\" WHERE \"public\".\"Sell\".\"id\" = $1",
+          "calls": 1,
+          "total_ms": 0.019943,
+          "rows": 0
+        },
+        {
+          "sql": "SELECT \"public\".\"Sell\".\"id\", \"public\".\"Sell\".\"userId\", \"public\".\"Sell\".\"address\", \"public\".\"Sell\".\"price\", \"public\".\"Sell\".\"status\", \"public\".\"Sell\".\"sold\", \"public\".\"Sell\".\"createdAt\", \"public\".\"Sell\".\"updatedAt\" FROM \"public\".\"Sell\" WHERE \"public\".\"Sell\".\"id\" = $1 OFFSET $2",
+          "calls": 1,
+          "total_ms": 0.011802,
+          "rows": 0
+        },
+        {
+          "sql": "BEGIN",
+          "calls": 1,
+          "total_ms": 0.001104,
+          "rows": 0
+        },
+        {
+          "sql": "COMMIT",
+          "calls": 1,
+          "total_ms": 0.000444,
+          "rows": 0
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT \"public\".\"Sell\".\"id\" FROM \"public\".\"Sell\" WHERE \"public\".\"Sell\".\"id\" = $1 OFFSET $2",
+          "duration_ms": 0.023,
+          "shared_hit_blocks": 3,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Index Only Scan",
+              "relation": "Sell",
+              "index": "Sell_id_key",
+              "filter": "(id = '1'::text)",
+              "actual_rows": 0.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        },
+        {
+          "query": "SELECT \"public\".\"Sell\".\"id\" FROM \"public\".\"Sell\" WHERE \"public\".\"Sell\".\"id\" = $1",
+          "duration_ms": 0.02,
+          "shared_hit_blocks": 3,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Index Only Scan",
+              "relation": "Sell",
+              "index": "Sell_id_key",
+              "filter": "(id = '1'::text)",
+              "actual_rows": 0.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        },
+        {
+          "query": "SELECT \"public\".\"Sell\".\"id\", \"public\".\"Sell\".\"userId\", \"public\".\"Sell\".\"address\", \"public\".\"Sell\".\"price\", \"public\".\"Sell\".\"status\", \"public\".\"Sell\".\"sold\", \"public\".\"Sell\".\"createdAt\", \"public\".\"Sell\".\"updatedAt\" FROM \"public\".\"Sell\" WHERE \"public\".\"Sell\".\"id\" = $1 OFFSET $2",
+          "duration_ms": 0.012,
+          "shared_hit_blocks": 3,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Index Scan",
+              "relation": "Sell",
+              "index": "Sell_id_key",
+              "filter": "(id = '1'::text)",
+              "actual_rows": 0.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": {
+        "samples": 100,
+        "median_latency_ms": 4.783749929629266,
+        "cpu_ms": {
+          "app": 2.8300599999999996,
+          "db": 0.55102,
+          "proxy": 0.7979600000000001
+        },
+        "load": {
+          "offered_rps": 100,
+          "achieved_rps": 100.0,
+          "p95_ms": 78.0,
+          "error_rate": 0.0,
+          "cpu_ms": {
+            "app": 1.4826730477681396,
+            "db": 0.5091968098079046,
+            "proxy": 0.1298560319469457
+          },
+          "idle_cpu_ms_per_s": {
+            "app": 16.011961722663443,
+            "db": 2.4780701754657426,
+            "proxy": 0.0
+          }
+        }
+      }
+    },
+    {
+      "endpoint": "GET /api/sell/{id}",
+      "data_size": 1000000,
+      "url": "/api/sell/1",
+      "status": 401,
+      "latency_ms": 2.9177002143114805,
+      "payload_bytes": 39,
+      "connections_opened": 0,
+      "queries": [],
+      "plans": [],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "POST /api/sell",
+      "data_size": 1000000,
+      "url": "/api/sell",
+      "status": 201,
+      "latency_ms": 7.890200009569526,
+      "payload_bytes": 177,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "INSERT INTO \"public\".\"Sell\" (\"id\",\"price\",\"createdAt\",\"updatedAt\") VALUES ($1,$2,$3,$4) RETURNING \"public\".\"Sell\".\"id\"",
+          "calls": 1,
+          "total_ms": 0.8081349999999999,
+          "rows": 1
+        },
+        {
+          "sql": "SELECT \"public\".\"Sell\".\"id\", \"public\".\"Sell\".\"userId\", \"public\".\"Sell\".\"address\", \"public\".\"Sell\".\"price\", \"public\".\"Sell\".\"status\", \"public\".\"Sell\".\"sold\", \"public\".\"Sell\".\"createdAt\", \"public\".\"Sell\".\"updatedAt\" FROM \"public\".\"Sell\" WHERE \"public\".\"Sell\".\"id\" = $1 LIMIT $2 OFFSET $3",
+          "calls": 1,
+          "total_ms": 0.019724,
+          "rows": 1
+        },
+        {
+          "sql": "BEGIN",
+          "calls": 1,
+          "total_ms": 0.00099,
+          "rows": 0
+        },
+        {
+          "sql": "COMMIT",
+          "calls": 1,
+          "total_ms": 0.000545,
+          "rows": 0
+        }
+      ],
+      "plans": [
+        {
+          "query": "INSERT INTO \"public\".\"Sell\" (\"id\",\"price\",\"createdAt\",\"updatedAt\") VALUES ($1,$2,$3,$4) RETURNING \"public\".\"Sell\".\"id\"",
+          "duration_ms": 0.808,
+          "shared_hit_blocks": 9,
+          "shared_read_blocks": 1,
+          "nodes": [
+            {
+              "node_type": "ModifyTable",
+              "relation": "Sell",
+              "index": null,
+              "filter": null,
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Result",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        },
+        {
+          "query": "SELECT \"public\".\"Sell\".\"id\", \"public\".\"Sell\".\"userId\", \"public\".\"Sell\".\"address\", \"public\".\"Sell\".\"price\", \"public\".\"Sell\".\"status\", \"public\".\"Sell\".\"sold\", \"public\".\"Sell\".\"createdAt\", \"public\".\"Sell\".\"updatedAt\" FROM \"public\".\"Sell\" WHERE \"public\".\"Sell\".\"id\" = $1 LIMIT $2 OFFSET $3",
+          "duration_ms": 0.02,
+          "shared_hit_blocks": 4,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Limit",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Index Scan",
+              "relation": "Sell",
+              "index": "Sell_id_key",
+              "filter": "(id = 'cmy7kk4ad0002ni0l1x2el1or'::text)",
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": {
+        "samples": 100,
+        "median_latency_ms": 5.271949921734631,
+        "cpu_ms": {
+          "app": 2.0884899999999997,
+          "db": 0.67092,
+          "proxy": 0.7763100000000001
+        },
+        "load": {
+          "offered_rps": 100,
+          "achieved_rps": 100.0,
+          "p95_ms": 110.0,
+          "error_rate": 0.0,
+          "cpu_ms": {
+            "app": 1.4842234782243182,
+            "db": 0.6933519291241104,
+            "proxy": 0.13575421052631578
+          },
+          "idle_cpu_ms_per_s": {
+            "app": 0.05291533546293405,
+            "db": 2.972543929694218,
+            "proxy": 0.0
+          }
+        }
+      }
+    },
+    {
+      "endpoint": "GET /api/sell",
+      "data_size": 1000000,
+      "url": "/api/sell",
+      "status": 401,
+      "latency_ms": 3.2363999634981155,
+      "payload_bytes": 39,
+      "connections_opened": 0,
+      "queries": [],
+      "plans": [],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "PUT /api/user/{id}",
+      "data_size": 1000000,
+      "url": "/api/user/1",
+      "status": 500,
+      "latency_ms": 5.002500023692846,
+      "payload_bytes": 21,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "SELECT \"public\".\"User\".\"id\" FROM \"public\".\"User\" WHERE (\"public\".\"User\".\"id\" = $1 AND 1=1)",
+          "calls": 1,
+          "total_ms": 0.022531000000000002,
+          "rows": 0
+        },
+        {
+          "sql": "BEGIN",
+          "calls": 1,
+          "total_ms": 0.001146,
+          "rows": 0
+        },
+        {
+          "sql": "ROLLBACK",
+          "calls": 1,
+          "total_ms": 0.00047,
+          "rows": 0
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT \"public\".\"User\".\"id\" FROM \"public\".\"User\" WHERE (\"public\".\"User\".\"id\" = $1 AND 1=1)",
+          "duration_ms": 0.023,
+          "shared_hit_blocks": 3,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Index Only Scan",
+              "relation": "User",
+              "index": "User_id_key",
+              "filter": "(id = '1'::text)",
+              "actual_rows": 0.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "GET /api/user/{id}",
+      "data_size": 1000000,
+      "url": "/api/user/1",
+      "status": 401,
+      "latency_ms": 15.305400127545,
+      "payload_bytes": 39,
+      "connections_opened": 0,
+      "queries": [],
+      "plans": [],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "POST /api/user",
+      "data_size": 1000000,
+      "url": "/api/user",
+      "status": 500,
+      "latency_ms": 22.730400087311864,
+      "payload_bytes": 21,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "SELECT \"public\".\"User\".\"id\", \"public\".\"User\".\"password\", \"public\".\"User\".\"phone\", \"public\".\"User\".\"name\", \"public\".\"User\".\"surname\", \"public\".\"User\".\"email\", \"public\".\"User\".\"email_verified\", \"public\".\"User\".\"image\", \"public\".\"User\".\"created_at\", \"public\".\"User\".\"updated_at\" FROM \"public\".\"User\" WHERE (\"public\".\"User\".\"email\" = $1 AND 1=1) LIMIT $2 OFFSET $3",
+          "calls": 1,
+          "total_ms": 0.023977000000000002,
+          "rows": 1
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT \"public\".\"User\".\"id\", \"public\".\"User\".\"password\", \"public\".\"User\".\"phone\", \"public\".\"User\".\"name\", \"public\".\"User\".\"surname\", \"public\".\"User\".\"email\", \"public\".\"User\".\"email_verified\", \"public\".\"User\".\"image\", \"public\".\"User\".\"created_at\", \"public\".\"User\".\"updated_at\" FROM \"public\".\"User\" WHERE (\"public\".\"User\".\"email\" = $1 AND 1=1) LIMIT $2 OFFSET $3",
+          "duration_ms": 0.024,
+          "shared_hit_blocks": 4,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Limit",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Index Scan",
+              "relation": "User",
+              "index": "User_email_key",
+              "filter": "(email = 'bench@example.com'::text)",
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "GET /api/user",
+      "data_size": 1000000,
+      "url": "/api/user",
+      "status": 403,
+      "latency_ms": 2.970299916341901,
+      "payload_bytes": 26,
+      "connections_opened": 0,
+      "queries": [],
+      "plans": [],
+      "app_restarts": 0,
+      "service": null
+    }
+  ]
+}

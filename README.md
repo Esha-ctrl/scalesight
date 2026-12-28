@@ -79,14 +79,14 @@ All load tests run on one laptop (4 cores, 32 GB RAM) in Docker with fixed CPU a
 
 | Reviewer | Precision | Recall | Recall, planted | Recall, natural |
 |---|---|---|---|---|
-| LLM-only review | 0.89 (0.80–0.96) | 0.65 (0.45–0.96) | TBD | 0.65 |
-| Code analysis only | 0.43 (0.32–0.71) | 0.29 (0.10–0.72) | TBD | 0.29 |
-| Code + trace | TBD | TBD | TBD | TBD |
+| LLM-only review | 0.88 (0.77–0.95) | 0.62 (0.42–0.96) | TBD | 0.62 |
+| Code analysis only | 0.38 (0.31–0.75) | 0.24 (0.07–0.67) | TBD | 0.24 |
+| Code + trace | 0.38 (0.31–0.75) | 0.24 (0.07–0.67) | TBD | 0.24 |
 | Full ScaleSight | TBD | TBD | TBD | TBD |
 
-So far: 8 open-source apps, 91 labelled problems, all natural (`results/20261228-161510_stats`). **The LLM-only review did clearly better than ScaleSight's code analysis**, at about $1.13 for all eight apps. ScaleSight's analysers missed most of the problems in three apps: an Express app whose helpers load each user with every related record (1 of 38 found), a shop whose image endpoints call Cloudinary (2 of 17), and a to-do app that opens a database connection inside a helper (1 of 8). It also raised 25 false alarms on one app, mostly over-fetching. Likely reasons, not yet tested: the rules only look for some query shapes, and outside services are recognised from a fixed list of SDKs.
+So far: 7 open-source apps, 84 labelled problems, all natural (`results/20261228-192553_stats`). An eighth app has no lockfile, so it could not be traced and is left out of this table so that every reviewer is scored on the same apps; with it, the code-only and LLM-only numbers are similar (`results/20261228-161510_stats`). **The LLM-only review did clearly better than ScaleSight's code analysis**, at about $1.13 for all eight apps. ScaleSight's analysers missed most of the problems in three apps: an Express app whose helpers load each user with every related record (1 of 38 found), a shop whose image endpoints call Cloudinary (2 of 17), and a to-do app that opens a database connection inside a helper (1 of 8). It also raised 25 false alarms on one app, mostly over-fetching. Likely reasons, not yet tested: the rules only look for some query shapes, and outside services are recognised from a fixed list of SDKs.
 
-Two things to keep in mind. The labels were drafted by an LLM reading the code and then checked by me, so they may lean towards what an LLM notices, which would favour the LLM-only review. And the analysers were not changed after these results: improving them and scoring again on the same apps would only measure how well they fit these eight. The rows with traces and load tests, where ScaleSight measures rather than reads, are still to come.
+Two things to keep in mind. The labels were drafted by an LLM reading the code and then checked by me, so they may lean towards what an LLM notices, which would favour the LLM-only review. And the analysers were not changed after these results: improving them and scoring again on the same apps would only measure how well they fit these eight. Adding traces did not change which problems ScaleSight reports, since the trace adds evidence to the code's findings rather than finding new ones; it raised more of them to "confirmed". What the trace does show is how endpoints behave as data grows: two unbounded list endpoints went from about 0.3 MB and 1 MB of response at 1,000 rows to 33 MB and 37 MB at 100,000 rows, and failed at 1,000,000 (`results/20261228-173413_trace`). Endpoints behind a login or calling Cloudinary could not be measured offline. Whether those measurements predict real breaking points is the job of the load tests, still to come.
 
 ### 2. Predicting where it breaks
 

@@ -1,0 +1,337 @@
+{
+  "stack": {
+    "frameworks": [
+      "Next.js"
+    ],
+    "data_access": [
+      "Prisma"
+    ],
+    "unsupported": [],
+    "supported": true
+  },
+  "endpoints": [
+    {
+      "method": "GET",
+      "path": "/api/v1/batches/{id}",
+      "handler": {
+        "file": "src/pages/api/v1/batches/[id].ts",
+        "start_line": 13,
+        "end_line": 22
+      },
+      "queries": [],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/batches/{id}",
+      "handler": {
+        "file": "src/pages/api/v1/batches/[id].ts",
+        "start_line": 13,
+        "end_line": 22
+      },
+      "queries": [],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/databases",
+      "handler": {
+        "file": "src/pages/api/v1/databases/index.ts",
+        "start_line": 7,
+        "end_line": 14
+      },
+      "queries": [],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/users/{username}",
+      "handler": {
+        "file": "src/pages/api/v1/users/[username].ts",
+        "start_line": 13,
+        "end_line": 22
+      },
+      "queries": [],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/users/{username}",
+      "handler": {
+        "file": "src/pages/api/v1/users/[username].ts",
+        "start_line": 13,
+        "end_line": 22
+      },
+      "queries": [],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/users",
+      "handler": {
+        "file": "src/pages/api/v1/users/index.ts",
+        "start_line": 8,
+        "end_line": 17
+      },
+      "queries": [],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/users",
+      "handler": {
+        "file": "src/pages/api/v1/users/index.ts",
+        "start_line": 8,
+        "end_line": 17
+      },
+      "queries": [],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    }
+  ],
+  "database": {
+    "tables": [
+      {
+        "name": "User",
+        "model": "User",
+        "columns": [
+          {
+            "field": "id",
+            "name": "id",
+            "type": "String",
+            "nullable": false
+          },
+          {
+            "field": "createdAt",
+            "name": "createdAt",
+            "type": "DateTime",
+            "nullable": false
+          },
+          {
+            "field": "updatedAt",
+            "name": "updatedAt",
+            "type": "DateTime",
+            "nullable": false
+          },
+          {
+            "field": "email",
+            "name": "email",
+            "type": "String",
+            "nullable": false
+          },
+          {
+            "field": "name",
+            "name": "name",
+            "type": "String",
+            "nullable": false
+          },
+          {
+            "field": "username",
+            "name": "username",
+            "type": "String",
+            "nullable": false
+          },
+          {
+            "field": "imageUrl",
+            "name": "imageUrl",
+            "type": "String",
+            "nullable": true
+          },
+          {
+            "field": "role",
+            "name": "role",
+            "type": "Role",
+            "nullable": false
+          }
+        ],
+        "primary_key": [
+          "id"
+        ],
+        "indexes": [
+          {
+            "columns": [
+              "email"
+            ],
+            "unique": true
+          },
+          {
+            "columns": [
+              "username"
+            ],
+            "unique": true
+          }
+        ],
+        "foreign_keys": []
+      },
+      {
+        "name": "Batch",
+        "model": "Batch",
+        "columns": [
+          {
+            "field": "id",
+            "name": "id",
+            "type": "String",
+            "nullable": false
+          },
+          {
+            "field": "createdAt",
+            "name": "createdAt",
+            "type": "DateTime",
+            "nullable": false
+          },
+          {
+            "field": "updatedAt",
+            "name": "updatedAt",
+            "type": "DateTime",
+            "nullable": false
+          },
+          {
+            "field": "title",
+            "name": "title",
+            "type": "String",
+            "nullable": false
+          },
+          {
+            "field": "description",
+            "name": "description",
+            "type": "String",
+            "nullable": true
+          },
+          {
+            "field": "purity",
+            "name": "purity",
+            "type": "Decimal",
+            "nullable": false
+          },
+          {
+            "field": "weight",
+            "name": "weight",
+            "type": "Decimal",
+            "nullable": false
+          },
+          {
+            "field": "supplierId",
+            "name": "supplierId",
+            "type": "String",
+            "nullable": false
+          }
+        ],
+        "primary_key": [
+          "id"
+        ],
+        "indexes": [],
+        "foreign_keys": [
+          {
+            "columns": [
+              "supplierId"
+            ],
+            "references_table": "Supplier",
+            "references_columns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Supplier",
+        "model": "Supplier",
+        "columns": [
+          {
+            "field": "id",
+            "name": "id",
+            "type": "String",
+            "nullable": false
+          },
+          {
+            "field": "createdAt",
+            "name": "createdAt",
+            "type": "DateTime",
+            "nullable": false
+          },
+          {
+            "field": "updatedAt",
+            "name": "updatedAt",
+            "type": "DateTime",
+            "nullable": false
+          },
+          {
+            "field": "name",
+            "name": "name",
+            "type": "String",
+            "nullable": false
+          },
+          {
+            "field": "description",
+            "name": "description",
+            "type": "String",
+            "nullable": true
+          }
+        ],
+        "primary_key": [
+          "id"
+        ],
+        "indexes": [],
+        "foreign_keys": []
+      }
+    ]
+  },
+  "dependencies": [
+    "@commitlint/cli",
+    "@commitlint/config-conventional",
+    "@prisma/client",
+    "@types/eslint",
+    "@types/jest",
+    "@types/node",
+    "@types/react",
+    "@types/react-dom",
+    "@types/supertest",
+    "@typescript-eslint/eslint-plugin",
+    "@typescript-eslint/parser",
+    "commitizen",
+    "dotenv",
+    "env-cmd",
+    "eslint",
+    "eslint-config-prettier",
+    "eslint-import-resolver-typescript",
+    "eslint-plugin-import",
+    "eslint-plugin-jest",
+    "eslint-plugin-jest-dom",
+    "eslint-plugin-jsx-a11y",
+    "eslint-plugin-no-array-reduce",
+    "eslint-plugin-prettier",
+    "eslint-plugin-react",
+    "eslint-plugin-react-hooks",
+    "eslint-plugin-storybook",
+    "eslint-plugin-testing-library",
+    "husky",
+    "jest",
+    "jest-config",
+    "jest-environment-jsdom",
+    "lint-staged",
+    "next",
+    "prettier",
+    "pretty-quick",
+    "prisma",
+    "react",
+    "react-dom",
+    "react-parallax-tilt",
+    "ts-jest",
+    "ts-node",
+    "tsc-files",
+    "typescript"
+  ],
+  "backup_hints": []
+}

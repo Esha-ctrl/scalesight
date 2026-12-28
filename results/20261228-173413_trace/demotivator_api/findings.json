@@ -1,0 +1,115 @@
+[
+  {
+    "problem": "unbounded_query",
+    "endpoint": "GET /quotes",
+    "code_refs": [
+      {
+        "file": "src/models/quotesModel.ts",
+        "start_line": 67,
+        "end_line": 69
+      }
+    ],
+    "evidence": {
+      "table": "quotes",
+      "operation": "select",
+      "filters": [],
+      "trace": {
+        "payload_bytes": {
+          "1000": 1798,
+          "100000": 1802,
+          "1000000": 1804
+        },
+        "failed_at_sizes": []
+      }
+    },
+    "source": "code+trace",
+    "confidence": "likely",
+    "verifiable_by_load": true
+  },
+  {
+    "problem": "over_fetching",
+    "endpoint": "GET /quotes",
+    "code_refs": [
+      {
+        "file": "src/models/quotesModel.ts",
+        "start_line": 83,
+        "end_line": 88
+      }
+    ],
+    "evidence": {
+      "table": "quotes",
+      "columns": [
+        "id",
+        "author",
+        "text"
+      ],
+      "operation": "select",
+      "includes_relations": false,
+      "trace": {
+        "sizes": {
+          "1000": {
+            "payload_bytes": 1798,
+            "rows": 11,
+            "bytes_per_row": 163
+          },
+          "100000": {
+            "payload_bytes": 1802,
+            "rows": 11,
+            "bytes_per_row": 164
+          },
+          "1000000": {
+            "payload_bytes": 1804,
+            "rows": 11,
+            "bytes_per_row": 164
+          }
+        }
+      }
+    },
+    "source": "code+trace",
+    "confidence": "possible",
+    "verifiable_by_load": true
+  },
+  {
+    "problem": "no_cache",
+    "endpoint": "GET /quotes",
+    "code_refs": [
+      {
+        "file": "src/models/quotesModel.ts",
+        "start_line": 67,
+        "end_line": 69
+      },
+      {
+        "file": "src/models/quotesModel.ts",
+        "start_line": 83,
+        "end_line": 88
+      }
+    ],
+    "evidence": {
+      "reads": [
+        "select quotes",
+        "select quotes"
+      ],
+      "trace": {
+        "db_ms": {
+          "1000": 0.17,
+          "100000": 9.45,
+          "1000000": 134.77
+        }
+      }
+    },
+    "source": "code+trace",
+    "confidence": "confirmed",
+    "verifiable_by_load": true
+  },
+  {
+    "problem": "no_backup",
+    "endpoint": "(whole app)",
+    "code_refs": [],
+    "evidence": {
+      "looked_for": "dump tools in scripts, compose files and CI; a managed database host"
+    },
+    "source": "code",
+    "confidence": "possible",
+    "verifiable_by_load": false
+  }
+]

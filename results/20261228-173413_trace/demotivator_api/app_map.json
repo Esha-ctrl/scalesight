@@ -1,0 +1,246 @@
+{
+  "stack": {
+    "frameworks": [
+      "Express"
+    ],
+    "data_access": [
+      "Drizzle",
+      "pg"
+    ],
+    "unsupported": [],
+    "supported": true
+  },
+  "endpoints": [
+    {
+      "method": "GET",
+      "path": "/quotes",
+      "handler": {
+        "file": "src/controllers/quotesController.ts",
+        "start_line": 29,
+        "end_line": 128
+      },
+      "queries": [
+        {
+          "library": "drizzle",
+          "model": "quotes",
+          "operation": "select",
+          "args": [
+            "from"
+          ],
+          "filters": [],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": true,
+          "code_ref": {
+            "file": "src/models/quotesModel.ts",
+            "start_line": 67,
+            "end_line": 69
+          },
+          "loop": null
+        },
+        {
+          "library": "drizzle",
+          "model": "quotes",
+          "operation": "select",
+          "args": [
+            "from",
+            "orderBy",
+            "limit",
+            "offset"
+          ],
+          "filters": [],
+          "sorts": [
+            "id"
+          ],
+          "sql": null,
+          "picks_columns": false,
+          "code_ref": {
+            "file": "src/models/quotesModel.ts",
+            "start_line": 83,
+            "end_line": 88
+          },
+          "loop": null
+        }
+      ],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    },
+    {
+      "method": "POST",
+      "path": "/quotes",
+      "handler": {
+        "file": "src/controllers/quotesController.ts",
+        "start_line": 130,
+        "end_line": 167
+      },
+      "queries": [
+        {
+          "library": "drizzle",
+          "model": "quotes",
+          "operation": "insert",
+          "args": [
+            "values",
+            "returning"
+          ],
+          "filters": [],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": null,
+          "code_ref": {
+            "file": "src/models/quotesModel.ts",
+            "start_line": 102,
+            "end_line": 105
+          },
+          "loop": null
+        }
+      ],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    },
+    {
+      "method": "GET",
+      "path": "/quotes/{id}",
+      "handler": {
+        "file": "src/controllers/quotesController.ts",
+        "start_line": 169,
+        "end_line": 200
+      },
+      "queries": [
+        {
+          "library": "drizzle",
+          "model": "quotes",
+          "operation": "select",
+          "args": [
+            "from",
+            "where"
+          ],
+          "filters": [
+            "id"
+          ],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": false,
+          "code_ref": {
+            "file": "src/models/quotesModel.ts",
+            "start_line": 127,
+            "end_line": 130
+          },
+          "loop": null
+        }
+      ],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    },
+    {
+      "method": "DELETE",
+      "path": "/quotes/{id}",
+      "handler": {
+        "file": "src/controllers/quotesController.ts",
+        "start_line": 202,
+        "end_line": 233
+      },
+      "queries": [
+        {
+          "library": "drizzle",
+          "model": "quotes",
+          "operation": "delete",
+          "args": [
+            "where",
+            "returning"
+          ],
+          "filters": [
+            "id"
+          ],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": null,
+          "code_ref": {
+            "file": "src/models/quotesModel.ts",
+            "start_line": 151,
+            "end_line": 154
+          },
+          "loop": null
+        }
+      ],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    }
+  ],
+  "database": {
+    "tables": [
+      {
+        "name": "quotes",
+        "model": "quotes",
+        "columns": [
+          {
+            "field": "id",
+            "name": "id",
+            "type": "serial",
+            "nullable": false
+          },
+          {
+            "field": "author",
+            "name": "author",
+            "type": "varchar",
+            "nullable": true
+          },
+          {
+            "field": "text",
+            "name": "text",
+            "type": "text",
+            "nullable": false
+          }
+        ],
+        "primary_key": [
+          "id"
+        ],
+        "indexes": [],
+        "foreign_keys": []
+      }
+    ]
+  },
+  "dependencies": [
+    "@types/cors",
+    "@types/dotenv-flow",
+    "@types/express",
+    "@types/jest",
+    "@types/json-schema",
+    "@types/node",
+    "@types/pg",
+    "@types/supertest",
+    "@typescript-eslint/eslint-plugin",
+    "@typescript-eslint/parser",
+    "cors",
+    "cross-env",
+    "dotenv-flow",
+    "drizzle-kit",
+    "drizzle-orm",
+    "eslint",
+    "eslint-config-prettier",
+    "eslint-plugin-prettier",
+    "esm",
+    "express",
+    "express-json-validator-middleware",
+    "express-rate-limit",
+    "express-winston",
+    "husky",
+    "jest",
+    "pg",
+    "prettier",
+    "rimraf",
+    "supertest",
+    "ts-custom-error",
+    "ts-jest",
+    "ts-node",
+    "ts-node-dev",
+    "tsconfig-paths",
+    "typescript",
+    "winston",
+    "winston-daily-rotate-file"
+  ],
+  "backup_hints": []
+}

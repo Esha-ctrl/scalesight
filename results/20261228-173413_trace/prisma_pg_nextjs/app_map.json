@@ -1,0 +1,2241 @@
+{
+  "stack": {
+    "frameworks": [
+      "Next.js"
+    ],
+    "data_access": [
+      "Prisma"
+    ],
+    "unsupported": [],
+    "supported": true
+  },
+  "endpoints": [
+    {
+      "method": "ANY",
+      "path": "/api",
+      "handler": {
+        "file": "pages/api/index.ts",
+        "start_line": 3,
+        "end_line": 10
+      },
+      "queries": [],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    },
+    {
+      "method": "PUT",
+      "path": "/api/brand/{id}",
+      "handler": {
+        "file": "pages/api/brand/[id].ts",
+        "start_line": 5,
+        "end_line": 30
+      },
+      "queries": [
+        {
+          "library": "prisma",
+          "model": "Brand",
+          "operation": "update",
+          "args": [
+            "where",
+            "data"
+          ],
+          "filters": [
+            "id"
+          ],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": null,
+          "code_ref": {
+            "file": "pages/api/brand/[id].ts",
+            "start_line": 41,
+            "end_line": 47
+          },
+          "loop": null
+        },
+        {
+          "library": "prisma",
+          "model": "Brand",
+          "operation": "findMany",
+          "args": [
+            "where"
+          ],
+          "filters": [
+            "name"
+          ],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": false,
+          "code_ref": {
+            "file": "pages/api/brand/[id].ts",
+            "start_line": 48,
+            "end_line": 52
+          },
+          "loop": null
+        },
+        {
+          "library": "prisma",
+          "model": "Brand",
+          "operation": "findMany",
+          "args": [],
+          "filters": [],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": false,
+          "code_ref": {
+            "file": "pages/api/brand/[id].ts",
+            "start_line": 56,
+            "end_line": 56
+          },
+          "loop": null
+        },
+        {
+          "library": "prisma",
+          "model": "Brand",
+          "operation": "findMany",
+          "args": [
+            "where",
+            "include"
+          ],
+          "filters": [
+            "name"
+          ],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": false,
+          "code_ref": {
+            "file": "pages/api/brand/[id].ts",
+            "start_line": 87,
+            "end_line": 94
+          },
+          "loop": null
+        },
+        {
+          "library": "prisma",
+          "model": "Brand",
+          "operation": "findMany",
+          "args": [],
+          "filters": [],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": false,
+          "code_ref": {
+            "file": "pages/api/brand/[id].ts",
+            "start_line": 96,
+            "end_line": 96
+          },
+          "loop": null
+        }
+      ],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/brand/{id}",
+      "handler": {
+        "file": "pages/api/brand/[id].ts",
+        "start_line": 5,
+        "end_line": 30
+      },
+      "queries": [
+        {
+          "library": "prisma",
+          "model": "Brand",
+          "operation": "deleteMany",
+          "args": [
+            "where"
+          ],
+          "filters": [
+            "name"
+          ],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": null,
+          "code_ref": {
+            "file": "pages/api/brand/[id].ts",
+            "start_line": 65,
+            "end_line": 69
+          },
+          "loop": null
+        },
+        {
+          "library": "prisma",
+          "model": "Brand",
+          "operation": "findMany",
+          "args": [
+            "where"
+          ],
+          "filters": [
+            "name"
+          ],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": false,
+          "code_ref": {
+            "file": "pages/api/brand/[id].ts",
+            "start_line": 70,
+            "end_line": 74
+          },
+          "loop": null
+        },
+        {
+          "library": "prisma",
+          "model": "Brand",
+          "operation": "findMany",
+          "args": [
+            "where"
+          ],
+          "filters": [
+            "name"
+          ],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": false,
+          "code_ref": {
+            "file": "pages/api/brand/[id].ts",
+            "start_line": 76,
+            "end_line": 80
+          },
+          "loop": null
+        }
+      ],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/brand/{id}",
+      "handler": {
+        "file": "pages/api/brand/[id].ts",
+        "start_line": 5,
+        "end_line": 30
+      },
+      "queries": [
+        {
+          "library": "prisma",
+          "model": "Brand",
+          "operation": "findMany",
+          "args": [
+            "where",
+            "include"
+          ],
+          "filters": [
+            "name"
+          ],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": false,
+          "code_ref": {
+            "file": "pages/api/brand/[id].ts",
+            "start_line": 87,
+            "end_line": 94
+          },
+          "loop": null
+        },
+        {
+          "library": "prisma",
+          "model": "Brand",
+          "operation": "findMany",
+          "args": [],
+          "filters": [],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": false,
+          "code_ref": {
+            "file": "pages/api/brand/[id].ts",
+            "start_line": 96,
+            "end_line": 96
+          },
+          "loop": null
+        }
+      ],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/brand",
+      "handler": {
+        "file": "pages/api/brand/index.ts",
+        "start_line": 5,
+        "end_line": 16
+      },
+      "queries": [
+        {
+          "library": "prisma",
+          "model": "Brand",
+          "operation": "create",
+          "args": [
+            "data"
+          ],
+          "filters": [],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": null,
+          "code_ref": {
+            "file": "pages/api/brand/index.ts",
+            "start_line": 18,
+            "end_line": 20
+          },
+          "loop": null
+        }
+      ],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/brand",
+      "handler": {
+        "file": "pages/api/brand/index.ts",
+        "start_line": 5,
+        "end_line": 16
+      },
+      "queries": [
+        {
+          "library": "prisma",
+          "model": "Brand",
+          "operation": "findMany",
+          "args": [],
+          "filters": [],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": false,
+          "code_ref": {
+            "file": "pages/api/brand/index.ts",
+            "start_line": 23,
+            "end_line": 23
+          },
+          "loop": null
+        }
+      ],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    },
+    {
+      "method": "PUT",
+      "path": "/api/category/{id}",
+      "handler": {
+        "file": "pages/api/category/[id].ts",
+        "start_line": 5,
+        "end_line": 31
+      },
+      "queries": [
+        {
+          "library": "prisma",
+          "model": "Category",
+          "operation": "update",
+          "args": [
+            "where",
+            "data"
+          ],
+          "filters": [
+            "id"
+          ],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": null,
+          "code_ref": {
+            "file": "pages/api/category/[id].ts",
+            "start_line": 42,
+            "end_line": 48
+          },
+          "loop": null
+        },
+        {
+          "library": "prisma",
+          "model": "Category",
+          "operation": "findMany",
+          "args": [
+            "where"
+          ],
+          "filters": [
+            "name"
+          ],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": false,
+          "code_ref": {
+            "file": "pages/api/category/[id].ts",
+            "start_line": 49,
+            "end_line": 53
+          },
+          "loop": null
+        },
+        {
+          "library": "prisma",
+          "model": "Category",
+          "operation": "findMany",
+          "args": [],
+          "filters": [],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": false,
+          "code_ref": {
+            "file": "pages/api/category/[id].ts",
+            "start_line": 57,
+            "end_line": 57
+          },
+          "loop": null
+        },
+        {
+          "library": "prisma",
+          "model": "Category",
+          "operation": "findMany",
+          "args": [
+            "where",
+            "include"
+          ],
+          "filters": [
+            "name"
+          ],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": false,
+          "code_ref": {
+            "file": "pages/api/category/[id].ts",
+            "start_line": 87,
+            "end_line": 94
+          },
+          "loop": null
+        },
+        {
+          "library": "prisma",
+          "model": "Category",
+          "operation": "findMany",
+          "args": [],
+          "filters": [],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": false,
+          "code_ref": {
+            "file": "pages/api/category/[id].ts",
+            "start_line": 96,
+            "end_line": 96
+          },
+          "loop": null
+        }
+      ],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/category/{id}",
+      "handler": {
+        "file": "pages/api/category/[id].ts",
+        "start_line": 5,
+        "end_line": 31
+      },
+      "queries": [
+        {
+          "library": "prisma",
+          "model": "Category",
+          "operation": "deleteMany",
+          "args": [
+            "where"
+          ],
+          "filters": [
+            "name"
+          ],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": null,
+          "code_ref": {
+            "file": "pages/api/category/[id].ts",
+            "start_line": 65,
+            "end_line": 69
+          },
+          "loop": null
+        },
+        {
+          "library": "prisma",
+          "model": "Category",
+          "operation": "findMany",
+          "args": [
+            "where"
+          ],
+          "filters": [
+            "name"
+          ],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": false,
+          "code_ref": {
+            "file": "pages/api/category/[id].ts",
+            "start_line": 70,
+            "end_line": 74
+          },
+          "loop": null
+        },
+        {
+          "library": "prisma",
+          "model": "Category",
+          "operation": "findMany",
+          "args": [
+            "where"
+          ],
+          "filters": [
+            "name"
+          ],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": false,
+          "code_ref": {
+            "file": "pages/api/category/[id].ts",
+            "start_line": 76,
+            "end_line": 80
+          },
+          "loop": null
+        }
+      ],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/category/{id}",
+      "handler": {
+        "file": "pages/api/category/[id].ts",
+        "start_line": 5,
+        "end_line": 31
+      },
+      "queries": [
+        {
+          "library": "prisma",
+          "model": "Category",
+          "operation": "findMany",
+          "args": [
+            "where",
+            "include"
+          ],
+          "filters": [
+            "name"
+          ],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": false,
+          "code_ref": {
+            "file": "pages/api/category/[id].ts",
+            "start_line": 87,
+            "end_line": 94
+          },
+          "loop": null
+        },
+        {
+          "library": "prisma",
+          "model": "Category",
+          "operation": "findMany",
+          "args": [],
+          "filters": [],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": false,
+          "code_ref": {
+            "file": "pages/api/category/[id].ts",
+            "start_line": 96,
+            "end_line": 96
+          },
+          "loop": null
+        }
+      ],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/category",
+      "handler": {
+        "file": "pages/api/category/index.ts",
+        "start_line": 5,
+        "end_line": 20
+      },
+      "queries": [
+        {
+          "library": "prisma",
+          "model": "Category",
+          "operation": "create",
+          "args": [
+            "data"
+          ],
+          "filters": [],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": null,
+          "code_ref": {
+            "file": "pages/api/category/index.ts",
+            "start_line": 22,
+            "end_line": 24
+          },
+          "loop": null
+        }
+      ],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/category",
+      "handler": {
+        "file": "pages/api/category/index.ts",
+        "start_line": 5,
+        "end_line": 20
+      },
+      "queries": [
+        {
+          "library": "prisma",
+          "model": "Category",
+          "operation": "findMany",
+          "args": [],
+          "filters": [],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": false,
+          "code_ref": {
+            "file": "pages/api/category/index.ts",
+            "start_line": 27,
+            "end_line": 27
+          },
+          "loop": null
+        }
+      ],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    },
+    {
+      "method": "PUT",
+      "path": "/api/login/{id}",
+      "handler": {
+        "file": "pages/api/login/[id].ts",
+        "start_line": 18,
+        "end_line": 37
+      },
+      "queries": [
+        {
+          "library": "prisma",
+          "model": "User",
+          "operation": "update",
+          "args": [
+            "where",
+            "data"
+          ],
+          "filters": [
+            "id"
+          ],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": null,
+          "code_ref": {
+            "file": "pages/api/login/[id].ts",
+            "start_line": 41,
+            "end_line": 47
+          },
+          "loop": null
+        },
+        {
+          "library": "prisma",
+          "model": "User",
+          "operation": "findMany",
+          "args": [
+            "where"
+          ],
+          "filters": [
+            "id"
+          ],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": false,
+          "code_ref": {
+            "file": "pages/api/login/[id].ts",
+            "start_line": 48,
+            "end_line": 52
+          },
+          "loop": null
+        },
+        {
+          "library": "prisma",
+          "model": "User",
+          "operation": "findMany",
+          "args": [],
+          "filters": [],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": false,
+          "code_ref": {
+            "file": "pages/api/login/[id].ts",
+            "start_line": 56,
+            "end_line": 56
+          },
+          "loop": null
+        }
+      ],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/login/{id}",
+      "handler": {
+        "file": "pages/api/login/[id].ts",
+        "start_line": 18,
+        "end_line": 37
+      },
+      "queries": [
+        {
+          "library": "prisma",
+          "model": "User",
+          "operation": "deleteMany",
+          "args": [
+            "where"
+          ],
+          "filters": [
+            "id"
+          ],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": null,
+          "code_ref": {
+            "file": "pages/api/login/[id].ts",
+            "start_line": 63,
+            "end_line": 67
+          },
+          "loop": null
+        },
+        {
+          "library": "prisma",
+          "model": "User",
+          "operation": "findMany",
+          "args": [
+            "where"
+          ],
+          "filters": [
+            "id"
+          ],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": false,
+          "code_ref": {
+            "file": "pages/api/login/[id].ts",
+            "start_line": 68,
+            "end_line": 72
+          },
+          "loop": null
+        },
+        {
+          "library": "prisma",
+          "model": "User",
+          "operation": "findMany",
+          "args": [
+            "where"
+          ],
+          "filters": [
+            "id"
+          ],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": false,
+          "code_ref": {
+            "file": "pages/api/login/[id].ts",
+            "start_line": 74,
+            "end_line": 78
+          },
+          "loop": null
+        }
+      ],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/login/{id}",
+      "handler": {
+        "file": "pages/api/login/[id].ts",
+        "start_line": 18,
+        "end_line": 37
+      },
+      "queries": [
+        {
+          "library": "prisma",
+          "model": "User",
+          "operation": "findMany",
+          "args": [
+            "where",
+            "select"
+          ],
+          "filters": [
+            "email",
+            "password"
+          ],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": true,
+          "code_ref": {
+            "file": "pages/api/login/[id].ts",
+            "start_line": 91,
+            "end_line": 104
+          },
+          "loop": null
+        }
+      ],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/login",
+      "handler": {
+        "file": "pages/api/login/index.ts",
+        "start_line": 10,
+        "end_line": 22
+      },
+      "queries": [
+        {
+          "library": "prisma",
+          "model": "User",
+          "operation": "findFirst",
+          "args": [
+            "where",
+            "select"
+          ],
+          "filters": [
+            "email"
+          ],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": true,
+          "code_ref": {
+            "file": "pages/api/login/index.ts",
+            "start_line": 26,
+            "end_line": 40
+          },
+          "loop": null
+        }
+      ],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/login",
+      "handler": {
+        "file": "pages/api/login/index.ts",
+        "start_line": 10,
+        "end_line": 22
+      },
+      "queries": [],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    },
+    {
+      "method": "PUT",
+      "path": "/api/product/{id}",
+      "handler": {
+        "file": "pages/api/product/[id].ts",
+        "start_line": 5,
+        "end_line": 30
+      },
+      "queries": [
+        {
+          "library": "prisma",
+          "model": "Product",
+          "operation": "update",
+          "args": [
+            "where",
+            "data"
+          ],
+          "filters": [
+            "id"
+          ],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": null,
+          "code_ref": {
+            "file": "pages/api/product/[id].ts",
+            "start_line": 34,
+            "end_line": 40
+          },
+          "loop": null
+        },
+        {
+          "library": "prisma",
+          "model": "Product",
+          "operation": "findMany",
+          "args": [
+            "where"
+          ],
+          "filters": [
+            "id"
+          ],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": false,
+          "code_ref": {
+            "file": "pages/api/product/[id].ts",
+            "start_line": 41,
+            "end_line": 45
+          },
+          "loop": null
+        },
+        {
+          "library": "prisma",
+          "model": "Product",
+          "operation": "findMany",
+          "args": [],
+          "filters": [],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": false,
+          "code_ref": {
+            "file": "pages/api/product/[id].ts",
+            "start_line": 49,
+            "end_line": 49
+          },
+          "loop": null
+        }
+      ],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/product/{id}",
+      "handler": {
+        "file": "pages/api/product/[id].ts",
+        "start_line": 5,
+        "end_line": 30
+      },
+      "queries": [
+        {
+          "library": "prisma",
+          "model": "Product",
+          "operation": "deleteMany",
+          "args": [
+            "where"
+          ],
+          "filters": [
+            "id"
+          ],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": null,
+          "code_ref": {
+            "file": "pages/api/product/[id].ts",
+            "start_line": 57,
+            "end_line": 61
+          },
+          "loop": null
+        },
+        {
+          "library": "prisma",
+          "model": "Product",
+          "operation": "findMany",
+          "args": [
+            "where"
+          ],
+          "filters": [
+            "id"
+          ],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": false,
+          "code_ref": {
+            "file": "pages/api/product/[id].ts",
+            "start_line": 62,
+            "end_line": 66
+          },
+          "loop": null
+        },
+        {
+          "library": "prisma",
+          "model": "Product",
+          "operation": "findMany",
+          "args": [
+            "where"
+          ],
+          "filters": [
+            "id"
+          ],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": false,
+          "code_ref": {
+            "file": "pages/api/product/[id].ts",
+            "start_line": 68,
+            "end_line": 72
+          },
+          "loop": null
+        }
+      ],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/product/{id}",
+      "handler": {
+        "file": "pages/api/product/[id].ts",
+        "start_line": 5,
+        "end_line": 30
+      },
+      "queries": [
+        {
+          "library": "prisma",
+          "model": "Product",
+          "operation": "findMany",
+          "args": [
+            "where"
+          ],
+          "filters": [
+            "id"
+          ],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": false,
+          "code_ref": {
+            "file": "pages/api/product/[id].ts",
+            "start_line": 79,
+            "end_line": 83
+          },
+          "loop": null
+        },
+        {
+          "library": "prisma",
+          "model": "Product",
+          "operation": "findMany",
+          "args": [],
+          "filters": [],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": false,
+          "code_ref": {
+            "file": "pages/api/product/[id].ts",
+            "start_line": 85,
+            "end_line": 85
+          },
+          "loop": null
+        }
+      ],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/product",
+      "handler": {
+        "file": "pages/api/product/index.ts",
+        "start_line": 5,
+        "end_line": 21
+      },
+      "queries": [
+        {
+          "library": "prisma",
+          "model": "Product",
+          "operation": "create",
+          "args": [
+            "data"
+          ],
+          "filters": [],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": null,
+          "code_ref": {
+            "file": "pages/api/product/index.ts",
+            "start_line": 23,
+            "end_line": 25
+          },
+          "loop": null
+        }
+      ],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/product",
+      "handler": {
+        "file": "pages/api/product/index.ts",
+        "start_line": 5,
+        "end_line": 21
+      },
+      "queries": [
+        {
+          "library": "prisma",
+          "model": "Product",
+          "operation": "findMany",
+          "args": [],
+          "filters": [],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": false,
+          "code_ref": {
+            "file": "pages/api/product/index.ts",
+            "start_line": 28,
+            "end_line": 28
+          },
+          "loop": null
+        }
+      ],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    },
+    {
+      "method": "PUT",
+      "path": "/api/sell/{id}",
+      "handler": {
+        "file": "pages/api/sell/[id].ts",
+        "start_line": 5,
+        "end_line": 24
+      },
+      "queries": [
+        {
+          "library": "prisma",
+          "model": "Sell",
+          "operation": "update",
+          "args": [
+            "where",
+            "data"
+          ],
+          "filters": [
+            "id"
+          ],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": null,
+          "code_ref": {
+            "file": "pages/api/sell/[id].ts",
+            "start_line": 29,
+            "end_line": 35
+          },
+          "loop": null
+        },
+        {
+          "library": "prisma",
+          "model": "Sell",
+          "operation": "findMany",
+          "args": [
+            "where"
+          ],
+          "filters": [
+            "id"
+          ],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": false,
+          "code_ref": {
+            "file": "pages/api/sell/[id].ts",
+            "start_line": 36,
+            "end_line": 40
+          },
+          "loop": null
+        },
+        {
+          "library": "prisma",
+          "model": "Sell",
+          "operation": "findMany",
+          "args": [],
+          "filters": [],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": false,
+          "code_ref": {
+            "file": "pages/api/sell/[id].ts",
+            "start_line": 44,
+            "end_line": 44
+          },
+          "loop": null
+        }
+      ],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/sell/{id}",
+      "handler": {
+        "file": "pages/api/sell/[id].ts",
+        "start_line": 5,
+        "end_line": 24
+      },
+      "queries": [
+        {
+          "library": "prisma",
+          "model": "Sell",
+          "operation": "deleteMany",
+          "args": [
+            "where"
+          ],
+          "filters": [
+            "id"
+          ],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": null,
+          "code_ref": {
+            "file": "pages/api/sell/[id].ts",
+            "start_line": 51,
+            "end_line": 55
+          },
+          "loop": null
+        },
+        {
+          "library": "prisma",
+          "model": "Sell",
+          "operation": "findMany",
+          "args": [
+            "where"
+          ],
+          "filters": [
+            "id"
+          ],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": false,
+          "code_ref": {
+            "file": "pages/api/sell/[id].ts",
+            "start_line": 56,
+            "end_line": 60
+          },
+          "loop": null
+        },
+        {
+          "library": "prisma",
+          "model": "Sell",
+          "operation": "findMany",
+          "args": [
+            "where"
+          ],
+          "filters": [
+            "id"
+          ],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": false,
+          "code_ref": {
+            "file": "pages/api/sell/[id].ts",
+            "start_line": 62,
+            "end_line": 66
+          },
+          "loop": null
+        }
+      ],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/sell/{id}",
+      "handler": {
+        "file": "pages/api/sell/[id].ts",
+        "start_line": 5,
+        "end_line": 24
+      },
+      "queries": [
+        {
+          "library": "prisma",
+          "model": "Sell",
+          "operation": "findMany",
+          "args": [
+            "where"
+          ],
+          "filters": [
+            "id"
+          ],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": false,
+          "code_ref": {
+            "file": "pages/api/sell/[id].ts",
+            "start_line": 72,
+            "end_line": 76
+          },
+          "loop": null
+        },
+        {
+          "library": "prisma",
+          "model": "Sell",
+          "operation": "findMany",
+          "args": [],
+          "filters": [],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": false,
+          "code_ref": {
+            "file": "pages/api/sell/[id].ts",
+            "start_line": 78,
+            "end_line": 78
+          },
+          "loop": null
+        }
+      ],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/sell",
+      "handler": {
+        "file": "pages/api/sell/index.ts",
+        "start_line": 5,
+        "end_line": 22
+      },
+      "queries": [
+        {
+          "library": "prisma",
+          "model": "Sell",
+          "operation": "create",
+          "args": [
+            "data"
+          ],
+          "filters": [],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": null,
+          "code_ref": {
+            "file": "pages/api/sell/index.ts",
+            "start_line": 24,
+            "end_line": 26
+          },
+          "loop": null
+        }
+      ],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/sell",
+      "handler": {
+        "file": "pages/api/sell/index.ts",
+        "start_line": 5,
+        "end_line": 22
+      },
+      "queries": [
+        {
+          "library": "prisma",
+          "model": "Sell",
+          "operation": "findMany",
+          "args": [],
+          "filters": [],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": false,
+          "code_ref": {
+            "file": "pages/api/sell/index.ts",
+            "start_line": 29,
+            "end_line": 29
+          },
+          "loop": null
+        }
+      ],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    },
+    {
+      "method": "PUT",
+      "path": "/api/user/{id}",
+      "handler": {
+        "file": "pages/api/user/[id].ts",
+        "start_line": 18,
+        "end_line": 36
+      },
+      "queries": [
+        {
+          "library": "prisma",
+          "model": "User",
+          "operation": "update",
+          "args": [
+            "where",
+            "data"
+          ],
+          "filters": [
+            "id"
+          ],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": null,
+          "code_ref": {
+            "file": "pages/api/user/[id].ts",
+            "start_line": 40,
+            "end_line": 46
+          },
+          "loop": null
+        },
+        {
+          "library": "prisma",
+          "model": "User",
+          "operation": "findMany",
+          "args": [
+            "where"
+          ],
+          "filters": [
+            "id"
+          ],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": false,
+          "code_ref": {
+            "file": "pages/api/user/[id].ts",
+            "start_line": 47,
+            "end_line": 51
+          },
+          "loop": null
+        },
+        {
+          "library": "prisma",
+          "model": "User",
+          "operation": "findMany",
+          "args": [],
+          "filters": [],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": false,
+          "code_ref": {
+            "file": "pages/api/user/[id].ts",
+            "start_line": 55,
+            "end_line": 55
+          },
+          "loop": null
+        }
+      ],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/user/{id}",
+      "handler": {
+        "file": "pages/api/user/[id].ts",
+        "start_line": 18,
+        "end_line": 36
+      },
+      "queries": [
+        {
+          "library": "prisma",
+          "model": "User",
+          "operation": "deleteMany",
+          "args": [
+            "where"
+          ],
+          "filters": [
+            "id"
+          ],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": null,
+          "code_ref": {
+            "file": "pages/api/user/[id].ts",
+            "start_line": 62,
+            "end_line": 66
+          },
+          "loop": null
+        },
+        {
+          "library": "prisma",
+          "model": "User",
+          "operation": "findMany",
+          "args": [
+            "where"
+          ],
+          "filters": [
+            "id"
+          ],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": false,
+          "code_ref": {
+            "file": "pages/api/user/[id].ts",
+            "start_line": 67,
+            "end_line": 71
+          },
+          "loop": null
+        },
+        {
+          "library": "prisma",
+          "model": "User",
+          "operation": "findMany",
+          "args": [
+            "where"
+          ],
+          "filters": [
+            "id"
+          ],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": false,
+          "code_ref": {
+            "file": "pages/api/user/[id].ts",
+            "start_line": 73,
+            "end_line": 77
+          },
+          "loop": null
+        }
+      ],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/user/{id}",
+      "handler": {
+        "file": "pages/api/user/[id].ts",
+        "start_line": 18,
+        "end_line": 36
+      },
+      "queries": [
+        {
+          "library": "prisma",
+          "model": "User",
+          "operation": "findMany",
+          "args": [
+            "where",
+            "select"
+          ],
+          "filters": [
+            "email"
+          ],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": true,
+          "code_ref": {
+            "file": "pages/api/user/[id].ts",
+            "start_line": 88,
+            "end_line": 100
+          },
+          "loop": null
+        }
+      ],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/user",
+      "handler": {
+        "file": "pages/api/user/index.ts",
+        "start_line": 20,
+        "end_line": 38
+      },
+      "queries": [
+        {
+          "library": "prisma",
+          "model": "User",
+          "operation": "findUnique",
+          "args": [
+            "where"
+          ],
+          "filters": [
+            "email"
+          ],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": false,
+          "code_ref": {
+            "file": "pages/api/user/index.ts",
+            "start_line": 43,
+            "end_line": 43
+          },
+          "loop": null
+        },
+        {
+          "library": "prisma",
+          "model": "User",
+          "operation": "create",
+          "args": [
+            "data"
+          ],
+          "filters": [],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": null,
+          "code_ref": {
+            "file": "pages/api/user/index.ts",
+            "start_line": 49,
+            "end_line": 57
+          },
+          "loop": null
+        }
+      ],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/user",
+      "handler": {
+        "file": "pages/api/user/index.ts",
+        "start_line": 20,
+        "end_line": 38
+      },
+      "queries": [
+        {
+          "library": "prisma",
+          "model": "User",
+          "operation": "findMany",
+          "args": [
+            "select"
+          ],
+          "filters": [],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": true,
+          "code_ref": {
+            "file": "pages/api/user/index.ts",
+            "start_line": 62,
+            "end_line": 71
+          },
+          "loop": null
+        }
+      ],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    }
+  ],
+  "database": {
+    "tables": [
+      {
+        "name": "Product",
+        "model": "Product",
+        "columns": [
+          {
+            "field": "id",
+            "name": "id",
+            "type": "String",
+            "nullable": false
+          },
+          {
+            "field": "image",
+            "name": "image",
+            "type": "String",
+            "nullable": true
+          },
+          {
+            "field": "title",
+            "name": "title",
+            "type": "String",
+            "nullable": false
+          },
+          {
+            "field": "description",
+            "name": "description",
+            "type": "Json[]",
+            "nullable": false
+          },
+          {
+            "field": "quantity",
+            "name": "quantity",
+            "type": "Int",
+            "nullable": false
+          },
+          {
+            "field": "price",
+            "name": "price",
+            "type": "Float",
+            "nullable": false
+          },
+          {
+            "field": "authenticity",
+            "name": "authenticity",
+            "type": "Int",
+            "nullable": true
+          },
+          {
+            "field": "returnPolicy",
+            "name": "returnPolicy",
+            "type": "Int",
+            "nullable": true
+          },
+          {
+            "field": "warranty",
+            "name": "warranty",
+            "type": "Int",
+            "nullable": true
+          },
+          {
+            "field": "createdAt",
+            "name": "createdAt",
+            "type": "DateTime",
+            "nullable": false
+          },
+          {
+            "field": "updatedAt",
+            "name": "updatedAt",
+            "type": "DateTime",
+            "nullable": false
+          }
+        ],
+        "primary_key": [
+          "id"
+        ],
+        "indexes": [
+          {
+            "columns": [
+              "id"
+            ],
+            "unique": true
+          }
+        ],
+        "foreign_keys": []
+      },
+      {
+        "name": "Sell",
+        "model": "Sell",
+        "columns": [
+          {
+            "field": "id",
+            "name": "id",
+            "type": "String",
+            "nullable": false
+          },
+          {
+            "field": "userId",
+            "name": "userId",
+            "type": "String",
+            "nullable": true
+          },
+          {
+            "field": "address",
+            "name": "address",
+            "type": "String",
+            "nullable": true
+          },
+          {
+            "field": "price",
+            "name": "price",
+            "type": "Float",
+            "nullable": false
+          },
+          {
+            "field": "status",
+            "name": "status",
+            "type": "Int",
+            "nullable": true
+          },
+          {
+            "field": "sold",
+            "name": "sold",
+            "type": "Json[]",
+            "nullable": false
+          },
+          {
+            "field": "createdAt",
+            "name": "createdAt",
+            "type": "DateTime",
+            "nullable": false
+          },
+          {
+            "field": "updatedAt",
+            "name": "updatedAt",
+            "type": "DateTime",
+            "nullable": false
+          }
+        ],
+        "primary_key": [
+          "id"
+        ],
+        "indexes": [
+          {
+            "columns": [
+              "id"
+            ],
+            "unique": true
+          }
+        ],
+        "foreign_keys": [
+          {
+            "columns": [
+              "userId"
+            ],
+            "references_table": "User",
+            "references_columns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "User",
+        "model": "User",
+        "columns": [
+          {
+            "field": "id",
+            "name": "id",
+            "type": "String",
+            "nullable": false
+          },
+          {
+            "field": "password",
+            "name": "password",
+            "type": "String",
+            "nullable": false
+          },
+          {
+            "field": "phone",
+            "name": "phone",
+            "type": "String",
+            "nullable": true
+          },
+          {
+            "field": "name",
+            "name": "name",
+            "type": "String",
+            "nullable": true
+          },
+          {
+            "field": "surname",
+            "name": "surname",
+            "type": "String",
+            "nullable": true
+          },
+          {
+            "field": "email",
+            "name": "email",
+            "type": "String",
+            "nullable": false
+          },
+          {
+            "field": "emailVerified",
+            "name": "email_verified",
+            "type": "DateTime",
+            "nullable": true
+          },
+          {
+            "field": "image",
+            "name": "image",
+            "type": "String",
+            "nullable": true
+          },
+          {
+            "field": "createdAt",
+            "name": "created_at",
+            "type": "DateTime",
+            "nullable": false
+          },
+          {
+            "field": "updatedAt",
+            "name": "updated_at",
+            "type": "DateTime",
+            "nullable": false
+          }
+        ],
+        "primary_key": [
+          "id"
+        ],
+        "indexes": [
+          {
+            "columns": [
+              "id"
+            ],
+            "unique": true
+          },
+          {
+            "columns": [
+              "email"
+            ],
+            "unique": true
+          }
+        ],
+        "foreign_keys": []
+      },
+      {
+        "name": "Category",
+        "model": "Category",
+        "columns": [
+          {
+            "field": "id",
+            "name": "id",
+            "type": "String",
+            "nullable": false
+          },
+          {
+            "field": "name",
+            "name": "name",
+            "type": "String",
+            "nullable": false
+          },
+          {
+            "field": "image",
+            "name": "image",
+            "type": "String",
+            "nullable": true
+          },
+          {
+            "field": "createdAt",
+            "name": "createdAt",
+            "type": "DateTime",
+            "nullable": false
+          },
+          {
+            "field": "updatedAt",
+            "name": "updatedAt",
+            "type": "DateTime",
+            "nullable": false
+          }
+        ],
+        "primary_key": [
+          "id"
+        ],
+        "indexes": [
+          {
+            "columns": [
+              "id"
+            ],
+            "unique": true
+          },
+          {
+            "columns": [
+              "name"
+            ],
+            "unique": true
+          }
+        ],
+        "foreign_keys": []
+      },
+      {
+        "name": "Brand",
+        "model": "Brand",
+        "columns": [
+          {
+            "field": "id",
+            "name": "id",
+            "type": "String",
+            "nullable": false
+          },
+          {
+            "field": "name",
+            "name": "name",
+            "type": "String",
+            "nullable": false
+          },
+          {
+            "field": "image",
+            "name": "image",
+            "type": "String",
+            "nullable": true
+          },
+          {
+            "field": "createdAt",
+            "name": "createdAt",
+            "type": "DateTime",
+            "nullable": false
+          },
+          {
+            "field": "updatedAt",
+            "name": "updatedAt",
+            "type": "DateTime",
+            "nullable": false
+          }
+        ],
+        "primary_key": [
+          "id"
+        ],
+        "indexes": [
+          {
+            "columns": [
+              "id"
+            ],
+            "unique": true
+          },
+          {
+            "columns": [
+              "name"
+            ],
+            "unique": true
+          }
+        ],
+        "foreign_keys": []
+      },
+      {
+        "name": "accounts",
+        "model": "Account",
+        "columns": [
+          {
+            "field": "id",
+            "name": "id",
+            "type": "Int",
+            "nullable": false
+          },
+          {
+            "field": "compoundId",
+            "name": "compound_id",
+            "type": "String",
+            "nullable": false
+          },
+          {
+            "field": "userId",
+            "name": "user_id",
+            "type": "Int",
+            "nullable": false
+          },
+          {
+            "field": "providerType",
+            "name": "provider_type",
+            "type": "String",
+            "nullable": false
+          },
+          {
+            "field": "providerId",
+            "name": "provider_id",
+            "type": "String",
+            "nullable": false
+          },
+          {
+            "field": "providerAccountId",
+            "name": "provider_account_id",
+            "type": "String",
+            "nullable": false
+          },
+          {
+            "field": "refreshToken",
+            "name": "refresh_token",
+            "type": "String",
+            "nullable": true
+          },
+          {
+            "field": "accessToken",
+            "name": "access_token",
+            "type": "String",
+            "nullable": true
+          },
+          {
+            "field": "accessTokenExpires",
+            "name": "access_token_expires",
+            "type": "DateTime",
+            "nullable": true
+          },
+          {
+            "field": "createdAt",
+            "name": "created_at",
+            "type": "DateTime",
+            "nullable": false
+          },
+          {
+            "field": "updatedAt",
+            "name": "updated_at",
+            "type": "DateTime",
+            "nullable": false
+          }
+        ],
+        "primary_key": [
+          "id"
+        ],
+        "indexes": [
+          {
+            "columns": [
+              "compound_id"
+            ],
+            "unique": true
+          },
+          {
+            "columns": [
+              "provider_account_id"
+            ],
+            "unique": false
+          },
+          {
+            "columns": [
+              "provider_id"
+            ],
+            "unique": false
+          },
+          {
+            "columns": [
+              "user_id"
+            ],
+            "unique": false
+          }
+        ],
+        "foreign_keys": []
+      },
+      {
+        "name": "Session",
+        "model": "Session",
+        "columns": [
+          {
+            "field": "id",
+            "name": "id",
+            "type": "String",
+            "nullable": false
+          },
+          {
+            "field": "token",
+            "name": "token",
+            "type": "String",
+            "nullable": false
+          },
+          {
+            "field": "userId",
+            "name": "userId",
+            "type": "String",
+            "nullable": false
+          },
+          {
+            "field": "createdAt",
+            "name": "createdAt",
+            "type": "DateTime",
+            "nullable": false
+          },
+          {
+            "field": "updatedAt",
+            "name": "updatedAt",
+            "type": "DateTime",
+            "nullable": false
+          },
+          {
+            "field": "expirationDate",
+            "name": "expirationDate",
+            "type": "DateTime",
+            "nullable": false
+          }
+        ],
+        "primary_key": [
+          "id"
+        ],
+        "indexes": [
+          {
+            "columns": [
+              "token"
+            ],
+            "unique": true
+          }
+        ],
+        "foreign_keys": [
+          {
+            "columns": [
+              "userId"
+            ],
+            "references_table": "User",
+            "references_columns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "verification_requests",
+        "model": "VerificationRequest",
+        "columns": [
+          {
+            "field": "id",
+            "name": "id",
+            "type": "Int",
+            "nullable": false
+          },
+          {
+            "field": "identifier",
+            "name": "identifier",
+            "type": "String",
+            "nullable": false
+          },
+          {
+            "field": "token",
+            "name": "token",
+            "type": "String",
+            "nullable": false
+          },
+          {
+            "field": "expires",
+            "name": "expires",
+            "type": "DateTime",
+            "nullable": false
+          },
+          {
+            "field": "createdAt",
+            "name": "created_at",
+            "type": "DateTime",
+            "nullable": false
+          },
+          {
+            "field": "updatedAt",
+            "name": "updated_at",
+            "type": "DateTime",
+            "nullable": false
+          }
+        ],
+        "primary_key": [
+          "id"
+        ],
+        "indexes": [
+          {
+            "columns": [
+              "token"
+            ],
+            "unique": true
+          }
+        ],
+        "foreign_keys": []
+      }
+    ]
+  },
+  "dependencies": [
+    "@heroicons/react",
+    "@prisma/client",
+    "@tailwindcss/typography",
+    "@types/bcryptjs",
+    "@types/cors",
+    "@types/jsonwebtoken",
+    "@types/node",
+    "@types/react",
+    "@types/react-dom",
+    "autoprefixer",
+    "axios",
+    "bcryptjs",
+    "cors",
+    "dotenv",
+    "env-cmd",
+    "eslint",
+    "eslint-config-next",
+    "flowbite",
+    "flowbite-react",
+    "init",
+    "jest",
+    "jsonwebtoken",
+    "next",
+    "next-auth",
+    "next-themes",
+    "nextjs-cors",
+    "postcss",
+    "prisma",
+    "react",
+    "react-dom",
+    "react-id-swiper",
+    "react-responsive-carousel",
+    "react-router-dom",
+    "swiper",
+    "tailwindcss",
+    "ts-node",
+    "typescript",
+    "update"
+  ],
+  "backup_hints": []
+}
