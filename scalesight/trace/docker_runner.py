@@ -35,6 +35,9 @@ PROXY_JS = (
 )
 LOG_PREFIX = "%u|"  # each server log line starts with the user, so the app's lines can be picked out
 STATS_DATABASE = "postgres"  # statistics cover every database; read them from here
+NPM_REGISTRY = (
+    "https://registry.npmjs.org"  # the only package source allowed in builds, with Prisma's engines
+)
 DATABASE_URL = f"postgresql://{config.DB_USER}:{config.DB_PASSWORD}@db:5432/{config.DB_NAME}"
 
 
@@ -44,6 +47,7 @@ class RunSpec(BaseModel):
     start: str
     migrate: str | None  # shell command run in the app image against the database
     sql_files: list[str]  # migration files ScaleSight applies itself, relative to the app
+    env: dict[str, str] = {}  # extra settings the app needs to start; test-only values, never real secrets
 
 
 def run_spec(app_dir: Path, stack: Stack, overrides: dict | None = None) -> RunSpec:
@@ -53,9 +57,10 @@ def run_spec(app_dir: Path, stack: Stack, overrides: dict | None = None) -> RunS
     if (app_dir / "package-lock.json").is_file():
         install = "npm ci"
     elif (app_dir / "pnpm-lock.yaml").is_file():
-        install = "corepack enable && pnpm install --frozen-lockfile"
+        install = f"corepack enable && pnpm install --frozen-lockfile --registry {NPM_REGISTRY}"
     elif (app_dir / "yarn.lock").is_file():
-        install = "corepack enable && yarn install --frozen-lockfile"
+        # Yarn swaps its own registry host in the lockfile for the one given here.
+        install = f"corepack enable && yarn install --frozen-lockfile --registry {NPM_REGISTRY}"
     else:
         raise ValueError(
             f"{app_dir.name}: no lockfile; dependencies are installed only from the app's own lockfile"
@@ -92,7 +97,8 @@ def dockerfile(spec: RunSpec) -> str:
         "WORKDIR /app",
         "COPY . .",
         "ENV NEXT_TELEMETRY_DISABLED=1 CHECKPOINT_DISABLE=1 PRISMA_HIDE_UPDATE_MESSAGE=1",
-        f"ENV DATABASE_URL={DATABASE_URL}",
+        f"ENV DATABASE_URL={DATABASE_URL} COREPACK_NPM_REGISTRY={NPM_REGISTRY}",
+        *(f"ENV {name}={json.dumps(value)}" for name, value in spec.env.items()),
         # The libpq variables too: `new Pool()` with no arguments reads only these.
         f"ENV PGHOST=db PGUSER={config.DB_USER} PGPASSWORD={config.DB_PASSWORD} PGDATABASE={config.DB_NAME}",
         f"RUN {spec.install}",

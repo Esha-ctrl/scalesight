@@ -51,6 +51,7 @@ def generator(run: Run, call: Call, rates: list[int], step_seconds: int) -> subp
         "allowed_ports": [run.port],
         "method": call.method,
         "body": call.body,
+        "headers": call.headers,
         "targets": rates,
         "step_seconds": step_seconds,
         "settle_seconds": config.STEP_SETTLE_S,
@@ -117,7 +118,9 @@ def _generate(spec: dict) -> None:
 
         @task
         def call(self) -> None:
-            self.client.request(spec["method"], path, json=spec["body"], name="endpoint")
+            self.client.request(
+                spec["method"], path, json=spec["body"], headers=spec["headers"], name="endpoint"
+            )
 
     environment = Environment(user_classes=[Caller])
     runner = environment.create_local_runner()

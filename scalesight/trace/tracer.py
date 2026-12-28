@@ -34,7 +34,8 @@ class Call(NamedTuple):
     endpoint: str  # "GET /api/orders"
     method: str
     path: str  # parameters filled in
-    body: dict | None
+    body: dict | list | None
+    headers: dict[str, str] = {}
 
 
 def calls(
@@ -42,8 +43,9 @@ def calls(
 ) -> tuple[list[Call], list[str]]:
     """The request to send to each endpoint, and the endpoints skipped with the reason.
 
-    `requests` gives the request for an endpoint, e.g. {"POST /api/orders": {"body": {...}}}; endpoints
-    that change data and have none are skipped.
+    `requests` gives the request for an endpoint, e.g. {"POST /api/orders": {"body": {...}}}, and may set
+    its "path", "method" (for an endpoint that takes any method) and "headers"; endpoints that change
+    data and have none are skipped.
     """
     chosen, skipped = [], []
     for endpoint in app.endpoints:
@@ -52,9 +54,10 @@ def calls(
         if given is None and endpoint.method not in ("GET", "ANY"):
             skipped.append(f"{name}: changes data and the manifest gives no request for it")
             continue
-        method = "GET" if endpoint.method == "ANY" else endpoint.method
-        path = (given or {}).get("path") or _fill_path(endpoint, tables, run)
-        chosen.append(Call(name, method, path, (given or {}).get("body")))
+        given = given or {}
+        method = given.get("method") or ("GET" if endpoint.method == "ANY" else endpoint.method)
+        path = given.get("path") or _fill_path(endpoint, tables, run)
+        chosen.append(Call(name, method, path, given.get("body"), given.get("headers", {})))
     return chosen, skipped
 
 
@@ -76,25 +79,23 @@ def trace_app(
 
 
 def trace_once(run: Run, size: int, call: Call) -> Trace:
-    endpoint, method, path, body = call
-    url = run.base_url + path
     restarts = run.app_restarts()
-    send(method, url, body)  # warm-up: first calls pay for compilation and connection setup
+    send(call, run.base_url)  # warm-up: first calls pay for compilation and connection setup
     if run.app_restarts() != restarts:
         run.wait_for_app()  # the warm-up crashed the app; measure the next call, not its restart
     run.psql("SELECT pg_stat_statements_reset()", database=STATS_DATABASE)
     marker, since = uuid.uuid4().hex, time.time() - 2
     run.psql(f"DO $$BEGIN RAISE LOG 'scalesight-start {marker}'; END$$")
     started = time.perf_counter()
-    status, payload = send(method, url, body)
+    status, payload = send(call, run.base_url)
     latency_ms = (time.perf_counter() - started) * 1000
     run.psql(f"DO $$BEGIN RAISE LOG 'scalesight-end {marker}'; END$$")
     log = run.db_logs(since)
     log = log[log.index(f"scalesight-start {marker}") : log.index(f"scalesight-end {marker}")]
     return Trace(
-        endpoint=endpoint,
+        endpoint=call.endpoint,
         data_size=size,
-        url=path,
+        url=call.path,
         status=status,
         latency_ms=latency_ms,
         payload_bytes=payload,
@@ -111,12 +112,11 @@ def trace_once(run: Run, size: int, call: Call) -> Trace:
 
 def measure_service(run: Run, call: Call) -> Service | None:
     """CPU per request in each container, and the median latency, over a series of calls in a row."""
-    url = run.base_url + call.path
     latencies: list[float] = []
     before, started = run.cpu_ns(), time.monotonic()
     while len(latencies) < config.SERVICE_SAMPLES and time.monotonic() - started < config.SERVICE_SECONDS:
         sent = time.perf_counter()
-        status, _ = send(call.method, url, call.body)
+        status, _ = send(call, run.base_url)
         if not 0 < status < 400:
             return None
         latencies.append((time.perf_counter() - sent) * 1000)
@@ -161,13 +161,12 @@ def measure_load(run: Run, call: Call, rate: int) -> HeldLoad | None:
     )
 
 
-def send(method: str, url: str, body: dict | None) -> tuple[int, int]:
+def send(call: Call, base_url: str) -> tuple[int, int]:
     """(status, response size in bytes). Error statuses are results too; 0 means no answer at all
     (connection dropped or timed out). The body is counted in chunks, never held whole."""
-    data = json.dumps(body).encode() if body is not None else None
-    request = urllib.request.Request(
-        url, data=data, method=method, headers={"content-type": "application/json"}
-    )
+    data = json.dumps(call.body).encode() if call.body is not None else None
+    headers = {"content-type": "application/json"} | call.headers
+    request = urllib.request.Request(base_url + call.path, data=data, method=call.method, headers=headers)
     try:
         with urllib.request.urlopen(request, timeout=config.REQUEST_TIMEOUT_S) as response:
             return response.status, _count(response)

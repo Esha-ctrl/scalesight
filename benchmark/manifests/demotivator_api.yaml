@@ -4,6 +4,17 @@ source:
   licence: MIT
   url: https://github.com/wolfpilot/demotivator-rest-api
   commit: cba3dbf99ca821ff7a1646ed1bffee49022e9893
+run:
+  install: corepack enable && yarn install --frozen-lockfile --ignore-scripts --registry https://registry.npmjs.org
+  build: yarn build
+  start: yarn start:prod
+  migrate: npx ts-node -r tsconfig-paths/register src/database/migrate.ts
+  env:
+    PG_HOST: db
+    PG_PORT: '5432'
+    PG_USER: app
+    PG_PASSWORD: app
+    PG_DATABASE: app
 requests:
   POST /quotes:
     body:

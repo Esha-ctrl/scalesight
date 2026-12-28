@@ -4,6 +4,9 @@ source:
   licence: MIT
   url: https://github.com/jamj2000/nxapi-shop
   commit: 4d9059ee56efa82b499de2e4e9f426062b89717a
+run:
+  env:
+    JWT_SECRET: scalesight-test-only
 requests:
   POST /api/auth/register:
     body:

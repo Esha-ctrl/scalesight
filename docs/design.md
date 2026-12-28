@@ -142,3 +142,13 @@
 **Reason.** One file per app keeps the labels next to what is needed to run it, and the hash makes "frozen before results" checkable instead of a promise. Patches keep each variant's difference small and reviewable. Labelling from trace measurements would score ScaleSight partly against its own evidence, so measurements stay out of the labels. Giving the baseline the endpoint list means both reviewers are scored on the same names; it also gives the baseline the result of ScaleSight's discovery, which can only help it, so the comparison does not favour ScaleSight.
 
 **At 100× scale.** Generate the variants' patches from templates per problem and stack, and have two people label each app independently, reporting their agreement.
+
+## ADR-014: Running downloaded apps as they are
+
+**Decision.** A downloaded app is installed only from its own lockfile. An app without one (`prisma_express`) is scored on detection but not traced. Yarn and pnpm apps install from the npm registry (`--registry https://registry.npmjs.org`, with Corepack fetching its package managers from the same place). Native modules that would download prebuilt binaries from GitHub, such as `bcrypt`, are compiled from source against the Node headers already in the image. When an app's own scripts depend on files left out of the image (`.env`, `.git`), the manifest's `run` section gives the plain command, plus any settings the app needs to start, using throwaway test values. Settings and run commands never change labels.
+
+**Alternatives considered.** Generating a lockfile inside a container; leaving every yarn app out; allowing GitHub downloads during builds.
+
+**Reason.** A generated lockfile would pick versions the authors never ran, so the traced app would not be the reviewed app. Pointing yarn at the npm registry keeps the one allowed package source. Building from source needs no new network access.
+
+**At 100× scale.** Detect the common cases (husky `prepare` scripts, dotenv wrappers) automatically instead of writing them per app.

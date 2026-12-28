@@ -74,7 +74,7 @@ def main() -> None:
         with Run(app_dir, run_spec(app_dir, app.stack, details and details.run)) as run:
             chosen, skipped = calls(app, seed(run, args.size), run, details.requests if details else {})
             for call in list(chosen):
-                status, _ = send(call.method, run.base_url + call.path, call.body)
+                status, _ = send(call, run.base_url)
                 if not 0 < status < 400:
                     # Every answer would count as a failure, so the test would only measure the error.
                     chosen.remove(call)

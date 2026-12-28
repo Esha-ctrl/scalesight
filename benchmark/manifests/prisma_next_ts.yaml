@@ -4,6 +4,8 @@ source:
   licence: MIT
   url: https://github.com/mkosir/prisma-next-typescript
   commit: b962dad277d1ef74570fe969d337b47bc301c27f
+run:
+  install: npm ci --ignore-scripts
 requests:
   POST /api/v1/users:
     body:

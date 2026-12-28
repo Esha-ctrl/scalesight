@@ -124,6 +124,16 @@ def test_dockerfile_uses_the_pinned_image():
     assert "RUN npm ci" in text and 'CMD ["sh", "-c", "npm start"]' in text
 
 
+def test_yarn_installs_from_the_npm_registry_and_manifest_settings_reach_the_image(tmp_path):
+    (tmp_path / "package.json").write_text('{"dependencies": {"express": "4", "pg": "8"}}')
+    (tmp_path / "yarn.lock").write_text("")
+    spec = docker_runner.run_spec(tmp_path, detect_stack(tmp_path), {"env": {"JWT_SECRET": "test only"}})
+    assert spec.install.endswith("yarn install --frozen-lockfile --registry https://registry.npmjs.org")
+    text = docker_runner.dockerfile(spec)
+    assert "COREPACK_NPM_REGISTRY=https://registry.npmjs.org" in text
+    assert 'ENV JWT_SECRET="test only"' in text
+
+
 def test_build_context_skips_node_modules_and_adds_the_generated_dockerfile():
     app_dir = FIXTURES / "shop_nextjs_prisma"
     spec = docker_runner.RunSpec(install="npm ci", build=None, start="npm start", migrate=None, sql_files=[])

@@ -4,6 +4,9 @@ source:
   licence: MIT
   url: https://github.com/parambirs/todo-backend-typescript
   commit: 9fe12d7c60a561d1b03762fb3876b2c2863c19e6
+run:
+  build: npx tsc; test -f app/server.js
+  migrate: npx db-migrate up
 requests:
   POST /:
     body:

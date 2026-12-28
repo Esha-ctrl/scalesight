@@ -4,6 +4,11 @@ source:
   licence: MIT
   url: https://github.com/SeuRonao/realworld-express-prisma
   commit: 1f5a21ed6eec656410655cab9d5d3c7148b57a93
+run:
+  install: npm_config_build_from_source=true npm_config_nodedir=/usr/local npm ci
+  build: npx prisma generate && npx tsc
+  env:
+    JWT_SECRET: scalesight-test-only
 requests:
   POST /api/users:
     body:

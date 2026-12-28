@@ -4,6 +4,9 @@ source:
   licence: MIT
   url: https://github.com/Esquiafo/prismapostgresnextjs
   commit: 0a3da82899ffd41adb8ac088a421eb0fb4272795
+run:
+  env:
+    API_KEY: scalesight-test-only
 requests:
   POST /api/brand:
     body:
