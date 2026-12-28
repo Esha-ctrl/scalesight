@@ -1,0 +1,94 @@
+{
+  "labels_sha256": "1881b2ab6a3f333c491409a4b23054010a9af1ccdee8555fcc0107b57c4ca95e",
+  "apps": [
+    {
+      "app": "demotivator_api",
+      "kind": "repo",
+      "labels": 2,
+      "problems": [],
+      "secret_files": [
+        ".env.example"
+      ]
+    },
+    {
+      "app": "next_prisma_pg",
+      "kind": "repo",
+      "labels": 3,
+      "problems": [],
+      "secret_files": [
+        ".env",
+        ".env-local",
+        "package-lock.json"
+      ]
+    },
+    {
+      "app": "nxapi_shop",
+      "kind": "repo",
+      "labels": 17,
+      "problems": [],
+      "secret_files": [
+        ".env.example",
+        "next.config.mjs",
+        "package-lock.json",
+        "package.json",
+        "prisma/data.mjs"
+      ]
+    },
+    {
+      "app": "prisma_express",
+      "kind": "repo",
+      "labels": 7,
+      "problems": [],
+      "secret_files": []
+    },
+    {
+      "app": "prisma_next_ts",
+      "kind": "repo",
+      "labels": 2,
+      "problems": [],
+      "secret_files": [
+        "package-lock.json"
+      ]
+    },
+    {
+      "app": "prisma_pg_nextjs",
+      "kind": "repo",
+      "labels": 14,
+      "problems": [],
+      "secret_files": [
+        "next.config.js",
+        "package.json"
+      ]
+    },
+    {
+      "app": "realworld_express_prisma",
+      "kind": "repo",
+      "labels": 39,
+      "problems": [],
+      "secret_files": [
+        "package-lock.json",
+        "package.json",
+        "prisma/schema.prisma",
+        "src/controllers/commentsController/createComment.test.ts",
+        "src/middleware/userValidator/userLoginValidator.test.ts",
+        "src/middleware/userValidator/userRegisterValidator.test.ts",
+        "src/middleware/userValidator/userUpdateValidator.test.ts",
+        "src/test/postman/Conduit.postman_collection.json",
+        "src/view/articleViewer.test.ts",
+        "src/view/commentViewer.test.ts",
+        "src/view/profileViewer.test.ts",
+        "src/view/userViewer.test.ts"
+      ]
+    },
+    {
+      "app": "todo_backend_ts",
+      "kind": "repo",
+      "labels": 8,
+      "problems": [],
+      "secret_files": [
+        "database.json",
+        "package-lock.json"
+      ]
+    }
+  ]
+}

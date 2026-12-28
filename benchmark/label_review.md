@@ -19,7 +19,7 @@ Candidates drafted by reading each app's code against the ten definitions in `sc
 15. no_backup, `(whole app)`.
 
 ### demotivator_api (Express + Drizzle)
-16. no_backup, `(whole app)`. Its list endpoint is paginated with a capped limit and sorted by the primary key; see R6 for its count query.
+16. no_backup, `(whole app)`. Its list endpoint is paginated with a capped limit and sorted by the primary key. Under R6 it also has a no_cache label on `GET /quotes`, for the uncached `count(*)` on every request (src/models/quotesModel.ts:65-79).
 
 ### next_prisma_pg (Next.js pages API + Prisma)
 17. unbounded_query, `ANY /api/post/draft`: every draft, no limit (src/utils/post/backend/index.ts:36-40).

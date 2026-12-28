@@ -1,0 +1,14 @@
+{
+  "sha256": "1881b2ab6a3f333c491409a4b23054010a9af1ccdee8555fcc0107b57c4ca95e",
+  "frozen_at": "2026-12-28 16:10",
+  "apps": [
+    "demotivator_api",
+    "next_prisma_pg",
+    "nxapi_shop",
+    "prisma_express",
+    "prisma_next_ts",
+    "prisma_pg_nextjs",
+    "realworld_express_prisma",
+    "todo_backend_ts"
+  ]
+}
