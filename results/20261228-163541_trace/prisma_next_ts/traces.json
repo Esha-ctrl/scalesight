@@ -1,0 +1,557 @@
+{
+  "sizes": [
+    1000
+  ],
+  "skipped": [],
+  "traces": [
+    {
+      "endpoint": "GET /api/v1/batches/{id}",
+      "data_size": 1000,
+      "url": "/api/v1/batches/1",
+      "status": 404,
+      "latency_ms": 9.91500006057322,
+      "payload_bytes": 41,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "SELECT \"public\".\"Batch\".\"id\", \"public\".\"Batch\".\"createdAt\", \"public\".\"Batch\".\"updatedAt\", \"public\".\"Batch\".\"title\", \"public\".\"Batch\".\"description\", \"public\".\"Batch\".\"purity\", \"public\".\"Batch\".\"weight\", \"public\".\"Batch\".\"supplierId\" FROM \"public\".\"Batch\" WHERE \"public\".\"Batch\".\"id\" = $1 LIMIT $2 OFFSET $3",
+          "calls": 1,
+          "total_ms": 0.038507,
+          "rows": 0
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT \"public\".\"Batch\".\"id\", \"public\".\"Batch\".\"createdAt\", \"public\".\"Batch\".\"updatedAt\", \"public\".\"Batch\".\"title\", \"public\".\"Batch\".\"description\", \"public\".\"Batch\".\"purity\", \"public\".\"Batch\".\"weight\", \"public\".\"Batch\".\"supplierId\" FROM \"public\".\"Batch\" WHERE \"public\".\"Batch\".\"id\" = $1 LIMIT $2 OFFSET $3",
+          "duration_ms": 0.039,
+          "shared_hit_blocks": 2,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Limit",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 0.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Index Scan",
+              "relation": "Batch",
+              "index": "Batch_pkey",
+              "filter": "(id = '1'::text)",
+              "actual_rows": 0.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "DELETE /api/v1/batches/{id}",
+      "data_size": 1000,
+      "url": "/api/v1/batches/1",
+      "status": 400,
+      "latency_ms": 6.720199948176742,
+      "payload_bytes": 56,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "SELECT \"public\".\"Batch\".\"id\", \"public\".\"Batch\".\"createdAt\", \"public\".\"Batch\".\"updatedAt\", \"public\".\"Batch\".\"title\", \"public\".\"Batch\".\"description\", \"public\".\"Batch\".\"purity\", \"public\".\"Batch\".\"weight\", \"public\".\"Batch\".\"supplierId\" FROM \"public\".\"Batch\" WHERE \"public\".\"Batch\".\"id\" = $1 LIMIT $2 OFFSET $3",
+          "calls": 1,
+          "total_ms": 0.023946000000000002,
+          "rows": 0
+        },
+        {
+          "sql": "BEGIN",
+          "calls": 1,
+          "total_ms": 0.001101,
+          "rows": 0
+        },
+        {
+          "sql": "ROLLBACK",
+          "calls": 1,
+          "total_ms": 0.000903,
+          "rows": 0
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT \"public\".\"Batch\".\"id\", \"public\".\"Batch\".\"createdAt\", \"public\".\"Batch\".\"updatedAt\", \"public\".\"Batch\".\"title\", \"public\".\"Batch\".\"description\", \"public\".\"Batch\".\"purity\", \"public\".\"Batch\".\"weight\", \"public\".\"Batch\".\"supplierId\" FROM \"public\".\"Batch\" WHERE \"public\".\"Batch\".\"id\" = $1 LIMIT $2 OFFSET $3",
+          "duration_ms": 0.024,
+          "shared_hit_blocks": 2,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Limit",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 0.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Index Scan",
+              "relation": "Batch",
+              "index": "Batch_pkey",
+              "filter": "(id = '1'::text)",
+              "actual_rows": 0.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "POST /api/v1/databases",
+      "data_size": 1000,
+      "url": "/api/v1/databases",
+      "status": 201,
+      "latency_ms": 15.390399843454361,
+      "payload_bytes": 4,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "SELECT \"public\".\"Batch\".\"id\", \"public\".\"Batch\".\"createdAt\", \"public\".\"Batch\".\"updatedAt\", \"public\".\"Batch\".\"title\", \"public\".\"Batch\".\"description\", \"public\".\"Batch\".\"purity\", \"public\".\"Batch\".\"weight\", \"public\".\"Batch\".\"supplierId\" FROM \"public\".\"Batch\" WHERE \"public\".\"Batch\".\"id\" = $1 LIMIT $2 OFFSET $3",
+          "calls": 4,
+          "total_ms": 0.088644,
+          "rows": 4
+        },
+        {
+          "sql": "INSERT INTO \"public\".\"User\" (\"imageUrl\",\"id\",\"email\",\"name\",\"role\",\"createdAt\",\"username\",\"updatedAt\") VALUES ($1,$2,$3,$4,$5,$6,$7,$8), ($9,$10,$11,$12,$13,$14,$15,$16), ($17,$18,$19,$20,$21,$22,$23,$24), ($25,$26,$27,$28,$29,$30,$31,$32), (DEFAULT,$33,$34,$35,$36,$37,$38,$39), ($40,$41,$42,$43,$44,$45,$46,$47), ($48,$49,$50,$51,$52,$53,$54,$55), ($56,$57,$58,$59,$60,$61,$62,$63), ($64,$65,$66,$67,$68,$69,$70,$71), (DEFAULT,$72,$73,$74,$75,$76,$77,$78), (DEFAULT,$79,$80,$81,$82,$83,$84,$85) ON CONFLICT DO NOTHING",
+          "calls": 1,
+          "total_ms": 0.08090399999999999,
+          "rows": 0
+        },
+        {
+          "sql": "INSERT INTO \"public\".\"Supplier\" (\"name\",\"id\",\"createdAt\",\"updatedAt\",\"description\") VALUES ($1,$2,$3,$4,$5), ($6,$7,$8,$9,$10) ON CONFLICT DO NOTHING",
+          "calls": 1,
+          "total_ms": 0.032923,
+          "rows": 0
+        },
+        {
+          "sql": "BEGIN",
+          "calls": 2,
+          "total_ms": 0.00228,
+          "rows": 0
+        },
+        {
+          "sql": "COMMIT",
+          "calls": 2,
+          "total_ms": 0.001563,
+          "rows": 0
+        }
+      ],
+      "plans": [
+        {
+          "query": "INSERT INTO \"public\".\"User\" (\"imageUrl\",\"id\",\"email\",\"name\",\"role\",\"createdAt\",\"username\",\"updatedAt\") VALUES ($1,$2,$3,$4,$5,$6,$7,$8), ($9,$10,$11,$12,$13,$14,$15,$16), ($17,$18,$19,$20,$21,$22,$23,$24), ($25,$26,$27,$28,$29,$30,$31,$32), (DEFAULT,$33,$34,$35,$36,$37,$38,$39), ($40,$41,$42,$43,$44,$45,$46,$47), ($48,$49,$50,$51,$52,$53,$54,$55), ($56,$57,$58,$59,$60,$61,$62,$63), ($64,$65,$66,$67,$68,$69,$70,$71), (DEFAULT,$72,$73,$74,$75,$76,$77,$78), (DEFAULT,$79,$80,$81,$82,$83,$84,$85) ON CONFLICT DO NOTHING",
+          "duration_ms": 0.081,
+          "shared_hit_blocks": 33,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "ModifyTable",
+              "relation": "User",
+              "index": null,
+              "filter": null,
+              "actual_rows": 0.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Values Scan",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 11.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        },
+        {
+          "query": "INSERT INTO \"public\".\"Supplier\" (\"name\",\"id\",\"createdAt\",\"updatedAt\",\"description\") VALUES ($1,$2,$3,$4,$5), ($6,$7,$8,$9,$10) ON CONFLICT DO NOTHING",
+          "duration_ms": 0.033,
+          "shared_hit_blocks": 6,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "ModifyTable",
+              "relation": "Supplier",
+              "index": null,
+              "filter": null,
+              "actual_rows": 0.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Values Scan",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 2.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        },
+        {
+          "query": "SELECT \"public\".\"Batch\".\"id\", \"public\".\"Batch\".\"createdAt\", \"public\".\"Batch\".\"updatedAt\", \"public\".\"Batch\".\"title\", \"public\".\"Batch\".\"description\", \"public\".\"Batch\".\"purity\", \"public\".\"Batch\".\"weight\", \"public\".\"Batch\".\"supplierId\" FROM \"public\".\"Batch\" WHERE \"public\".\"Batch\".\"id\" = $1 LIMIT $2 OFFSET $3",
+          "duration_ms": 0.02,
+          "shared_hit_blocks": 3,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Limit",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Index Scan",
+              "relation": "Batch",
+              "index": "Batch_pkey",
+              "filter": "(id = '2f008731-4645-43de-8af9-3060d4086001'::text)",
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        },
+        {
+          "query": "SELECT \"public\".\"Batch\".\"id\", \"public\".\"Batch\".\"createdAt\", \"public\".\"Batch\".\"updatedAt\", \"public\".\"Batch\".\"title\", \"public\".\"Batch\".\"description\", \"public\".\"Batch\".\"purity\", \"public\".\"Batch\".\"weight\", \"public\".\"Batch\".\"supplierId\" FROM \"public\".\"Batch\" WHERE \"public\".\"Batch\".\"id\" = $1 LIMIT $2 OFFSET $3",
+          "duration_ms": 0.02,
+          "shared_hit_blocks": 3,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Limit",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Index Scan",
+              "relation": "Batch",
+              "index": "Batch_pkey",
+              "filter": "(id = '2f008731-4645-43de-8af9-3060d4086002'::text)",
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        },
+        {
+          "query": "SELECT \"public\".\"Batch\".\"id\", \"public\".\"Batch\".\"createdAt\", \"public\".\"Batch\".\"updatedAt\", \"public\".\"Batch\".\"title\", \"public\".\"Batch\".\"description\", \"public\".\"Batch\".\"purity\", \"public\".\"Batch\".\"weight\", \"public\".\"Batch\".\"supplierId\" FROM \"public\".\"Batch\" WHERE \"public\".\"Batch\".\"id\" = $1 LIMIT $2 OFFSET $3",
+          "duration_ms": 0.02,
+          "shared_hit_blocks": 3,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Limit",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Index Scan",
+              "relation": "Batch",
+              "index": "Batch_pkey",
+              "filter": "(id = '2f008731-4645-43de-8af9-3060d4086003'::text)",
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        },
+        {
+          "query": "SELECT \"public\".\"Batch\".\"id\", \"public\".\"Batch\".\"createdAt\", \"public\".\"Batch\".\"updatedAt\", \"public\".\"Batch\".\"title\", \"public\".\"Batch\".\"description\", \"public\".\"Batch\".\"purity\", \"public\".\"Batch\".\"weight\", \"public\".\"Batch\".\"supplierId\" FROM \"public\".\"Batch\" WHERE \"public\".\"Batch\".\"id\" = $1 LIMIT $2 OFFSET $3",
+          "duration_ms": 0.029,
+          "shared_hit_blocks": 3,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Limit",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Index Scan",
+              "relation": "Batch",
+              "index": "Batch_pkey",
+              "filter": "(id = '2f008731-4645-43de-8af9-3060d4086004'::text)",
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": {
+        "samples": 100,
+        "median_latency_ms": 15.959199983626604,
+        "cpu_ms": {
+          "app": 10.993720000000001,
+          "db": 3.10535,
+          "proxy": 1.99368
+        },
+        "load": {
+          "offered_rps": 36,
+          "achieved_rps": 36.0,
+          "p95_ms": 220.0,
+          "error_rate": 0.0,
+          "cpu_ms": {
+            "app": 5.419642621928891,
+            "db": 2.1379721639165394,
+            "proxy": 0.19242050462256688
+          },
+          "idle_cpu_ms_per_s": {
+            "app": 8.468150958414485,
+            "db": 0.237619808305251,
+            "proxy": 0.0
+          }
+        }
+      }
+    },
+    {
+      "endpoint": "GET /api/v1/users/{username}",
+      "data_size": 1000,
+      "url": "/api/v1/users/username-0",
+      "status": 200,
+      "latency_ms": 4.638300044462085,
+      "payload_bytes": 349,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "SELECT \"public\".\"User\".\"id\", \"public\".\"User\".\"createdAt\", \"public\".\"User\".\"updatedAt\", \"public\".\"User\".\"email\", \"public\".\"User\".\"name\", \"public\".\"User\".\"username\", \"public\".\"User\".\"imageUrl\", \"public\".\"User\".\"role\" FROM \"public\".\"User\" WHERE \"public\".\"User\".\"username\" = $1 LIMIT $2 OFFSET $3",
+          "calls": 1,
+          "total_ms": 0.023952,
+          "rows": 1
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT \"public\".\"User\".\"id\", \"public\".\"User\".\"createdAt\", \"public\".\"User\".\"updatedAt\", \"public\".\"User\".\"email\", \"public\".\"User\".\"name\", \"public\".\"User\".\"username\", \"public\".\"User\".\"imageUrl\", \"public\".\"User\".\"role\" FROM \"public\".\"User\" WHERE \"public\".\"User\".\"username\" = $1 LIMIT $2 OFFSET $3",
+          "duration_ms": 0.024,
+          "shared_hit_blocks": 3,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Limit",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Index Scan",
+              "relation": "User",
+              "index": "User_username_key",
+              "filter": "(username = 'username-0'::text)",
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": {
+        "samples": 100,
+        "median_latency_ms": 3.67204996291548,
+        "cpu_ms": {
+          "app": 1.71042,
+          "db": 0.29635,
+          "proxy": 0.8816700000000001
+        },
+        "load": {
+          "offered_rps": 100,
+          "achieved_rps": 100.0,
+          "p95_ms": 87.0,
+          "error_rate": 0.0,
+          "cpu_ms": {
+            "app": 1.0756357820349742,
+            "db": 0.23256109162030006,
+            "proxy": 0.1354288412117942
+          },
+          "idle_cpu_ms_per_s": {
+            "app": 0.026517794836116704,
+            "db": 0.29049945170091757,
+            "proxy": 0.0
+          }
+        }
+      }
+    },
+    {
+      "endpoint": "DELETE /api/v1/users/{username}",
+      "data_size": 1000,
+      "url": "/api/v1/users/username-0",
+      "status": 400,
+      "latency_ms": 15.336300013586879,
+      "payload_bytes": 55,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "SELECT \"public\".\"User\".\"id\", \"public\".\"User\".\"createdAt\", \"public\".\"User\".\"updatedAt\", \"public\".\"User\".\"email\", \"public\".\"User\".\"name\", \"public\".\"User\".\"username\", \"public\".\"User\".\"imageUrl\", \"public\".\"User\".\"role\" FROM \"public\".\"User\" WHERE \"public\".\"User\".\"username\" = $1 LIMIT $2 OFFSET $3",
+          "calls": 1,
+          "total_ms": 0.025075999999999998,
+          "rows": 0
+        },
+        {
+          "sql": "BEGIN",
+          "calls": 1,
+          "total_ms": 0.000788,
+          "rows": 0
+        },
+        {
+          "sql": "ROLLBACK",
+          "calls": 1,
+          "total_ms": 0.000492,
+          "rows": 0
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT \"public\".\"User\".\"id\", \"public\".\"User\".\"createdAt\", \"public\".\"User\".\"updatedAt\", \"public\".\"User\".\"email\", \"public\".\"User\".\"name\", \"public\".\"User\".\"username\", \"public\".\"User\".\"imageUrl\", \"public\".\"User\".\"role\" FROM \"public\".\"User\" WHERE \"public\".\"User\".\"username\" = $1 LIMIT $2 OFFSET $3",
+          "duration_ms": 0.025,
+          "shared_hit_blocks": 4,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Limit",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 0.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Index Scan",
+              "relation": "User",
+              "index": "User_username_key",
+              "filter": "(username = 'username-0'::text)",
+              "actual_rows": 0.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "GET /api/v1/users",
+      "data_size": 1000,
+      "url": "/api/v1/users",
+      "status": 200,
+      "latency_ms": 18.0502999573946,
+      "payload_bytes": 322316,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "SELECT \"public\".\"User\".\"id\", \"public\".\"User\".\"createdAt\", \"public\".\"User\".\"updatedAt\", \"public\".\"User\".\"email\", \"public\".\"User\".\"name\", \"public\".\"User\".\"username\", \"public\".\"User\".\"imageUrl\", \"public\".\"User\".\"role\" FROM \"public\".\"User\" WHERE 1=1 OFFSET $1",
+          "calls": 1,
+          "total_ms": 1.305909,
+          "rows": 1010
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT \"public\".\"User\".\"id\", \"public\".\"User\".\"createdAt\", \"public\".\"User\".\"updatedAt\", \"public\".\"User\".\"email\", \"public\".\"User\".\"name\", \"public\".\"User\".\"username\", \"public\".\"User\".\"imageUrl\", \"public\".\"User\".\"role\" FROM \"public\".\"User\" WHERE 1=1 OFFSET $1",
+          "duration_ms": 1.306,
+          "shared_hit_blocks": 36,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Seq Scan",
+              "relation": "User",
+              "index": null,
+              "filter": null,
+              "actual_rows": 1010.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": {
+        "samples": 100,
+        "median_latency_ms": 17.81554997432977,
+        "cpu_ms": {
+          "app": 12.88206,
+          "db": 1.47598,
+          "proxy": 1.6913999999999998
+        },
+        "load": {
+          "offered_rps": 31,
+          "achieved_rps": 23.9,
+          "p95_ms": 1700.0,
+          "error_rate": 0.0,
+          "cpu_ms": {
+            "app": 41.80070198721099,
+            "db": 2.3282807203852216,
+            "proxy": 0.48796872767995225
+          },
+          "idle_cpu_ms_per_s": {
+            "app": 0.028856714927903766,
+            "db": 0.34697953070749343,
+            "proxy": 0.0
+          }
+        }
+      }
+    },
+    {
+      "endpoint": "POST /api/v1/users",
+      "data_size": 1000,
+      "url": "/api/v1/users",
+      "status": 400,
+      "latency_ms": 31.321800081059337,
+      "payload_bytes": 55,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "ROLLBACK",
+          "calls": 1,
+          "total_ms": 0.001121,
+          "rows": 0
+        },
+        {
+          "sql": "BEGIN",
+          "calls": 1,
+          "total_ms": 0.000911,
+          "rows": 0
+        }
+      ],
+      "plans": [],
+      "app_restarts": 0,
+      "service": null
+    }
+  ]
+}

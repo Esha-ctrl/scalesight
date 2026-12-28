@@ -1,0 +1,321 @@
+{
+  "sizes": [
+    1000
+  ],
+  "skipped": [
+    "POST /api/auth/login: changes data and the manifest gives no request for it",
+    "POST /api/files/product: changes data and the manifest gives no request for it",
+    "PUT /api/files/product/{imageName}: changes data and the manifest gives no request for it",
+    "DELETE /api/files/product/{imageName}: changes data and the manifest gives no request for it",
+    "POST /api/products: changes data and the manifest gives no request for it",
+    "PATCH /api/products/{id}: changes data and the manifest gives no request for it",
+    "DELETE /api/products/{id}: changes data and the manifest gives no request for it"
+  ],
+  "traces": [
+    {
+      "endpoint": "GET /api/auth/check-status",
+      "data_size": 1000,
+      "url": "/api/auth/check-status",
+      "status": 401,
+      "latency_ms": 6.319699808955193,
+      "payload_bytes": 24,
+      "connections_opened": 0,
+      "queries": [],
+      "plans": [],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "POST /api/auth/register",
+      "data_size": 1000,
+      "url": "/api/auth/register",
+      "status": 409,
+      "latency_ms": 104.30879984050989,
+      "payload_bytes": 31,
+      "connections_opened": 0,
+      "queries": [],
+      "plans": [],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "GET /api/files/product",
+      "data_size": 1000,
+      "url": "/api/files/product",
+      "status": 500,
+      "latency_ms": 6.531500024721026,
+      "payload_bytes": 0,
+      "connections_opened": 0,
+      "queries": [],
+      "plans": [],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "GET /api/files/product/{imageName}",
+      "data_size": 1000,
+      "url": "/api/files/product/1",
+      "status": 500,
+      "latency_ms": 6.068300222977996,
+      "payload_bytes": 0,
+      "connections_opened": 0,
+      "queries": [],
+      "plans": [],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "GET /api/products",
+      "data_size": 1000,
+      "url": "/api/products",
+      "status": 200,
+      "latency_ms": 7.751000113785267,
+      "payload_bytes": 4369,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "SELECT \"public\".\"product_images\".\"id\", \"public\".\"product_images\".\"url\", \"public\".\"product_images\".\"productId\" FROM \"public\".\"product_images\" WHERE \"public\".\"product_images\".\"productId\" IN ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) OFFSET $11",
+          "calls": 1,
+          "total_ms": 0.080131,
+          "rows": 11
+        },
+        {
+          "sql": "SELECT \"public\".\"users\".\"id\", \"public\".\"users\".\"email\", \"public\".\"users\".\"fullName\", \"public\".\"users\".\"isActive\", \"public\".\"users\".\"roles\" FROM \"public\".\"users\" WHERE \"public\".\"users\".\"id\" IN ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) OFFSET $11",
+          "calls": 1,
+          "total_ms": 0.053822,
+          "rows": 10
+        },
+        {
+          "sql": "SELECT \"public\".\"products\".\"id\", \"public\".\"products\".\"title\", \"public\".\"products\".\"price\", \"public\".\"products\".\"description\", \"public\".\"products\".\"slug\", \"public\".\"products\".\"stock\", \"public\".\"products\".\"sizes\", \"public\".\"products\".\"gender\", \"public\".\"products\".\"tags\", \"public\".\"products\".\"userId\" FROM \"public\".\"products\" WHERE 1=1 ORDER BY \"public\".\"products\".\"id\" ASC LIMIT $1 OFFSET $2",
+          "calls": 1,
+          "total_ms": 0.027802,
+          "rows": 10
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT \"public\".\"products\".\"id\", \"public\".\"products\".\"title\", \"public\".\"products\".\"price\", \"public\".\"products\".\"description\", \"public\".\"products\".\"slug\", \"public\".\"products\".\"stock\", \"public\".\"products\".\"sizes\", \"public\".\"products\".\"gender\", \"public\".\"products\".\"tags\", \"public\".\"products\".\"userId\" FROM \"public\".\"products\" WHERE 1=1 ORDER BY \"public\".\"products\".\"id\" ASC LIMIT $1 OFFSET $2",
+          "duration_ms": 0.028,
+          "shared_hit_blocks": 4,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Limit",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 10.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Index Scan",
+              "relation": "products",
+              "index": "products_pkey",
+              "filter": null,
+              "actual_rows": 10.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        },
+        {
+          "query": "SELECT \"public\".\"product_images\".\"id\", \"public\".\"product_images\".\"url\", \"public\".\"product_images\".\"productId\" FROM \"public\".\"product_images\" WHERE \"public\".\"product_images\".\"productId\" IN ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) OFFSET $11",
+          "duration_ms": 0.08,
+          "shared_hit_blocks": 7,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Seq Scan",
+              "relation": "product_images",
+              "index": null,
+              "filter": "(\"productId\" = ANY ('{id-0,id-1,id-10,id-100,id-101,id-102,id-103,id-104,id-105,id-106}'::text[]))",
+              "actual_rows": 11.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 989.0
+            }
+          ]
+        },
+        {
+          "query": "SELECT \"public\".\"users\".\"id\", \"public\".\"users\".\"email\", \"public\".\"users\".\"fullName\", \"public\".\"users\".\"isActive\", \"public\".\"users\".\"roles\" FROM \"public\".\"users\" WHERE \"public\".\"users\".\"id\" IN ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) OFFSET $11",
+          "duration_ms": 0.054,
+          "shared_hit_blocks": 18,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Index Scan",
+              "relation": "users",
+              "index": "users_pkey",
+              "filter": "(id = ANY ('{id-964,id-158,id-926,id-409,id-169,id-850,id-743,id-441,id-8,id-499}'::text[]))",
+              "actual_rows": 10.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": {
+        "samples": 100,
+        "median_latency_ms": 6.3096999656409025,
+        "cpu_ms": {
+          "app": 4.6912400000000005,
+          "db": 0.8168500000000001,
+          "proxy": 1.17445
+        },
+        "load": {
+          "offered_rps": 85,
+          "achieved_rps": 85.0,
+          "p95_ms": 220.0,
+          "error_rate": 0.0,
+          "cpu_ms": {
+            "app": 2.3045515653984565,
+            "db": 0.7571145953075639,
+            "proxy": 0.17368419033652674
+          },
+          "idle_cpu_ms_per_s": {
+            "app": 17.099950075062587,
+            "db": 0.38202695956456684,
+            "proxy": 3.1406889665823017
+          }
+        }
+      }
+    },
+    {
+      "endpoint": "GET /api/products/{id}",
+      "data_size": 1000,
+      "url": "/api/products/1",
+      "status": 404,
+      "latency_ms": 22.330000065267086,
+      "payload_bytes": 31,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "SELECT \"public\".\"products\".\"id\", \"public\".\"products\".\"title\", \"public\".\"products\".\"price\", \"public\".\"products\".\"description\", \"public\".\"products\".\"slug\", \"public\".\"products\".\"stock\", \"public\".\"products\".\"sizes\", \"public\".\"products\".\"gender\", \"public\".\"products\".\"tags\", \"public\".\"products\".\"userId\" FROM \"public\".\"products\" WHERE (\"public\".\"products\".\"id\" = $1 OR \"public\".\"products\".\"slug\" = $2) LIMIT $3 OFFSET $4",
+          "calls": 1,
+          "total_ms": 0.021054,
+          "rows": 0
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT \"public\".\"products\".\"id\", \"public\".\"products\".\"title\", \"public\".\"products\".\"price\", \"public\".\"products\".\"description\", \"public\".\"products\".\"slug\", \"public\".\"products\".\"stock\", \"public\".\"products\".\"sizes\", \"public\".\"products\".\"gender\", \"public\".\"products\".\"tags\", \"public\".\"products\".\"userId\" FROM \"public\".\"products\" WHERE (\"public\".\"products\".\"id\" = $1 OR \"public\".\"products\".\"slug\" = $2) LIMIT $3 OFFSET $4",
+          "duration_ms": 0.021,
+          "shared_hit_blocks": 4,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Limit",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 0.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Bitmap Heap Scan",
+              "relation": "products",
+              "index": null,
+              "filter": null,
+              "actual_rows": 0.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "BitmapOr",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 0.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Bitmap Index Scan",
+              "relation": null,
+              "index": "products_pkey",
+              "filter": "(id = '1'::text)",
+              "actual_rows": 0.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Bitmap Index Scan",
+              "relation": null,
+              "index": "products_slug_key",
+              "filter": "(slug = '1'::text)",
+              "actual_rows": 0.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "GET /api/products/all/{term}",
+      "data_size": 1000,
+      "url": "/api/products/all/1",
+      "status": 200,
+      "latency_ms": 9.550500195473433,
+      "payload_bytes": 77190,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "SELECT \"public\".\"products\".\"id\", \"public\".\"products\".\"title\", \"public\".\"products\".\"price\", \"public\".\"products\".\"description\", \"public\".\"products\".\"slug\", \"public\".\"products\".\"stock\", \"public\".\"products\".\"sizes\", \"public\".\"products\".\"gender\", \"public\".\"products\".\"tags\", \"public\".\"products\".\"userId\" FROM \"public\".\"products\" WHERE (\"public\".\"products\".\"title\" ILIKE $1 OR \"public\".\"products\".\"slug\" ILIKE $2) OFFSET $3",
+          "calls": 1,
+          "total_ms": 0.915898,
+          "rows": 271
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT \"public\".\"products\".\"id\", \"public\".\"products\".\"title\", \"public\".\"products\".\"price\", \"public\".\"products\".\"description\", \"public\".\"products\".\"slug\", \"public\".\"products\".\"stock\", \"public\".\"products\".\"sizes\", \"public\".\"products\".\"gender\", \"public\".\"products\".\"tags\", \"public\".\"products\".\"userId\" FROM \"public\".\"products\" WHERE (\"public\".\"products\".\"title\" ILIKE $1 OR \"public\".\"products\".\"slug\" ILIKE $2) OFFSET $3",
+          "duration_ms": 0.916,
+          "shared_hit_blocks": 44,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Seq Scan",
+              "relation": "products",
+              "index": null,
+              "filter": "((title ~~* '%1%'::text) OR (slug ~~* '%1%'::text))",
+              "actual_rows": 271.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 729.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": {
+        "samples": 100,
+        "median_latency_ms": 8.621049928478897,
+        "cpu_ms": {
+          "app": 6.88812,
+          "db": 1.23279,
+          "proxy": 1.26259
+        },
+        "load": {
+          "offered_rps": 58,
+          "achieved_rps": 58.0,
+          "p95_ms": 490.0,
+          "error_rate": 0.0,
+          "cpu_ms": {
+            "app": 8.414338182431216,
+            "db": 2.0500919822795103,
+            "proxy": 0.4733264546718485
+          },
+          "idle_cpu_ms_per_s": {
+            "app": 12.547424121620423,
+            "db": 3.54512779558781,
+            "proxy": 0.0
+          }
+        }
+      }
+    }
+  ]
+}

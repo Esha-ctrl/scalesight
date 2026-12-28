@@ -1,0 +1,427 @@
+{
+  "sizes": [
+    1000
+  ],
+  "skipped": [],
+  "traces": [
+    {
+      "endpoint": "ANY /api/post/{id}",
+      "data_size": 1000,
+      "url": "/api/post/1",
+      "status": 200,
+      "latency_ms": 6.7854998633265495,
+      "payload_bytes": 4,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "SELECT \"public\".\"Post\".\"id\", \"public\".\"Post\".\"content\", \"public\".\"Post\".\"createdAt\", \"public\".\"Post\".\"published\", \"public\".\"Post\".\"title\", \"public\".\"Post\".\"updatedAt\" FROM \"public\".\"Post\" WHERE (\"public\".\"Post\".\"id\" = $1 AND 1=1) LIMIT $2 OFFSET $3",
+          "calls": 1,
+          "total_ms": 0.014537,
+          "rows": 0
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT \"public\".\"Post\".\"id\", \"public\".\"Post\".\"content\", \"public\".\"Post\".\"createdAt\", \"public\".\"Post\".\"published\", \"public\".\"Post\".\"title\", \"public\".\"Post\".\"updatedAt\" FROM \"public\".\"Post\" WHERE (\"public\".\"Post\".\"id\" = $1 AND 1=1) LIMIT $2 OFFSET $3",
+          "duration_ms": 0.015,
+          "shared_hit_blocks": 2,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Limit",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 0.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Index Scan",
+              "relation": "Post",
+              "index": "Post_pkey",
+              "filter": "(id = '1'::text)",
+              "actual_rows": 0.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": {
+        "samples": 100,
+        "median_latency_ms": 5.301999975927174,
+        "cpu_ms": {
+          "app": 2.57888,
+          "db": 0.34365,
+          "proxy": 1.4265999999999999
+        },
+        "load": {
+          "offered_rps": 100,
+          "achieved_rps": 100.0,
+          "p95_ms": 71.0,
+          "error_rate": 0.0,
+          "cpu_ms": {
+            "app": 0.9059746208391507,
+            "db": 0.25146312394276465,
+            "proxy": 0.10892733659018658
+          },
+          "idle_cpu_ms_per_s": {
+            "app": 16.34394968079081,
+            "db": 0.6033346645470636,
+            "proxy": 3.9732428115695755
+          }
+        }
+      }
+    },
+    {
+      "endpoint": "ANY /api/post/create",
+      "data_size": 1000,
+      "url": "/api/post/create",
+      "status": 201,
+      "latency_ms": 8.922800188884139,
+      "payload_bytes": 156,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "INSERT INTO \"public\".\"Post\" (\"content\",\"createdAt\",\"id\",\"published\",\"title\",\"updatedAt\") VALUES ($1,$2,$3,$4,$5,$6) RETURNING \"public\".\"Post\".\"id\"",
+          "calls": 1,
+          "total_ms": 0.031807,
+          "rows": 1
+        },
+        {
+          "sql": "SELECT \"public\".\"Post\".\"id\", \"public\".\"Post\".\"content\", \"public\".\"Post\".\"createdAt\", \"public\".\"Post\".\"published\", \"public\".\"Post\".\"title\", \"public\".\"Post\".\"updatedAt\" FROM \"public\".\"Post\" WHERE \"public\".\"Post\".\"id\" = $1 LIMIT $2 OFFSET $3",
+          "calls": 1,
+          "total_ms": 0.013288000000000001,
+          "rows": 1
+        },
+        {
+          "sql": "BEGIN",
+          "calls": 1,
+          "total_ms": 0.00084,
+          "rows": 0
+        },
+        {
+          "sql": "COMMIT",
+          "calls": 1,
+          "total_ms": 0.000639,
+          "rows": 0
+        }
+      ],
+      "plans": [
+        {
+          "query": "INSERT INTO \"public\".\"Post\" (\"content\",\"createdAt\",\"id\",\"published\",\"title\",\"updatedAt\") VALUES ($1,$2,$3,$4,$5,$6) RETURNING \"public\".\"Post\".\"id\"",
+          "duration_ms": 0.032,
+          "shared_hit_blocks": 5,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "ModifyTable",
+              "relation": "Post",
+              "index": null,
+              "filter": null,
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Result",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        },
+        {
+          "query": "SELECT \"public\".\"Post\".\"id\", \"public\".\"Post\".\"content\", \"public\".\"Post\".\"createdAt\", \"public\".\"Post\".\"published\", \"public\".\"Post\".\"title\", \"public\".\"Post\".\"updatedAt\" FROM \"public\".\"Post\" WHERE \"public\".\"Post\".\"id\" = $1 LIMIT $2 OFFSET $3",
+          "duration_ms": 0.013,
+          "shared_hit_blocks": 3,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Limit",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Index Scan",
+              "relation": "Post",
+              "index": "Post_pkey",
+              "filter": "(id = 'cmy7g8acl0002mw0m4mi0c3iz'::text)",
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": {
+        "samples": 100,
+        "median_latency_ms": 7.603800040669739,
+        "cpu_ms": {
+          "app": 2.08012,
+          "db": 0.7657200000000001,
+          "proxy": 1.18597
+        },
+        "load": {
+          "offered_rps": 100,
+          "achieved_rps": 100.0,
+          "p95_ms": 100.0,
+          "error_rate": 0.0,
+          "cpu_ms": {
+            "app": 1.6403106896947626,
+            "db": 0.6576615352421403,
+            "proxy": 0.17720648912245082
+          },
+          "idle_cpu_ms_per_s": {
+            "app": 0.019568690096181444,
+            "db": 3.275059904209387,
+            "proxy": 0.0
+          }
+        }
+      }
+    },
+    {
+      "endpoint": "ANY /api/post/draft",
+      "data_size": 1000,
+      "url": "/api/post/draft",
+      "status": 201,
+      "latency_ms": 60.73110015131533,
+      "payload_bytes": 554168,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "SELECT \"public\".\"Post\".\"id\", \"public\".\"Post\".\"content\", \"public\".\"Post\".\"createdAt\", \"public\".\"Post\".\"published\", \"public\".\"Post\".\"title\", \"public\".\"Post\".\"updatedAt\" FROM \"public\".\"Post\" WHERE \"public\".\"Post\".\"published\" = $1 OFFSET $2",
+          "calls": 1,
+          "total_ms": 1.622592,
+          "rows": 3180
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT \"public\".\"Post\".\"id\", \"public\".\"Post\".\"content\", \"public\".\"Post\".\"createdAt\", \"public\".\"Post\".\"published\", \"public\".\"Post\".\"title\", \"public\".\"Post\".\"updatedAt\" FROM \"public\".\"Post\" WHERE \"public\".\"Post\".\"published\" = $1 OFFSET $2",
+          "duration_ms": 1.623,
+          "shared_hit_blocks": 54,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Seq Scan",
+              "relation": "Post",
+              "index": null,
+              "filter": "(NOT published)",
+              "actual_rows": 3180.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 522.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": {
+        "samples": 100,
+        "median_latency_ms": 36.181600065901875,
+        "cpu_ms": {
+          "app": 29.97435,
+          "db": 2.36481,
+          "proxy": 2.52745
+        },
+        "load": {
+          "offered_rps": 13,
+          "achieved_rps": 11.05,
+          "p95_ms": 1400.0,
+          "error_rate": 0.0,
+          "cpu_ms": {
+            "app": 89.50397400945624,
+            "db": 3.4121586416587375,
+            "proxy": 0.705688447445686
+          },
+          "idle_cpu_ms_per_s": {
+            "app": 0.0635982428111113,
+            "db": 2.395167731614694,
+            "proxy": 0.0
+          }
+        }
+      }
+    },
+    {
+      "endpoint": "ANY /api/post/published",
+      "data_size": 1000,
+      "url": "/api/post/published",
+      "status": 201,
+      "latency_ms": 11.696900008246303,
+      "payload_bytes": 141135,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "SELECT \"public\".\"Post\".\"id\", \"public\".\"Post\".\"content\", \"public\".\"Post\".\"createdAt\", \"public\".\"Post\".\"published\", \"public\".\"Post\".\"title\", \"public\".\"Post\".\"updatedAt\" FROM \"public\".\"Post\" WHERE \"public\".\"Post\".\"published\" = $1 OFFSET $2",
+          "calls": 1,
+          "total_ms": 0.634706,
+          "rows": 522
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT \"public\".\"Post\".\"id\", \"public\".\"Post\".\"content\", \"public\".\"Post\".\"createdAt\", \"public\".\"Post\".\"published\", \"public\".\"Post\".\"title\", \"public\".\"Post\".\"updatedAt\" FROM \"public\".\"Post\" WHERE \"public\".\"Post\".\"published\" = $1 OFFSET $2",
+          "duration_ms": 0.635,
+          "shared_hit_blocks": 54,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Seq Scan",
+              "relation": "Post",
+              "index": null,
+              "filter": "published",
+              "actual_rows": 522.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 3180.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": {
+        "samples": 100,
+        "median_latency_ms": 12.05290004145354,
+        "cpu_ms": {
+          "app": 7.447559999999999,
+          "db": 0.93313,
+          "proxy": 1.38358
+        },
+        "load": {
+          "offered_rps": 53,
+          "achieved_rps": 43.05,
+          "p95_ms": 1400.0,
+          "error_rate": 0.0,
+          "cpu_ms": {
+            "app": 23.22188330990737,
+            "db": 1.6298649937278482,
+            "proxy": 0.3435225494775677
+          },
+          "idle_cpu_ms_per_s": {
+            "app": 0.019138755981070902,
+            "db": 0.187101275919115,
+            "proxy": 0.0
+          }
+        }
+      }
+    },
+    {
+      "endpoint": "ANY /api/post/delete/{id}",
+      "data_size": 1000,
+      "url": "/api/post/delete/1",
+      "status": 500,
+      "latency_ms": 7.235500030219555,
+      "payload_bytes": 21,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "SELECT \"public\".\"Post\".\"id\", \"public\".\"Post\".\"content\", \"public\".\"Post\".\"createdAt\", \"public\".\"Post\".\"published\", \"public\".\"Post\".\"title\", \"public\".\"Post\".\"updatedAt\" FROM \"public\".\"Post\" WHERE (\"public\".\"Post\".\"id\" = $1 AND 1=1) LIMIT $2 OFFSET $3",
+          "calls": 1,
+          "total_ms": 0.021931,
+          "rows": 0
+        },
+        {
+          "sql": "BEGIN",
+          "calls": 1,
+          "total_ms": 0.001381,
+          "rows": 0
+        },
+        {
+          "sql": "ROLLBACK",
+          "calls": 1,
+          "total_ms": 0.000928,
+          "rows": 0
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT \"public\".\"Post\".\"id\", \"public\".\"Post\".\"content\", \"public\".\"Post\".\"createdAt\", \"public\".\"Post\".\"published\", \"public\".\"Post\".\"title\", \"public\".\"Post\".\"updatedAt\" FROM \"public\".\"Post\" WHERE (\"public\".\"Post\".\"id\" = $1 AND 1=1) LIMIT $2 OFFSET $3",
+          "duration_ms": 0.022,
+          "shared_hit_blocks": 2,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Limit",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 0.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Index Scan",
+              "relation": "Post",
+              "index": "Post_pkey",
+              "filter": "(id = '1'::text)",
+              "actual_rows": 0.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "ANY /api/post/publish/{id}",
+      "data_size": 1000,
+      "url": "/api/post/publish/1",
+      "status": 500,
+      "latency_ms": 7.4085998348891735,
+      "payload_bytes": 21,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "SELECT \"public\".\"Post\".\"id\" FROM \"public\".\"Post\" WHERE (\"public\".\"Post\".\"id\" = $1 AND 1=1)",
+          "calls": 1,
+          "total_ms": 0.035884,
+          "rows": 0
+        },
+        {
+          "sql": "BEGIN",
+          "calls": 1,
+          "total_ms": 0.000981,
+          "rows": 0
+        },
+        {
+          "sql": "ROLLBACK",
+          "calls": 1,
+          "total_ms": 0.000733,
+          "rows": 0
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT \"public\".\"Post\".\"id\" FROM \"public\".\"Post\" WHERE (\"public\".\"Post\".\"id\" = $1 AND 1=1)",
+          "duration_ms": 0.036,
+          "shared_hit_blocks": 2,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Index Only Scan",
+              "relation": "Post",
+              "index": "Post_pkey",
+              "filter": "(id = '1'::text)",
+              "actual_rows": 0.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": null
+    }
+  ]
+}

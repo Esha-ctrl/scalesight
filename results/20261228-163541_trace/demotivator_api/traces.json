@@ -1,0 +1,291 @@
+{
+  "sizes": [
+    1000
+  ],
+  "skipped": [],
+  "traces": [
+    {
+      "endpoint": "GET /quotes",
+      "data_size": 1000,
+      "url": "/quotes",
+      "status": 200,
+      "latency_ms": 16.127499984577298,
+      "payload_bytes": 1798,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "select count(*) from \"quotes\"",
+          "calls": 1,
+          "total_ms": 0.101742,
+          "rows": 1
+        },
+        {
+          "sql": "select \"id\", \"author\", \"text\" from \"quotes\" order by \"quotes\".\"id\" limit $1",
+          "calls": 1,
+          "total_ms": 0.024247,
+          "rows": 10
+        }
+      ],
+      "plans": [
+        {
+          "query": "select count(*) from \"quotes\"",
+          "duration_ms": 0.102,
+          "shared_hit_blocks": 22,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Aggregate",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Seq Scan",
+              "relation": "quotes",
+              "index": null,
+              "filter": null,
+              "actual_rows": 1000.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        },
+        {
+          "query": "select \"id\", \"author\", \"text\" from \"quotes\" order by \"quotes\".\"id\" limit $1",
+          "duration_ms": 0.024,
+          "shared_hit_blocks": 3,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Limit",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 10.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Index Scan",
+              "relation": "quotes",
+              "index": "quotes_pkey",
+              "filter": null,
+              "actual_rows": 10.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": {
+        "samples": 100,
+        "median_latency_ms": 6.023299996741116,
+        "cpu_ms": {
+          "app": 3.22431,
+          "db": 0.78086,
+          "proxy": 1.58076
+        },
+        "load": {
+          "offered_rps": 100,
+          "achieved_rps": 100.7,
+          "p95_ms": 140.0,
+          "error_rate": 0.0,
+          "cpu_ms": {
+            "app": 1.1606884038361145,
+            "db": 0.6948496580847348,
+            "proxy": 0.15683263358223004
+          },
+          "idle_cpu_ms_per_s": {
+            "app": 13.433555976527813,
+            "db": 0.6461967899537913,
+            "proxy": 4.458678097914735
+          }
+        }
+      }
+    },
+    {
+      "endpoint": "POST /quotes",
+      "data_size": 1000,
+      "url": "/quotes",
+      "status": 201,
+      "latency_ms": 8.942699991166592,
+      "payload_bytes": 65,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "insert into \"quotes\" (\"id\", \"author\", \"text\") values (default, $1, $2) returning \"id\"",
+          "calls": 1,
+          "total_ms": 0.031925999999999996,
+          "rows": 1
+        }
+      ],
+      "plans": [
+        {
+          "query": "insert into \"quotes\" (\"id\", \"author\", \"text\") values (default, $1, $2) returning \"id\"",
+          "duration_ms": 0.032,
+          "shared_hit_blocks": 4,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "ModifyTable",
+              "relation": "quotes",
+              "index": null,
+              "filter": null,
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Result",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": {
+        "samples": 100,
+        "median_latency_ms": 7.138999993912876,
+        "cpu_ms": {
+          "app": 2.03725,
+          "db": 0.56448,
+          "proxy": 1.30844
+        },
+        "load": {
+          "offered_rps": 100,
+          "achieved_rps": 100.0,
+          "p95_ms": 96.0,
+          "error_rate": 0.0,
+          "cpu_ms": {
+            "app": 1.0116695431219098,
+            "db": 0.4240540592317407,
+            "proxy": 0.19550740254835028
+          },
+          "idle_cpu_ms_per_s": {
+            "app": 1.1025359424852466,
+            "db": 4.510682907320561,
+            "proxy": 0.0
+          }
+        }
+      }
+    },
+    {
+      "endpoint": "GET /quotes/{id}",
+      "data_size": 1000,
+      "url": "/quotes/1",
+      "status": 200,
+      "latency_ms": 4.919999977573752,
+      "payload_bytes": 188,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "select \"id\", \"author\", \"text\" from \"quotes\" where \"quotes\".\"id\" = $1",
+          "calls": 1,
+          "total_ms": 0.017276,
+          "rows": 1
+        }
+      ],
+      "plans": [
+        {
+          "query": "select \"id\", \"author\", \"text\" from \"quotes\" where \"quotes\".\"id\" = $1",
+          "duration_ms": 0.017,
+          "shared_hit_blocks": 3,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Index Scan",
+              "relation": "quotes",
+              "index": "quotes_pkey",
+              "filter": "(id = 1)",
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": {
+        "samples": 100,
+        "median_latency_ms": 4.756100010126829,
+        "cpu_ms": {
+          "app": 1.6923500000000002,
+          "db": 0.38342,
+          "proxy": 1.13528
+        },
+        "load": {
+          "offered_rps": 100,
+          "achieved_rps": 100.0,
+          "p95_ms": 85.0,
+          "error_rate": 0.0,
+          "cpu_ms": {
+            "app": 0.8754368790823526,
+            "db": 0.26116203916510045,
+            "proxy": 0.17036684718542722
+          },
+          "idle_cpu_ms_per_s": {
+            "app": 0.8480709799655819,
+            "db": 3.7275446117189457,
+            "proxy": 0.0
+          }
+        }
+      }
+    },
+    {
+      "endpoint": "DELETE /quotes/{id}",
+      "data_size": 1000,
+      "url": "/quotes/1",
+      "status": 404,
+      "latency_ms": 4.695000126957893,
+      "payload_bytes": 127,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "delete from \"quotes\" where \"quotes\".\"id\" = $1 returning \"id\"",
+          "calls": 1,
+          "total_ms": 0.025141,
+          "rows": 0
+        }
+      ],
+      "plans": [
+        {
+          "query": "delete from \"quotes\" where \"quotes\".\"id\" = $1 returning \"id\"",
+          "duration_ms": 0.025,
+          "shared_hit_blocks": 4,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "ModifyTable",
+              "relation": "quotes",
+              "index": null,
+              "filter": null,
+              "actual_rows": 0.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Index Scan",
+              "relation": "quotes",
+              "index": "quotes_pkey",
+              "filter": "(id = 1)",
+              "actual_rows": 0.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": null
+    }
+  ]
+}

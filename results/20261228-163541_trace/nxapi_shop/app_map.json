@@ -1,0 +1,784 @@
+{
+  "stack": {
+    "frameworks": [
+      "Next.js"
+    ],
+    "data_access": [
+      "Prisma"
+    ],
+    "unsupported": [],
+    "supported": true
+  },
+  "endpoints": [
+    {
+      "method": "GET",
+      "path": "/api/auth/check-status",
+      "handler": {
+        "file": "src/app/api/auth/check-status/route.js",
+        "start_line": 5,
+        "end_line": 40
+      },
+      "queries": [
+        {
+          "library": "prisma",
+          "model": "User",
+          "operation": "findUnique",
+          "args": [
+            "where"
+          ],
+          "filters": [
+            "id"
+          ],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": false,
+          "code_ref": {
+            "file": "src/app/api/auth/check-status/route.js",
+            "start_line": 20,
+            "end_line": 20
+          },
+          "loop": null
+        }
+      ],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login",
+      "handler": {
+        "file": "src/app/api/auth/login/route.js",
+        "start_line": 8,
+        "end_line": 45
+      },
+      "queries": [
+        {
+          "library": "prisma",
+          "model": "User",
+          "operation": "findUnique",
+          "args": [
+            "where"
+          ],
+          "filters": [
+            "email"
+          ],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": false,
+          "code_ref": {
+            "file": "src/app/api/auth/login/route.js",
+            "start_line": 18,
+            "end_line": 18
+          },
+          "loop": null
+        }
+      ],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/register",
+      "handler": {
+        "file": "src/app/api/auth/register/route.js",
+        "start_line": 7,
+        "end_line": 39
+      },
+      "queries": [
+        {
+          "library": "prisma",
+          "model": "User",
+          "operation": "create",
+          "args": [
+            "data"
+          ],
+          "filters": [],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": null,
+          "code_ref": {
+            "file": "src/app/api/auth/register/route.js",
+            "start_line": 19,
+            "end_line": 25
+          },
+          "loop": null
+        }
+      ],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/files/product",
+      "handler": {
+        "file": "src/app/api/files/product/route.js",
+        "start_line": 12,
+        "end_line": 24
+      },
+      "queries": [],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/files/product",
+      "handler": {
+        "file": "src/app/api/files/product/route.js",
+        "start_line": 29,
+        "end_line": 104
+      },
+      "queries": [
+        {
+          "library": "prisma",
+          "model": "User",
+          "operation": "findUnique",
+          "args": [
+            "where"
+          ],
+          "filters": [
+            "id"
+          ],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": false,
+          "code_ref": {
+            "file": "src/app/api/files/product/route.js",
+            "start_line": 44,
+            "end_line": 44
+          },
+          "loop": null
+        }
+      ],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/files/product/{imageName}",
+      "handler": {
+        "file": "src/app/api/files/product/[imageName]/route.js",
+        "start_line": 10,
+        "end_line": 48
+      },
+      "queries": [],
+      "external_calls": [
+        {
+          "library": "fetch",
+          "target": null,
+          "paid": false,
+          "timeout": false,
+          "retry": false,
+          "fallback": true,
+          "code_ref": {
+            "file": "src/app/api/files/product/[imageName]/route.js",
+            "start_line": 16,
+            "end_line": 16
+          },
+          "loop": null
+        }
+      ],
+      "clients": [],
+      "caching": [
+        "Cache-Control header"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/api/files/product/{imageName}",
+      "handler": {
+        "file": "src/app/api/files/product/[imageName]/route.js",
+        "start_line": 53,
+        "end_line": 129
+      },
+      "queries": [
+        {
+          "library": "prisma",
+          "model": "User",
+          "operation": "findUnique",
+          "args": [
+            "where"
+          ],
+          "filters": [
+            "id"
+          ],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": false,
+          "code_ref": {
+            "file": "src/app/api/files/product/[imageName]/route.js",
+            "start_line": 70,
+            "end_line": 70
+          },
+          "loop": null
+        }
+      ],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/files/product/{imageName}",
+      "handler": {
+        "file": "src/app/api/files/product/[imageName]/route.js",
+        "start_line": 133,
+        "end_line": 177
+      },
+      "queries": [
+        {
+          "library": "prisma",
+          "model": "User",
+          "operation": "findUnique",
+          "args": [
+            "where"
+          ],
+          "filters": [
+            "id"
+          ],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": false,
+          "code_ref": {
+            "file": "src/app/api/files/product/[imageName]/route.js",
+            "start_line": 150,
+            "end_line": 150
+          },
+          "loop": null
+        }
+      ],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/products",
+      "handler": {
+        "file": "src/app/api/products/route.js",
+        "start_line": 7,
+        "end_line": 53
+      },
+      "queries": [
+        {
+          "library": "prisma",
+          "model": "Product",
+          "operation": "findMany",
+          "args": [
+            "select",
+            "take",
+            "skip"
+          ],
+          "filters": [],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": true,
+          "code_ref": {
+            "file": "src/app/api/products/route.js",
+            "start_line": 35,
+            "end_line": 35
+          },
+          "loop": null
+        }
+      ],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/products",
+      "handler": {
+        "file": "src/app/api/products/route.js",
+        "start_line": 59,
+        "end_line": 123
+      },
+      "queries": [
+        {
+          "library": "prisma",
+          "model": "User",
+          "operation": "findUnique",
+          "args": [
+            "where"
+          ],
+          "filters": [
+            "id"
+          ],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": false,
+          "code_ref": {
+            "file": "src/app/api/products/route.js",
+            "start_line": 73,
+            "end_line": 73
+          },
+          "loop": null
+        },
+        {
+          "library": "prisma",
+          "model": "Product",
+          "operation": "create",
+          "args": [
+            "data",
+            "include"
+          ],
+          "filters": [],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": null,
+          "code_ref": {
+            "file": "src/app/api/products/route.js",
+            "start_line": 92,
+            "end_line": 111
+          },
+          "loop": null
+        }
+      ],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/products/{id}",
+      "handler": {
+        "file": "src/app/api/products/[id]/route.js",
+        "start_line": 7,
+        "end_line": 59
+      },
+      "queries": [
+        {
+          "library": "prisma",
+          "model": "Product",
+          "operation": "findFirst",
+          "args": [
+            "where",
+            "select"
+          ],
+          "filters": [
+            "id",
+            "slug"
+          ],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": true,
+          "code_ref": {
+            "file": "src/app/api/products/[id]/route.js",
+            "start_line": 12,
+            "end_line": 35
+          },
+          "loop": null
+        }
+      ],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/products/{id}",
+      "handler": {
+        "file": "src/app/api/products/[id]/route.js",
+        "start_line": 64,
+        "end_line": 145
+      },
+      "queries": [
+        {
+          "library": "prisma",
+          "model": "User",
+          "operation": "findUnique",
+          "args": [
+            "where"
+          ],
+          "filters": [
+            "id"
+          ],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": false,
+          "code_ref": {
+            "file": "src/app/api/products/[id]/route.js",
+            "start_line": 80,
+            "end_line": 80
+          },
+          "loop": null
+        },
+        {
+          "library": "prisma",
+          "model": "Product",
+          "operation": "findUnique",
+          "args": [
+            "where",
+            "include"
+          ],
+          "filters": [
+            "id"
+          ],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": false,
+          "code_ref": {
+            "file": "src/app/api/products/[id]/route.js",
+            "start_line": 90,
+            "end_line": 93
+          },
+          "loop": null
+        },
+        {
+          "library": "prisma",
+          "model": "Product",
+          "operation": "update",
+          "args": [
+            "where",
+            "data",
+            "include"
+          ],
+          "filters": [
+            "id"
+          ],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": null,
+          "code_ref": {
+            "file": "src/app/api/products/[id]/route.js",
+            "start_line": 105,
+            "end_line": 131
+          },
+          "loop": null
+        }
+      ],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/products/{id}",
+      "handler": {
+        "file": "src/app/api/products/[id]/route.js",
+        "start_line": 150,
+        "end_line": 206
+      },
+      "queries": [
+        {
+          "library": "prisma",
+          "model": "User",
+          "operation": "findUnique",
+          "args": [
+            "where"
+          ],
+          "filters": [
+            "id"
+          ],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": false,
+          "code_ref": {
+            "file": "src/app/api/products/[id]/route.js",
+            "start_line": 166,
+            "end_line": 166
+          },
+          "loop": null
+        },
+        {
+          "library": "prisma",
+          "model": "Product",
+          "operation": "findUnique",
+          "args": [
+            "where"
+          ],
+          "filters": [
+            "id"
+          ],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": false,
+          "code_ref": {
+            "file": "src/app/api/products/[id]/route.js",
+            "start_line": 177,
+            "end_line": 177
+          },
+          "loop": null
+        },
+        {
+          "library": "prisma",
+          "model": "Product",
+          "operation": "delete",
+          "args": [
+            "where",
+            "include"
+          ],
+          "filters": [
+            "id"
+          ],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": null,
+          "code_ref": {
+            "file": "src/app/api/products/[id]/route.js",
+            "start_line": 186,
+            "end_line": 192
+          },
+          "loop": null
+        }
+      ],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/products/all/{term}",
+      "handler": {
+        "file": "src/app/api/products/all/[term]/route.js",
+        "start_line": 7,
+        "end_line": 42
+      },
+      "queries": [
+        {
+          "library": "prisma",
+          "model": "Product",
+          "operation": "findMany",
+          "args": [
+            "where"
+          ],
+          "filters": [
+            "title",
+            "slug"
+          ],
+          "sorts": [],
+          "sql": null,
+          "picks_columns": false,
+          "code_ref": {
+            "file": "src/app/api/products/all/[term]/route.js",
+            "start_line": 12,
+            "end_line": 29
+          },
+          "loop": null
+        }
+      ],
+      "external_calls": [],
+      "clients": [],
+      "caching": []
+    }
+  ],
+  "database": {
+    "tables": [
+      {
+        "name": "users",
+        "model": "User",
+        "columns": [
+          {
+            "field": "id",
+            "name": "id",
+            "type": "String",
+            "nullable": false
+          },
+          {
+            "field": "email",
+            "name": "email",
+            "type": "String",
+            "nullable": false
+          },
+          {
+            "field": "password",
+            "name": "password",
+            "type": "String",
+            "nullable": false
+          },
+          {
+            "field": "fullName",
+            "name": "fullName",
+            "type": "String",
+            "nullable": false
+          },
+          {
+            "field": "isActive",
+            "name": "isActive",
+            "type": "Boolean",
+            "nullable": false
+          },
+          {
+            "field": "roles",
+            "name": "roles",
+            "type": "String[]",
+            "nullable": false
+          }
+        ],
+        "primary_key": [
+          "id"
+        ],
+        "indexes": [
+          {
+            "columns": [
+              "email"
+            ],
+            "unique": true
+          }
+        ],
+        "foreign_keys": []
+      },
+      {
+        "name": "products",
+        "model": "Product",
+        "columns": [
+          {
+            "field": "id",
+            "name": "id",
+            "type": "String",
+            "nullable": false
+          },
+          {
+            "field": "title",
+            "name": "title",
+            "type": "String",
+            "nullable": false
+          },
+          {
+            "field": "price",
+            "name": "price",
+            "type": "Float",
+            "nullable": false
+          },
+          {
+            "field": "description",
+            "name": "description",
+            "type": "String",
+            "nullable": true
+          },
+          {
+            "field": "slug",
+            "name": "slug",
+            "type": "String",
+            "nullable": false
+          },
+          {
+            "field": "stock",
+            "name": "stock",
+            "type": "Int",
+            "nullable": false
+          },
+          {
+            "field": "sizes",
+            "name": "sizes",
+            "type": "String[]",
+            "nullable": false
+          },
+          {
+            "field": "gender",
+            "name": "gender",
+            "type": "String",
+            "nullable": false
+          },
+          {
+            "field": "tags",
+            "name": "tags",
+            "type": "String[]",
+            "nullable": false
+          },
+          {
+            "field": "userId",
+            "name": "userId",
+            "type": "String",
+            "nullable": true
+          }
+        ],
+        "primary_key": [
+          "id"
+        ],
+        "indexes": [
+          {
+            "columns": [
+              "title"
+            ],
+            "unique": true
+          },
+          {
+            "columns": [
+              "slug"
+            ],
+            "unique": true
+          }
+        ],
+        "foreign_keys": [
+          {
+            "columns": [
+              "userId"
+            ],
+            "references_table": "users",
+            "references_columns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "product_images",
+        "model": "ProductImage",
+        "columns": [
+          {
+            "field": "id",
+            "name": "id",
+            "type": "Int",
+            "nullable": false
+          },
+          {
+            "field": "url",
+            "name": "url",
+            "type": "String",
+            "nullable": false
+          },
+          {
+            "field": "productId",
+            "name": "productId",
+            "type": "String",
+            "nullable": true
+          }
+        ],
+        "primary_key": [
+          "id"
+        ],
+        "indexes": [
+          {
+            "columns": [
+              "url"
+            ],
+            "unique": true
+          }
+        ],
+        "foreign_keys": [
+          {
+            "columns": [
+              "productId"
+            ],
+            "references_table": "products",
+            "references_columns": [
+              "id"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "dependencies": [
+    "@prisma/client",
+    "@tailwindcss/postcss",
+    "babel-plugin-react-compiler",
+    "bcryptjs",
+    "cloudinary",
+    "eslint",
+    "eslint-config-next",
+    "jsonwebtoken",
+    "next",
+    "prisma",
+    "react",
+    "react-dom",
+    "swagger-ui-dist",
+    "tailwindcss"
+  ],
+  "backup_hints": []
+}

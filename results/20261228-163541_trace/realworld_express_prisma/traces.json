@@ -1,0 +1,917 @@
+{
+  "sizes": [
+    1000
+  ],
+  "skipped": [
+    "POST /api/articles: changes data and the manifest gives no request for it",
+    "PUT /api/articles/{slug}: changes data and the manifest gives no request for it",
+    "DELETE /api/articles/{slug}: changes data and the manifest gives no request for it",
+    "POST /api/articles/{slug}/comments: changes data and the manifest gives no request for it",
+    "DELETE /api/articles/{slug}/comments/{id}: changes data and the manifest gives no request for it",
+    "POST /api/articles/{slug}/favorite: changes data and the manifest gives no request for it",
+    "DELETE /api/articles/{slug}/favorite: changes data and the manifest gives no request for it",
+    "POST /api/profiles/{username}/follow: changes data and the manifest gives no request for it",
+    "DELETE /api/profiles/{username}/follow: changes data and the manifest gives no request for it",
+    "PUT /api/user: changes data and the manifest gives no request for it",
+    "POST /api/users/login: changes data and the manifest gives no request for it"
+  ],
+  "traces": [
+    {
+      "endpoint": "GET /",
+      "data_size": 1000,
+      "url": "/",
+      "status": 200,
+      "latency_ms": 3.498199861496687,
+      "payload_bytes": 38,
+      "connections_opened": 0,
+      "queries": [],
+      "plans": [],
+      "app_restarts": 0,
+      "service": {
+        "samples": 100,
+        "median_latency_ms": 2.4705000687390566,
+        "cpu_ms": {
+          "app": 1.13989,
+          "db": 0.00318,
+          "proxy": 1.07734
+        },
+        "load": {
+          "offered_rps": 100,
+          "achieved_rps": 103.7,
+          "p95_ms": 41.0,
+          "error_rate": 0.0,
+          "cpu_ms": {
+            "app": 0.1415409888202345,
+            "db": 0.0014909880890557321,
+            "proxy": 0.07468910537016353
+          },
+          "idle_cpu_ms_per_s": {
+            "app": 6.645032451390988,
+            "db": 0.672391412887557,
+            "proxy": 4.785322017023488
+          }
+        }
+      }
+    },
+    {
+      "endpoint": "GET /api/articles",
+      "data_size": 1000,
+      "url": "/api/articles",
+      "status": 200,
+      "latency_ms": 9.289699839428067,
+      "payload_bytes": 10899,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "SELECT \"public\".\"Article\".\"slug\", \"public\".\"Article\".\"title\", \"public\".\"Article\".\"description\", \"public\".\"Article\".\"body\", \"public\".\"Article\".\"authorUsername\", \"public\".\"Article\".\"createdAt\", \"public\".\"Article\".\"updatedAt\", \"aggr_selection_0_User\".\"_aggr_count_favoritedBy\" FROM \"public\".\"Article\" LEFT JOIN (SELECT \"public\".\"_Favorites\".\"A\", COUNT((\"public\".\"_Favorites\".\"A\")) AS \"_aggr_count_favoritedBy\" FROM \"public\".\"User\" LEFT JOIN \"public\".\"_Favorites\" ON (\"public\".\"User\".\"username\" = (\"public\".\"_Favorites\".\"B\")) WHERE 1=1 GROUP BY \"public\".\"_Favorites\".\"A\") AS \"aggr_selection_0_User\" ON (\"public\".\"Article\".\"slug\" = \"aggr_selection_0_User\".\"A\") WHERE 1=1 ORDER BY \"public\".\"Article\".\"updatedAt\" DESC LIMIT $1 OFFSET $2",
+          "calls": 1,
+          "total_ms": 1.332212,
+          "rows": 20
+        },
+        {
+          "sql": "SELECT \"public\".\"User\".\"username\", \"public\".\"User\".\"email\", \"public\".\"User\".\"password\", \"public\".\"User\".\"bio\", \"public\".\"User\".\"image\" FROM \"public\".\"User\" WHERE \"public\".\"User\".\"username\" IN ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20) OFFSET $21",
+          "calls": 2,
+          "total_ms": 0.211022,
+          "rows": 40
+        },
+        {
+          "sql": "SELECT \"public\".\"_UserFollows\".\"A\", \"public\".\"_UserFollows\".\"B\" FROM \"public\".\"_UserFollows\" WHERE \"public\".\"_UserFollows\".\"A\" IN ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20)",
+          "calls": 1,
+          "total_ms": 0.078513,
+          "rows": 20
+        },
+        {
+          "sql": "SELECT \"public\".\"_ArticleToTag\".\"A\", \"public\".\"_ArticleToTag\".\"B\" FROM \"public\".\"_ArticleToTag\" WHERE \"public\".\"_ArticleToTag\".\"A\" IN ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20)",
+          "calls": 1,
+          "total_ms": 0.074211,
+          "rows": 20
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT \"public\".\"Article\".\"slug\", \"public\".\"Article\".\"title\", \"public\".\"Article\".\"description\", \"public\".\"Article\".\"body\", \"public\".\"Article\".\"authorUsername\", \"public\".\"Article\".\"createdAt\", \"public\".\"Article\".\"updatedAt\", \"aggr_selection_0_User\".\"_aggr_count_favoritedBy\" FROM \"public\".\"Article\" LEFT JOIN (SELECT \"public\".\"_Favorites\".\"A\", COUNT((\"public\".\"_Favorites\".\"A\")) AS \"_aggr_count_favoritedBy\" FROM \"public\".\"User\" LEFT JOIN \"public\".\"_Favorites\" ON (\"public\".\"User\".\"username\" = (\"public\".\"_Favorites\".\"B\")) WHERE 1=1 GROUP BY \"public\".\"_Favorites\".\"A\") AS \"aggr_selection_0_User\" ON (\"public\".\"Article\".\"slug\" = \"aggr_selection_0_User\".\"A\") WHERE 1=1 ORDER BY \"public\".\"Article\".\"updatedAt\" DESC LIMIT $1 OFFSET $2",
+          "duration_ms": 1.332,
+          "shared_hit_blocks": 83,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Limit",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 20.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Sort",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 20.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Hash Join",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 1000.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Seq Scan",
+              "relation": "Article",
+              "index": null,
+              "filter": null,
+              "actual_rows": 1000.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Hash",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 1000.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Subquery Scan",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 1000.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Aggregate",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 1000.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Hash Join",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 1000.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Seq Scan",
+              "relation": "_Favorites",
+              "index": null,
+              "filter": null,
+              "actual_rows": 1000.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Hash",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 1000.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Seq Scan",
+              "relation": "User",
+              "index": null,
+              "filter": null,
+              "actual_rows": 1000.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        },
+        {
+          "query": "SELECT \"public\".\"User\".\"username\", \"public\".\"User\".\"email\", \"public\".\"User\".\"password\", \"public\".\"User\".\"bio\", \"public\".\"User\".\"image\" FROM \"public\".\"User\" WHERE \"public\".\"User\".\"username\" IN ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20) OFFSET $21",
+          "duration_ms": 0.118,
+          "shared_hit_blocks": 24,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Index Scan",
+              "relation": "User",
+              "index": "User_pkey",
+              "filter": "(username = ANY ('{username-766,username-563,username-492,username-608,username-93,username-390,username-410,username-375,username-49,username-339,username-771,username-748,username-74,username-738,username-453,username-916,username-863,username-658,username-87,username-684}'::text[]))",
+              "actual_rows": 20.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        },
+        {
+          "query": "SELECT \"public\".\"_UserFollows\".\"A\", \"public\".\"_UserFollows\".\"B\" FROM \"public\".\"_UserFollows\" WHERE \"public\".\"_UserFollows\".\"A\" IN ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20)",
+          "duration_ms": 0.079,
+          "shared_hit_blocks": 8,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Seq Scan",
+              "relation": "_UserFollows",
+              "index": null,
+              "filter": "(\"A\" = ANY ('{username-87,username-738,username-74,username-916,username-684,username-390,username-771,username-748,username-608,username-453,username-766,username-492,username-49,username-658,username-339,username-563,username-375,username-93,username-410,username-863}'::text[]))",
+              "actual_rows": 20.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 980.0
+            }
+          ]
+        },
+        {
+          "query": "SELECT \"public\".\"User\".\"username\", \"public\".\"User\".\"email\", \"public\".\"User\".\"password\", \"public\".\"User\".\"bio\", \"public\".\"User\".\"image\" FROM \"public\".\"User\" WHERE \"public\".\"User\".\"username\" IN ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20) OFFSET $21",
+          "duration_ms": 0.093,
+          "shared_hit_blocks": 24,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Index Scan",
+              "relation": "User",
+              "index": "User_pkey",
+              "filter": "(username = ANY ('{username-49,username-74,username-87,username-93,username-339,username-375,username-390,username-410,username-453,username-492,username-563,username-608,username-658,username-684,username-738,username-748,username-766,username-771,username-863,username-916}'::text[]))",
+              "actual_rows": 20.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        },
+        {
+          "query": "SELECT \"public\".\"_ArticleToTag\".\"A\", \"public\".\"_ArticleToTag\".\"B\" FROM \"public\".\"_ArticleToTag\" WHERE \"public\".\"_ArticleToTag\".\"A\" IN ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20)",
+          "duration_ms": 0.074,
+          "shared_hit_blocks": 7,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Seq Scan",
+              "relation": "_ArticleToTag",
+              "index": null,
+              "filter": "(\"A\" = ANY ('{slug-580,slug-767,slug-590,slug-543,slug-791,slug-29,slug-874,slug-786,slug-641,slug-72,slug-341,slug-41,slug-153,slug-135,slug-567,slug-230,slug-973,slug-656,slug-115,slug-274}'::text[]))",
+              "actual_rows": 20.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 980.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": {
+        "samples": 100,
+        "median_latency_ms": 7.870550034567714,
+        "cpu_ms": {
+          "app": 3.2191199999999998,
+          "db": 2.8770499999999997,
+          "proxy": 0.95365
+        },
+        "load": {
+          "offered_rps": 100,
+          "achieved_rps": 76.25,
+          "p95_ms": 1500.0,
+          "error_rate": 0.0,
+          "cpu_ms": {
+            "app": 8.667959283869369,
+            "db": 13.091662432726345,
+            "proxy": 0.45603154233611076
+          },
+          "idle_cpu_ms_per_s": {
+            "app": 0.05881180223349912,
+            "db": 4.383672248851848,
+            "proxy": 0.0
+          }
+        }
+      }
+    },
+    {
+      "endpoint": "GET /api/articles/feed",
+      "data_size": 1000,
+      "url": "/api/articles/feed",
+      "status": 401,
+      "latency_ms": 18.035600194707513,
+      "payload_bytes": 12,
+      "connections_opened": 0,
+      "queries": [],
+      "plans": [],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "GET /api/articles/{slug}",
+      "data_size": 1000,
+      "url": "/api/articles/slug-0",
+      "status": 200,
+      "latency_ms": 7.03320000320673,
+      "payload_bytes": 507,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "SELECT \"public\".\"User\".\"username\", \"public\".\"User\".\"email\", \"public\".\"User\".\"password\", \"public\".\"User\".\"bio\", \"public\".\"User\".\"image\" FROM \"public\".\"User\" WHERE \"public\".\"User\".\"username\" IN ($1) OFFSET $2",
+          "calls": 2,
+          "total_ms": 0.047182,
+          "rows": 2
+        },
+        {
+          "sql": "SELECT \"public\".\"Article\".\"slug\", \"public\".\"Article\".\"title\", \"public\".\"Article\".\"description\", \"public\".\"Article\".\"body\", \"public\".\"Article\".\"authorUsername\", \"public\".\"Article\".\"createdAt\", \"public\".\"Article\".\"updatedAt\", \"aggr_selection_0_User\".\"_aggr_count_favoritedBy\" FROM \"public\".\"Article\" LEFT JOIN (SELECT \"public\".\"_Favorites\".\"A\", COUNT((\"public\".\"_Favorites\".\"A\")) AS \"_aggr_count_favoritedBy\" FROM \"public\".\"User\" LEFT JOIN \"public\".\"_Favorites\" ON (\"public\".\"User\".\"username\" = (\"public\".\"_Favorites\".\"B\")) WHERE 1=1 GROUP BY \"public\".\"_Favorites\".\"A\") AS \"aggr_selection_0_User\" ON (\"public\".\"Article\".\"slug\" = \"aggr_selection_0_User\".\"A\") WHERE (\"public\".\"Article\".\"slug\" = $1 AND 1=1) LIMIT $2 OFFSET $3",
+          "calls": 1,
+          "total_ms": 0.028907,
+          "rows": 1
+        },
+        {
+          "sql": "SELECT \"public\".\"_ArticleToTag\".\"A\", \"public\".\"_ArticleToTag\".\"B\" FROM \"public\".\"_ArticleToTag\" WHERE \"public\".\"_ArticleToTag\".\"A\" IN ($1)",
+          "calls": 1,
+          "total_ms": 0.013698,
+          "rows": 1
+        },
+        {
+          "sql": "SELECT \"public\".\"_UserFollows\".\"A\", \"public\".\"_UserFollows\".\"B\" FROM \"public\".\"_UserFollows\" WHERE \"public\".\"_UserFollows\".\"A\" IN ($1)",
+          "calls": 1,
+          "total_ms": 0.011054,
+          "rows": 1
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT \"public\".\"Article\".\"slug\", \"public\".\"Article\".\"title\", \"public\".\"Article\".\"description\", \"public\".\"Article\".\"body\", \"public\".\"Article\".\"authorUsername\", \"public\".\"Article\".\"createdAt\", \"public\".\"Article\".\"updatedAt\", \"aggr_selection_0_User\".\"_aggr_count_favoritedBy\" FROM \"public\".\"Article\" LEFT JOIN (SELECT \"public\".\"_Favorites\".\"A\", COUNT((\"public\".\"_Favorites\".\"A\")) AS \"_aggr_count_favoritedBy\" FROM \"public\".\"User\" LEFT JOIN \"public\".\"_Favorites\" ON (\"public\".\"User\".\"username\" = (\"public\".\"_Favorites\".\"B\")) WHERE 1=1 GROUP BY \"public\".\"_Favorites\".\"A\") AS \"aggr_selection_0_User\" ON (\"public\".\"Article\".\"slug\" = \"aggr_selection_0_User\".\"A\") WHERE (\"public\".\"Article\".\"slug\" = $1 AND 1=1) LIMIT $2 OFFSET $3",
+          "duration_ms": 0.029,
+          "shared_hit_blocks": 9,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Limit",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Nested Loop",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Index Scan",
+              "relation": "Article",
+              "index": "Article_pkey",
+              "filter": "(slug = 'slug-0'::text)",
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Aggregate",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Nested Loop",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Index Only Scan",
+              "relation": "_Favorites",
+              "index": "_Favorites_AB_unique",
+              "filter": "(\"A\" = 'slug-0'::text)",
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Index Only Scan",
+              "relation": "User",
+              "index": "User_pkey",
+              "filter": "(username = \"_Favorites\".\"B\")",
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        },
+        {
+          "query": "SELECT \"public\".\"User\".\"username\", \"public\".\"User\".\"email\", \"public\".\"User\".\"password\", \"public\".\"User\".\"bio\", \"public\".\"User\".\"image\" FROM \"public\".\"User\" WHERE \"public\".\"User\".\"username\" IN ($1) OFFSET $2",
+          "duration_ms": 0.039,
+          "shared_hit_blocks": 3,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Index Scan",
+              "relation": "User",
+              "index": "User_pkey",
+              "filter": "(username = 'username-271'::text)",
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        },
+        {
+          "query": "SELECT \"public\".\"_UserFollows\".\"A\", \"public\".\"_UserFollows\".\"B\" FROM \"public\".\"_UserFollows\" WHERE \"public\".\"_UserFollows\".\"A\" IN ($1)",
+          "duration_ms": 0.011,
+          "shared_hit_blocks": 3,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Index Only Scan",
+              "relation": "_UserFollows",
+              "index": "_UserFollows_AB_unique",
+              "filter": "(\"A\" = 'username-271'::text)",
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        },
+        {
+          "query": "SELECT \"public\".\"User\".\"username\", \"public\".\"User\".\"email\", \"public\".\"User\".\"password\", \"public\".\"User\".\"bio\", \"public\".\"User\".\"image\" FROM \"public\".\"User\" WHERE \"public\".\"User\".\"username\" IN ($1) OFFSET $2",
+          "duration_ms": 0.008,
+          "shared_hit_blocks": 3,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Index Scan",
+              "relation": "User",
+              "index": "User_pkey",
+              "filter": "(username = 'username-271'::text)",
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        },
+        {
+          "query": "SELECT \"public\".\"_ArticleToTag\".\"A\", \"public\".\"_ArticleToTag\".\"B\" FROM \"public\".\"_ArticleToTag\" WHERE \"public\".\"_ArticleToTag\".\"A\" IN ($1)",
+          "duration_ms": 0.014,
+          "shared_hit_blocks": 3,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Index Only Scan",
+              "relation": "_ArticleToTag",
+              "index": "_ArticleToTag_AB_unique",
+              "filter": "(\"A\" = 'slug-0'::text)",
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": {
+        "samples": 100,
+        "median_latency_ms": 4.9651500303298235,
+        "cpu_ms": {
+          "app": 2.1969399999999997,
+          "db": 1.0786499999999999,
+          "proxy": 0.8178
+        },
+        "load": {
+          "offered_rps": 100,
+          "achieved_rps": 100.0,
+          "p95_ms": 87.0,
+          "error_rate": 0.0,
+          "cpu_ms": {
+            "app": 1.4780813203889458,
+            "db": 1.0213032892767697,
+            "proxy": 0.12284421052631579
+          },
+          "idle_cpu_ms_per_s": {
+            "app": 8.498552171631744,
+            "db": 1.2157763354809268,
+            "proxy": 0.0
+          }
+        }
+      }
+    },
+    {
+      "endpoint": "GET /api/articles/{slug}/comments",
+      "data_size": 1000,
+      "url": "/api/articles/slug-0/comments",
+      "status": 200,
+      "latency_ms": 27.004900155588984,
+      "payload_bytes": 15,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "SELECT \"public\".\"Comment\".\"id\", \"public\".\"Comment\".\"createdAt\", \"public\".\"Comment\".\"updatedAt\", \"public\".\"Comment\".\"body\", \"public\".\"Comment\".\"authorUsername\", \"public\".\"Comment\".\"articleSlug\" FROM \"public\".\"Comment\" WHERE \"public\".\"Comment\".\"articleSlug\" = $1 OFFSET $2",
+          "calls": 1,
+          "total_ms": 0.06928,
+          "rows": 0
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT \"public\".\"Comment\".\"id\", \"public\".\"Comment\".\"createdAt\", \"public\".\"Comment\".\"updatedAt\", \"public\".\"Comment\".\"body\", \"public\".\"Comment\".\"authorUsername\", \"public\".\"Comment\".\"articleSlug\" FROM \"public\".\"Comment\" WHERE \"public\".\"Comment\".\"articleSlug\" = $1 OFFSET $2",
+          "duration_ms": 0.069,
+          "shared_hit_blocks": 18,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Seq Scan",
+              "relation": "Comment",
+              "index": null,
+              "filter": "(\"articleSlug\" = 'slug-0'::text)",
+              "actual_rows": 0.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 1000.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": {
+        "samples": 100,
+        "median_latency_ms": 3.4675500355660915,
+        "cpu_ms": {
+          "app": 1.70932,
+          "db": 0.28106000000000003,
+          "proxy": 0.76713
+        },
+        "load": {
+          "offered_rps": 100,
+          "achieved_rps": 100.0,
+          "p95_ms": 53.0,
+          "error_rate": 0.0,
+          "cpu_ms": {
+            "app": 0.927075753516571,
+            "db": 0.25189111834454686,
+            "proxy": 0.11932898954363354
+          },
+          "idle_cpu_ms_per_s": {
+            "app": 0.055810702875056864,
+            "db": 1.1877995207594838,
+            "proxy": 0.0
+          }
+        }
+      }
+    },
+    {
+      "endpoint": "GET /api/profiles/{username}",
+      "data_size": 1000,
+      "url": "/api/profiles/username-0",
+      "status": 200,
+      "latency_ms": 6.383199943229556,
+      "payload_bytes": 222,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "SELECT \"public\".\"Article\".\"slug\", \"public\".\"Article\".\"title\", \"public\".\"Article\".\"description\", \"public\".\"Article\".\"body\", \"public\".\"Article\".\"authorUsername\", \"public\".\"Article\".\"createdAt\", \"public\".\"Article\".\"updatedAt\" FROM \"public\".\"Article\" WHERE \"public\".\"Article\".\"authorUsername\" IN ($1) OFFSET $2",
+          "calls": 1,
+          "total_ms": 0.08433700000000001,
+          "rows": 2
+        },
+        {
+          "sql": "SELECT \"public\".\"User\".\"username\", \"public\".\"User\".\"email\", \"public\".\"User\".\"password\", \"public\".\"User\".\"bio\", \"public\".\"User\".\"image\" FROM \"public\".\"User\" WHERE \"public\".\"User\".\"username\" IN ($1) OFFSET $2",
+          "calls": 2,
+          "total_ms": 0.027291000000000003,
+          "rows": 2
+        },
+        {
+          "sql": "SELECT \"public\".\"User\".\"username\", \"public\".\"User\".\"email\", \"public\".\"User\".\"password\", \"public\".\"User\".\"bio\", \"public\".\"User\".\"image\" FROM \"public\".\"User\" WHERE (\"public\".\"User\".\"username\" = $1 AND 1=1) LIMIT $2 OFFSET $3",
+          "calls": 1,
+          "total_ms": 0.021563,
+          "rows": 1
+        },
+        {
+          "sql": "SELECT \"public\".\"_UserFollows\".\"B\", \"public\".\"_UserFollows\".\"A\" FROM \"public\".\"_UserFollows\" WHERE \"public\".\"_UserFollows\".\"B\" IN ($1)",
+          "calls": 1,
+          "total_ms": 0.014827,
+          "rows": 1
+        },
+        {
+          "sql": "SELECT \"public\".\"_UserFollows\".\"A\", \"public\".\"_UserFollows\".\"B\" FROM \"public\".\"_UserFollows\" WHERE \"public\".\"_UserFollows\".\"A\" IN ($1)",
+          "calls": 1,
+          "total_ms": 0.012914,
+          "rows": 1
+        },
+        {
+          "sql": "SELECT \"public\".\"_Favorites\".\"B\", \"public\".\"_Favorites\".\"A\" FROM \"public\".\"_Favorites\" WHERE \"public\".\"_Favorites\".\"B\" IN ($1)",
+          "calls": 1,
+          "total_ms": 0.010094,
+          "rows": 1
+        },
+        {
+          "sql": "SELECT \"public\".\"Article\".\"slug\", \"public\".\"Article\".\"title\", \"public\".\"Article\".\"description\", \"public\".\"Article\".\"body\", \"public\".\"Article\".\"authorUsername\", \"public\".\"Article\".\"createdAt\", \"public\".\"Article\".\"updatedAt\" FROM \"public\".\"Article\" WHERE \"public\".\"Article\".\"slug\" IN ($1) OFFSET $2",
+          "calls": 1,
+          "total_ms": 0.009361999999999999,
+          "rows": 1
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT \"public\".\"User\".\"username\", \"public\".\"User\".\"email\", \"public\".\"User\".\"password\", \"public\".\"User\".\"bio\", \"public\".\"User\".\"image\" FROM \"public\".\"User\" WHERE (\"public\".\"User\".\"username\" = $1 AND 1=1) LIMIT $2 OFFSET $3",
+          "duration_ms": 0.022,
+          "shared_hit_blocks": 3,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Limit",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Index Scan",
+              "relation": "User",
+              "index": "User_pkey",
+              "filter": "(username = 'username-0'::text)",
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        },
+        {
+          "query": "SELECT \"public\".\"_UserFollows\".\"B\", \"public\".\"_UserFollows\".\"A\" FROM \"public\".\"_UserFollows\" WHERE \"public\".\"_UserFollows\".\"B\" IN ($1)",
+          "duration_ms": 0.015,
+          "shared_hit_blocks": 3,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Index Scan",
+              "relation": "_UserFollows",
+              "index": "_UserFollows_B_index",
+              "filter": "(\"B\" = 'username-0'::text)",
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        },
+        {
+          "query": "SELECT \"public\".\"User\".\"username\", \"public\".\"User\".\"email\", \"public\".\"User\".\"password\", \"public\".\"User\".\"bio\", \"public\".\"User\".\"image\" FROM \"public\".\"User\" WHERE \"public\".\"User\".\"username\" IN ($1) OFFSET $2",
+          "duration_ms": 0.016,
+          "shared_hit_blocks": 3,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Limit",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Index Scan",
+              "relation": "User",
+              "index": "User_pkey",
+              "filter": "(username = $1)",
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        },
+        {
+          "query": "SELECT \"public\".\"_UserFollows\".\"A\", \"public\".\"_UserFollows\".\"B\" FROM \"public\".\"_UserFollows\" WHERE \"public\".\"_UserFollows\".\"A\" IN ($1)",
+          "duration_ms": 0.013,
+          "shared_hit_blocks": 3,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Index Only Scan",
+              "relation": "_UserFollows",
+              "index": "_UserFollows_AB_unique",
+              "filter": "(\"A\" = $1)",
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        },
+        {
+          "query": "SELECT \"public\".\"User\".\"username\", \"public\".\"User\".\"email\", \"public\".\"User\".\"password\", \"public\".\"User\".\"bio\", \"public\".\"User\".\"image\" FROM \"public\".\"User\" WHERE \"public\".\"User\".\"username\" IN ($1) OFFSET $2",
+          "duration_ms": 0.011,
+          "shared_hit_blocks": 3,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Limit",
+              "relation": null,
+              "index": null,
+              "filter": null,
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            },
+            {
+              "node_type": "Index Scan",
+              "relation": "User",
+              "index": "User_pkey",
+              "filter": "(username = $1)",
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        },
+        {
+          "query": "SELECT \"public\".\"Article\".\"slug\", \"public\".\"Article\".\"title\", \"public\".\"Article\".\"description\", \"public\".\"Article\".\"body\", \"public\".\"Article\".\"authorUsername\", \"public\".\"Article\".\"createdAt\", \"public\".\"Article\".\"updatedAt\" FROM \"public\".\"Article\" WHERE \"public\".\"Article\".\"authorUsername\" IN ($1) OFFSET $2",
+          "duration_ms": 0.084,
+          "shared_hit_blocks": 36,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Seq Scan",
+              "relation": "Article",
+              "index": null,
+              "filter": "(\"authorUsername\" = 'username-0'::text)",
+              "actual_rows": 2.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 998.0
+            }
+          ]
+        },
+        {
+          "query": "SELECT \"public\".\"_Favorites\".\"B\", \"public\".\"_Favorites\".\"A\" FROM \"public\".\"_Favorites\" WHERE \"public\".\"_Favorites\".\"B\" IN ($1)",
+          "duration_ms": 0.01,
+          "shared_hit_blocks": 3,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Index Scan",
+              "relation": "_Favorites",
+              "index": "_Favorites_B_index",
+              "filter": "(\"B\" = 'username-0'::text)",
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        },
+        {
+          "query": "SELECT \"public\".\"Article\".\"slug\", \"public\".\"Article\".\"title\", \"public\".\"Article\".\"description\", \"public\".\"Article\".\"body\", \"public\".\"Article\".\"authorUsername\", \"public\".\"Article\".\"createdAt\", \"public\".\"Article\".\"updatedAt\" FROM \"public\".\"Article\" WHERE \"public\".\"Article\".\"slug\" IN ($1) OFFSET $2",
+          "duration_ms": 0.009,
+          "shared_hit_blocks": 3,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Index Scan",
+              "relation": "Article",
+              "index": "Article_pkey",
+              "filter": "(slug = 'slug-0'::text)",
+              "actual_rows": 1.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": {
+        "samples": 100,
+        "median_latency_ms": 5.4131499491631985,
+        "cpu_ms": {
+          "app": 2.38768,
+          "db": 1.27354,
+          "proxy": 0.82501
+        },
+        "load": {
+          "offered_rps": 100,
+          "achieved_rps": 100.0,
+          "p95_ms": 120.0,
+          "error_rate": 0.0,
+          "cpu_ms": {
+            "app": 1.8873577675052766,
+            "db": 1.2178611913716484,
+            "proxy": 0.1295908708467715
+          },
+          "idle_cpu_ms_per_s": {
+            "app": 7.707008274381001,
+            "db": 0.856445020440145,
+            "proxy": 0.0
+          }
+        }
+      }
+    },
+    {
+      "endpoint": "GET /api/tags",
+      "data_size": 1000,
+      "url": "/api/tags",
+      "status": 200,
+      "latency_ms": 5.406700074672699,
+      "payload_bytes": 13900,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "SELECT \"public\".\"Tag\".\"tagName\" FROM \"public\".\"Tag\" WHERE 1=1 OFFSET $1",
+          "calls": 1,
+          "total_ms": 0.202487,
+          "rows": 1000
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT \"public\".\"Tag\".\"tagName\" FROM \"public\".\"Tag\" WHERE 1=1 OFFSET $1",
+          "duration_ms": 0.202,
+          "shared_hit_blocks": 6,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Seq Scan",
+              "relation": "Tag",
+              "index": null,
+              "filter": null,
+              "actual_rows": 1000.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": {
+        "samples": 100,
+        "median_latency_ms": 4.736549919471145,
+        "cpu_ms": {
+          "app": 2.65017,
+          "db": 0.42582000000000003,
+          "proxy": 0.76467
+        },
+        "load": {
+          "offered_rps": 100,
+          "achieved_rps": 100.0,
+          "p95_ms": 480.0,
+          "error_rate": 0.0,
+          "cpu_ms": {
+            "app": 4.983702841167721,
+            "db": 0.8213269893353862,
+            "proxy": 0.2224320480411753
+          },
+          "idle_cpu_ms_per_s": {
+            "app": 0.016673322683991333,
+            "db": 1.0335463258962772,
+            "proxy": 0.0
+          }
+        }
+      }
+    },
+    {
+      "endpoint": "GET /api/user",
+      "data_size": 1000,
+      "url": "/api/user",
+      "status": 401,
+      "latency_ms": 12.910200050100684,
+      "payload_bytes": 12,
+      "connections_opened": 0,
+      "queries": [],
+      "plans": [],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "POST /api/users",
+      "data_size": 1000,
+      "url": "/api/users",
+      "status": 422,
+      "latency_ms": 54.60290005430579,
+      "payload_bytes": 47,
+      "connections_opened": 0,
+      "queries": [
+        {
+          "sql": "BEGIN",
+          "calls": 1,
+          "total_ms": 0.001286,
+          "rows": 0
+        },
+        {
+          "sql": "ROLLBACK",
+          "calls": 1,
+          "total_ms": 0.001152,
+          "rows": 0
+        }
+      ],
+      "plans": [],
+      "app_restarts": 0,
+      "service": null
+    }
+  ]
+}

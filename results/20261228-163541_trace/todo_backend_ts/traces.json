@@ -1,0 +1,172 @@
+{
+  "sizes": [
+    1000
+  ],
+  "skipped": [],
+  "traces": [
+    {
+      "endpoint": "GET /healthcheck",
+      "data_size": 1000,
+      "url": "/healthcheck",
+      "status": 200,
+      "latency_ms": 4.614100093021989,
+      "payload_bytes": 2,
+      "connections_opened": 0,
+      "queries": [],
+      "plans": [],
+      "app_restarts": 0,
+      "service": {
+        "samples": 100,
+        "median_latency_ms": 4.119499935768545,
+        "cpu_ms": {
+          "app": 1.05744,
+          "db": 0.00428,
+          "proxy": 1.5981800000000002
+        },
+        "load": {
+          "offered_rps": 100,
+          "achieved_rps": 100.05,
+          "p95_ms": 78.0,
+          "error_rate": 0.0,
+          "cpu_ms": {
+            "app": 0.2964119382479868,
+            "db": 0.0012486824782435614,
+            "proxy": 0.1821908806479901
+          },
+          "idle_cpu_ms_per_s": {
+            "app": 10.038138977807526,
+            "db": 0.7333266773288404,
+            "proxy": 3.58706070293677
+          }
+        }
+      }
+    },
+    {
+      "endpoint": "GET /",
+      "data_size": 1000,
+      "url": "/",
+      "status": 200,
+      "latency_ms": 57.030800031498075,
+      "payload_bytes": 146652,
+      "connections_opened": 1,
+      "queries": [
+        {
+          "sql": "SELECT * FROM todos",
+          "calls": 1,
+          "total_ms": 1.064698,
+          "rows": 1000
+        }
+      ],
+      "plans": [
+        {
+          "query": "SELECT * FROM todos",
+          "duration_ms": 1.065,
+          "shared_hit_blocks": 24,
+          "shared_read_blocks": 0,
+          "nodes": [
+            {
+              "node_type": "Seq Scan",
+              "relation": "todos",
+              "index": null,
+              "filter": null,
+              "actual_rows": 1000.0,
+              "loops": 1.0,
+              "rows_removed_by_filter": 0.0
+            }
+          ]
+        }
+      ],
+      "app_restarts": 0,
+      "service": {
+        "samples": 100,
+        "median_latency_ms": 20.47839981969446,
+        "cpu_ms": {
+          "app": 11.027819999999998,
+          "db": 7.25652,
+          "proxy": 2.4082
+        },
+        "load": {
+          "offered_rps": 36,
+          "achieved_rps": 36.0,
+          "p95_ms": 100.0,
+          "error_rate": 1.0,
+          "cpu_ms": {
+            "app": 1.7148500251240661,
+            "db": 3.156482703308899,
+            "proxy": 0.19872479147755662
+          },
+          "idle_cpu_ms_per_s": {
+            "app": 0.0200378825636682,
+            "db": 5.494766224598327,
+            "proxy": 0.0
+          }
+        }
+      }
+    },
+    {
+      "endpoint": "GET /{id}",
+      "data_size": 1000,
+      "url": "/1",
+      "status": 500,
+      "latency_ms": 11.650700122117996,
+      "payload_bytes": 23,
+      "connections_opened": 1,
+      "queries": [],
+      "plans": [],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "POST /",
+      "data_size": 1000,
+      "url": "/",
+      "status": 500,
+      "latency_ms": 32.571000047028065,
+      "payload_bytes": 23,
+      "connections_opened": 1,
+      "queries": [],
+      "plans": [],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "PATCH /{id}",
+      "data_size": 1000,
+      "url": "/1",
+      "status": 500,
+      "latency_ms": 9.208600036799908,
+      "payload_bytes": 23,
+      "connections_opened": 1,
+      "queries": [],
+      "plans": [],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "DELETE /",
+      "data_size": 1000,
+      "url": "/",
+      "status": 500,
+      "latency_ms": 10.85580000653863,
+      "payload_bytes": 23,
+      "connections_opened": 1,
+      "queries": [],
+      "plans": [],
+      "app_restarts": 0,
+      "service": null
+    },
+    {
+      "endpoint": "DELETE /{id}",
+      "data_size": 1000,
+      "url": "/1",
+      "status": 500,
+      "latency_ms": 9.429600089788437,
+      "payload_bytes": 23,
+      "connections_opened": 1,
+      "queries": [],
+      "plans": [],
+      "app_restarts": 0,
+      "service": null
+    }
+  ]
+}

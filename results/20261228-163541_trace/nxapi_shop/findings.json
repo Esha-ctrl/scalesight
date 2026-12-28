@@ -1,0 +1,63 @@
+[
+  {
+    "problem": "no_cache",
+    "endpoint": "GET /api/products",
+    "code_refs": [
+      {
+        "file": "src/app/api/products/route.js",
+        "start_line": 35,
+        "end_line": 35
+      }
+    ],
+    "evidence": {
+      "reads": [
+        "findMany Product"
+      ],
+      "trace": {
+        "db_ms": {
+          "1000": 0.16
+        }
+      }
+    },
+    "source": "code+trace",
+    "confidence": "possible",
+    "verifiable_by_load": true
+  },
+  {
+    "problem": "slow_external_call",
+    "endpoint": "GET /api/files/product/{imageName}",
+    "code_refs": [
+      {
+        "file": "src/app/api/files/product/[imageName]/route.js",
+        "start_line": 16,
+        "end_line": 16
+      }
+    ],
+    "evidence": {
+      "calls": [
+        {
+          "library": "fetch",
+          "target": null,
+          "paid": false,
+          "timeout": false,
+          "retry": false,
+          "fallback": true
+        }
+      ]
+    },
+    "source": "code",
+    "confidence": "likely",
+    "verifiable_by_load": false
+  },
+  {
+    "problem": "no_backup",
+    "endpoint": "(whole app)",
+    "code_refs": [],
+    "evidence": {
+      "looked_for": "dump tools in scripts, compose files and CI; a managed database host"
+    },
+    "source": "code",
+    "confidence": "possible",
+    "verifiable_by_load": false
+  }
+]
