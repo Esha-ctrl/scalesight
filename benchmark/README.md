@@ -39,6 +39,8 @@ Only repos with a LICENSE file that allows reuse.
 2. Unzip it to `apps/<name>/`, keeping its LICENSE file.
 3. Add `SOURCE.md` with the URL, the commit and the licence.
 
+The apps' code is not kept in this repository; only each app's `SOURCE.md` is. To run the benchmark, download each app at the commit its `SOURCE.md` names and unzip it into its folder.
+
 ## Manifests
 
 `manifests/<app>.yaml`, named after the app's folder:

@@ -4,3 +4,6 @@ data/
 _to_delete/
 __pycache__/
 results/tmp/
+
+# Downloaded benchmark apps stay out of the repo; only their SOURCE.md (where to get them) is tracked
+benchmark/apps/*/
