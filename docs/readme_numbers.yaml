@@ -1,0 +1,130 @@
+# Where each number in the README's results section comes from (checked by scripts/check_readme_numbers.py).
+# Each value names a file below, a key path into its JSON (list items by index) and a format.
+# A list of keys is summed, `minus` keys are subtracted, `count: all` gives the number of items and
+# `count: known` the number that are not null; `scale` multiplies before formatting (default format .2f).
+
+files:
+  stats: results/20261229-171448_stats/detection.json
+  prediction: results/20261229-171448_stats/prediction.json
+  baseline: results/20261228-161315_baseline/run.json
+  load: results/20261228-202342_load/settings.json
+  trace_users: results/20261228-173413_trace/prisma_next_ts/traces.json
+  trace_shop: results/20261228-173413_trace/prisma_pg_nextjs/traces.json
+
+# Settings and metric definitions, not results.
+definitions:
+  - within 2×
+  - 1.5× a step
+  - 2× edge
+  - ADR-010
+  - 95% CIs
+
+numbers:
+  - text: "| LLM-only review | 0.88 (0.77–0.95) | 0.62 (0.42–0.96) | TBD | 0.62 |"
+    values:
+      - {file: stats, key: reviewers.llm_only.overall.precision}
+      - {file: stats, key: reviewers.llm_only.overall.precision_95ci.0}
+      - {file: stats, key: reviewers.llm_only.overall.precision_95ci.1}
+      - {file: stats, key: reviewers.llm_only.overall.recall}
+      - {file: stats, key: reviewers.llm_only.overall.recall_95ci.0}
+      - {file: stats, key: reviewers.llm_only.overall.recall_95ci.1}
+      - {file: stats, key: reviewers.llm_only.overall.recall}
+  - text: "| Code analysis only | 0.38 (0.31–0.75) | 0.24 (0.07–0.67) | TBD | 0.24 |"
+    values:
+      - {file: stats, key: reviewers.code_all.overall.precision}
+      - {file: stats, key: reviewers.code_all.overall.precision_95ci.0}
+      - {file: stats, key: reviewers.code_all.overall.precision_95ci.1}
+      - {file: stats, key: reviewers.code_all.overall.recall}
+      - {file: stats, key: reviewers.code_all.overall.recall_95ci.0}
+      - {file: stats, key: reviewers.code_all.overall.recall_95ci.1}
+      - {file: stats, key: reviewers.code_all.overall.recall}
+  - text: "| Code + trace | 0.38 (0.31–0.75) | 0.24 (0.07–0.67) | TBD | 0.24 |"
+    values:
+      - {file: stats, key: reviewers.trace_all.overall.precision}
+      - {file: stats, key: reviewers.trace_all.overall.precision_95ci.0}
+      - {file: stats, key: reviewers.trace_all.overall.precision_95ci.1}
+      - {file: stats, key: reviewers.trace_all.overall.recall}
+      - {file: stats, key: reviewers.trace_all.overall.recall_95ci.0}
+      - {file: stats, key: reviewers.trace_all.overall.recall_95ci.1}
+      - {file: stats, key: reviewers.trace_all.overall.recall}
+  - text: "So far: 7 open-source apps, 84 labelled problems"
+    values:
+      - {file: stats, key: reviewers.llm_only.apps_scored, count: all, format: d}
+      - {file: stats, key: [reviewers.llm_only.overall.tp, reviewers.llm_only.overall.fn], format: d}
+  - text: "about $1.13"
+    values:
+      - {file: baseline, key: cost_usd}
+  - text: "higher recall in 4 apps, the lower in 1, and tied in 2 (exact sign test, p = 0.38); for precision it was 4 apps to 3 (p = 1.00)"
+    values:
+      - {file: stats, key: llm_only_vs.code_all.recall.first_better, format: d}
+      - {file: stats, key: llm_only_vs.code_all.recall.second_better, format: d}
+      - {file: stats, key: llm_only_vs.code_all.recall.ties, format: d}
+      - {file: stats, key: llm_only_vs.code_all.recall.p_value}
+      - {file: stats, key: llm_only_vs.code_all.precision.first_better, format: d}
+      - {file: stats, key: llm_only_vs.code_all.precision.second_better, format: d}
+      - {file: stats, key: llm_only_vs.code_all.precision.p_value}
+  - text: "(1 of 38 found)"
+    values:
+      - {file: stats, key: reviewers.code_all.per_app.realworld_express_prisma.tp, format: d}
+      - {file: stats, key: [reviewers.code_all.per_app.realworld_express_prisma.tp, reviewers.code_all.per_app.realworld_express_prisma.fn], format: d}
+  - text: "(2 of 17)"
+    values:
+      - {file: stats, key: reviewers.code_all.per_app.nxapi_shop.tp, format: d}
+      - {file: stats, key: [reviewers.code_all.per_app.nxapi_shop.tp, reviewers.code_all.per_app.nxapi_shop.fn], format: d}
+  - text: "(1 of 8)"
+    values:
+      - {file: stats, key: reviewers.code_all.per_app.todo_backend_ts.tp, format: d}
+      - {file: stats, key: [reviewers.code_all.per_app.todo_backend_ts.tp, reviewers.code_all.per_app.todo_backend_ts.fn], format: d}
+  - text: "25 false alarms"
+    values:
+      - {file: stats, key: reviewers.code_all.per_app.prisma_pg_nextjs.fp, format: d}
+  - text: "about 0.3 MB and 1 MB of response at 1,000 rows to 33 MB and 37 MB at 100,000 rows, and failed at 1,000,000"
+    values:
+      - {file: trace_users, key: traces.5.payload_bytes, scale: 1.0e-6, format: .1f}
+      - {file: trace_shop, key: traces.13.payload_bytes, scale: 1.0e-6, format: .0f}
+      - {file: trace_users, key: sizes.0, format: ",d"}
+      - {file: trace_users, key: traces.12.payload_bytes, scale: 1.0e-6, format: .0f}
+      - {file: trace_shop, key: traces.36.payload_bytes, scale: 1.0e-6, format: .0f}
+      - {file: trace_users, key: sizes.1, format: ",d"}
+      - {file: trace_users, key: sizes.2, format: ",d"}
+  - text: "| 1.00 (27 endpoints); 1.00 of the 12 that broke"
+    values:
+      - {file: prediction, key: within_2x}
+      - {file: prediction, key: endpoints, format: d}
+      - {file: prediction, key: within_2x_resolved}
+      - {file: prediction, key: resolved_endpoints, format: d}
+  - text: "| 1.43 (0.75–1.76) |"
+    values:
+      - {file: prediction, key: median_measured_over_predicted}
+      - {file: prediction, key: median_ratio_95ci.0}
+      - {file: prediction, key: median_ratio_95ci.1}
+  - text: "| 1.00 (6 apps) |"
+    values:
+      - {file: prediction, key: breaks_first_correct}
+      - {file: prediction, key: breaks_first_per_app, count: known, format: d}
+  - text: "| 0.97 (median over 5 apps) |"
+    values:
+      - {file: prediction, key: spearman_median}
+      - {file: prediction, key: spearman_per_app, count: known, format: d}
+  - text: "7 apps at 100,000 rows, each endpoint load-tested 3 times"
+    values:
+      - {file: prediction, key: breaks_first_per_app, count: all, format: d}
+      - {file: load, key: size, format: ",d"}
+      - {file: load, key: repeats, format: d}
+  - text: "15 of the 27 either broke"
+    values:
+      - {file: prediction, key: endpoints, minus: [resolved_endpoints], format: d}
+      - {file: prediction, key: endpoints, format: d}
+  - text: "(473 requests per second)"
+    values:
+      - {file: load, key: targets.-1, format: d}
+  - text: "Of the 12 that broke in between"
+    values:
+      - {file: prediction, key: resolved_endpoints, format: d}
+  - text: "It covers 27 endpoints in 7 apps"
+    values:
+      - {file: prediction, key: endpoints, format: d}
+      - {file: prediction, key: breaks_first_per_app, count: all, format: d}
+  - text: "held about 1.4× the predicted load"
+    values:
+      - {file: prediction, key: median_measured_over_predicted, format: .1f}

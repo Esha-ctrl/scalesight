@@ -2,7 +2,7 @@
 
 **Reads an AI-built web app, predicts where its design will break under load, explains why in plain language — and then checks its own predictions with real load tests.**
 
-> **Status:** work in progress. Every result number below is a placeholder (`TBD`) until the experiments have run. A CI check fails the build if the README contains a number that does not come from a file in `results/`.
+> **Status:** work in progress. Detection and prediction results are in; fixes and explanations are still `TBD`. A CI check (`scripts/check_readme_numbers.py`) fails the build if a number in the results section does not match a file in `results/`.
 >
 > *ScaleSight is a working name.*
 
@@ -84,7 +84,7 @@ All load tests run on one laptop (4 cores, 32 GB RAM) in Docker with fixed CPU a
 | Code + trace | 0.38 (0.31–0.75) | 0.24 (0.07–0.67) | TBD | 0.24 |
 | Full ScaleSight | TBD | TBD | TBD | TBD |
 
-So far: 7 open-source apps, 84 labelled problems, all natural (`results/20261228-192553_stats`). An eighth app has no lockfile, so it could not be traced and is left out of this table so that every reviewer is scored on the same apps; with it, the code-only and LLM-only numbers are similar (`results/20261228-161510_stats`). **The LLM-only review did clearly better than ScaleSight's code analysis**, at about $1.13 for all eight apps. ScaleSight's analysers missed most of the problems in three apps: an Express app whose helpers load each user with every related record (1 of 38 found), a shop whose image endpoints call Cloudinary (2 of 17), and a to-do app that opens a database connection inside a helper (1 of 8). It also raised 25 false alarms on one app, mostly over-fetching. Likely reasons, not yet tested: the rules only look for some query shapes, and outside services are recognised from a fixed list of SDKs.
+So far: 7 open-source apps, 84 labelled problems, all natural (`results/20261229-171448_stats`). An eighth app has no lockfile, so it could not be traced and is left out of this table so that every reviewer is scored on the same apps; with it, the code-only and LLM-only numbers are similar (`results/20261228-161510_stats`). **Overall, the LLM-only review did much better than ScaleSight's code analysis**, at about $1.13 for all eight apps. App by app the picture is less certain: the LLM-only review had the higher recall in 4 apps, the lower in 1, and tied in 2 (exact sign test, p = 0.38); for precision it was 4 apps to 3 (p = 1.00). Most of the gap comes from two apps with many labels. With seven apps, a sign test can only show a difference when one reviewer wins in every app. ScaleSight's analysers missed most of the problems in three apps: an Express app whose helpers load each user with every related record (1 of 38 found), a shop whose image endpoints call Cloudinary (2 of 17), and a to-do app that opens a database connection inside a helper (1 of 8). It also raised 25 false alarms on one app, mostly over-fetching. Likely reasons, not yet tested: the rules only look for some query shapes, and outside services are recognised from a fixed list of SDKs.
 
 Two things to keep in mind. The labels were drafted by an LLM reading the code and then checked by me, so they may lean towards what an LLM notices, which would favour the LLM-only review. And the analysers were not changed after these results: improving them and scoring again on the same apps would only measure how well they fit these eight. Adding traces did not change which problems ScaleSight reports, since the trace adds evidence to the code's findings rather than finding new ones; it raised more of them to "confirmed". What the trace does show is how endpoints behave as data grows: two unbounded list endpoints went from about 0.3 MB and 1 MB of response at 1,000 rows to 33 MB and 37 MB at 100,000 rows, and failed at 1,000,000 (`results/20261228-173413_trace`). Endpoints behind a login or calling Cloudinary could not be measured offline. Whether those measurements predict real breaking points is the job of the load tests, still to come.
 
@@ -97,7 +97,7 @@ Two things to keep in mind. The labels were drafted by an LLM reading the code a
 | Correct "breaks first" endpoint | 1.00 (6 apps) |
 | Rank correlation of endpoint capacity (Spearman) | 0.97 (median over 5 apps) |
 
-7 apps at 100,000 rows, each endpoint load-tested 3 times (`results/20261229-150545_stats/prediction.json`; predictions in `results/20261229-150525_predict`). These numbers look better than they are, for three reasons:
+7 apps at 100,000 rows, each endpoint load-tested 3 times (`results/20261229-171448_stats/prediction.json`; predictions in `results/20261229-150525_predict`). These numbers look better than they are, for three reasons:
 
 - **The test is coarse.** The load rises 1.5× a step, so "within 2×" means within about two steps.
 - **Many endpoints only bound the answer.** 15 of the 27 either broke at the first step, which the test cannot go below, or held to the top step (473 requests per second). For those, "within 2×" only says the prediction was on the right side. Of the 12 that broke in between, three sit exactly on the 2× edge: they were predicted below one request per second and broke at two.
