@@ -34,6 +34,8 @@ Intro with 5 numbers outside the results.
 
 We saw recall 0.62 on 7 apps within 2× at 1,000 rows.
 
+![plot](results/20261229_stats/p1.png)
+
 ## Licence 2026
 """
 

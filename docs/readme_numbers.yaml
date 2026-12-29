@@ -4,8 +4,8 @@
 # `count: known` the number that are not null; `scale` multiplies before formatting (default format .2f).
 
 files:
-  stats: results/20261229-171448_stats/detection.json
-  prediction: results/20261229-171448_stats/prediction.json
+  stats: results/20261229-172450_stats/detection.json
+  prediction: results/20261229-172450_stats/prediction.json
   baseline: results/20261228-161315_baseline/run.json
   load: results/20261228-202342_load/settings.json
   trace_users: results/20261228-173413_trace/prisma_next_ts/traces.json

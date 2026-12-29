@@ -10,23 +10,45 @@ With --baseline, each ScaleSight reviewer is also compared with the LLM-only rev
 (exact sign test on per-app precision and recall; apps where either value is undefined are dropped).
 Refuses to run unless the labels are frozen and unchanged. Writes results/<timestamp>_stats/detection.json.
 With --predict (a 03_predict.py run made with --load), also prediction.json: predicted vs. measured
-breaking points over every app with a comparison.
+breaking points over every app with a comparison. Plots go in the same folder as PNG files.
 """
 
 import argparse
 import json
 import sys
+from collections import Counter
 from datetime import datetime
 from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from scalesight import benchmark, metrics  # noqa: E402
+from scalesight import benchmark, config, metrics  # noqa: E402
 from scalesight.models import Problem  # noqa: E402
+from scalesight.verify.breakpoint import targets  # noqa: E402
 
 PROBLEMS = Problem.__args__
 CONFIDENT = ("confirmed", "likely")
+INK, MUTED, GRID = "#191919", "#666666", "#e5e5e5"
+SERIES = ("#257de0", "#f47230", "#00b894")
+SHOWN = {"llm_only": "LLM-only review", "code_all": "Code analysis only", "trace_all": "Code + trace"}
+plt.rcParams.update(
+    {
+        "font.size": 10,
+        "text.color": INK,
+        "axes.labelcolor": INK,
+        "axes.edgecolor": MUTED,
+        "xtick.color": MUTED,
+        "ytick.color": MUTED,
+        "axes.spines.top": False,
+        "axes.spines.right": False,
+    }
+)
 
 
 def found(folder: Path, file: str, keep=lambda finding: True) -> dict[str, set | None]:
@@ -63,6 +85,98 @@ def paired(first: dict, second: dict) -> dict:
         values = [(measure(first["per_app"][a]), measure(second["per_app"][a])) for a in first["per_app"]]
         tests[name] = metrics.sign_test([v for v in values if None not in v])
     return tests
+
+
+def plot_detection(results: dict, path: Path) -> None:
+    """Precision and recall per reviewer, with their bootstrap 95% intervals."""
+    shown = [name for name in SHOWN if name in results]
+    fig, axes = plt.subplots(1, 2, figsize=(9, 0.6 * len(shown) + 1.4), sharey=True)
+    for ax, measure in zip(axes, ("precision", "recall"), strict=True):
+        for y, name in enumerate(shown):
+            o = results[name]["overall"]
+            low, high = o[f"{measure}_95ci"]
+            ax.plot([low, high], [y, y], color=SERIES[0], linewidth=2, solid_capstyle="round")
+            ax.plot(o[measure], y, "o", color=SERIES[0], markersize=8, markeredgecolor="white")
+            ax.annotate(
+                f"{o[measure]:.2f}",
+                (o[measure], y),
+                xytext=(0, 9),
+                textcoords="offset points",
+                ha="center",
+                color=INK,
+            )
+        ax.set(xlim=(0, 1), title=measure.capitalize(), ylim=(len(shown) - 0.4, -0.6))
+        ax.grid(axis="x", color=GRID)
+        ax.set_axisbelow(True)
+    axes[0].set_yticks(range(len(shown)), [SHOWN[n] for n in shown])
+    fig.text(
+        0.01, 0.01, "Dot: pooled over apps. Line: bootstrap 95% interval over apps.", color=MUTED, fontsize=8
+    )
+    fig.tight_layout(rect=(0, 0.05, 1, 1))
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+
+
+def plot_prediction(rows: dict, top: int, path: Path) -> None:
+    """Predicted vs. measured breaking point per endpoint, on log axes, with the 2x band."""
+    floor = config.START_RPS
+    kinds = {
+        "broke between the first and top step": ("o", SERIES[0]),
+        f"broke at the first step ({floor} rps)": ("v", SERIES[1]),
+        f"held to the top step ({top} rps)": ("^", SERIES[2]),
+    }
+    points = {kind: Counter() for kind in kinds}
+    for r in (r for rs in rows.values() for r in rs):
+        if r["measured_rps"] is None and not r["held_above"]:
+            continue
+        x = max(r["predicted_rps"], floor)
+        kind = list(kinds)[2 if r["held_above"] else 0 if metrics.resolved(r) else 1]
+        points[kind][(x, top if r["held_above"] else r["measured_rps"])] += 1
+    fig, ax = plt.subplots(figsize=(6.4, 5.6))
+    edge = (0.7, 7000)
+    ax.fill_between(
+        edge, [e / 2 for e in edge], [e * 2 for e in edge], color=GRID, linewidth=0, label="within 2×"
+    )
+    ax.plot(edge, edge, color=MUTED, linewidth=1, linestyle="--", label="measured = predicted")
+    for kind, (marker, colour) in kinds.items():
+        xy = points[kind]
+        ax.scatter(
+            [x for x, _ in xy],
+            [y for _, y in xy],
+            marker=marker,
+            s=60,
+            color=colour,
+            edgecolor="white",
+            linewidth=1.5,
+            label=kind,
+            zorder=3,
+        )
+        for (x, y), n in xy.items():
+            if n > 1:
+                ax.annotate(
+                    f"×{n}", (x, y), xytext=(7, -3), textcoords="offset points", color=INK, fontsize=8
+                )
+    ax.set(
+        xscale="log",
+        yscale="log",
+        xlim=edge,
+        ylim=(0.7, 1500),
+        xlabel="Predicted breaking point (requests per second)",
+        ylabel="Measured breaking point (requests per second)",
+    )
+    ax.grid(color=GRID, linewidth=0.6)
+    ax.set_axisbelow(True)
+    ax.legend(loc="upper left", frameon=False, fontsize=8)
+    fig.text(
+        0.01,
+        0.01,
+        f"Predictions below {floor} rps are drawn at {floor}. Median of 3 load tests.",
+        color=MUTED,
+        fontsize=8,
+    )
+    fig.tight_layout(rect=(0, 0.03, 1, 1))
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
 
 
 def main() -> None:
@@ -105,6 +219,7 @@ def main() -> None:
         json.dumps({"sources": sources, "reviewers": results, "llm_only_vs": vs_llm}, indent=1),
         encoding="utf-8",
     )
+    plot_detection(results, out / "detection.png")
 
     if args.predict:
         rows = {
@@ -113,6 +228,7 @@ def main() -> None:
         }
         prediction = {"source": str(args.predict)} | metrics.prediction_summary(rows)
         (out / "prediction.json").write_text(json.dumps(prediction, indent=1), encoding="utf-8")
+        plot_prediction(rows, max(targets()), out / "prediction.png")
         print(
             "prediction: " + ", ".join(f"{k} {v}" for k, v in prediction.items() if not isinstance(v, dict))
         )

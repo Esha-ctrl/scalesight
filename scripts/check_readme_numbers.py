@@ -5,7 +5,7 @@
 docs/readme_numbers.yaml lists README snippets and, for each number in a snippet (in order), the results
 file, key and format it comes from. Every number in the results section must sit in a listed snippet or
 in one of the file's `definitions`: settings and metric definitions such as "within 2×", which are not
-results. Headings and `code spans` are skipped. Exits 1 and lists every problem otherwise.
+results. Headings, `code spans` and link targets are skipped. Exits 1 and lists every problem otherwise.
 """
 
 import json
@@ -17,7 +17,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 NUMBER = re.compile(r"\d+(?:,\d{3})*(?:\.\d+)?")
-SKIPPED = re.compile(r"`[^`]*`|^#.*$", re.MULTILINE)
+SKIPPED = re.compile(r"`[^`]*`|^#.*$|\]\([^)]*\)", re.MULTILINE)
 
 
 def results_section(readme: str) -> str:
