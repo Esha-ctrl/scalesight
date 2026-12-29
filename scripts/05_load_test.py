@@ -74,6 +74,12 @@ def main() -> None:
         with Run(app_dir, run_spec(app_dir, app.stack, details and details.run)) as run:
             chosen, skipped = calls(app, seed(run, args.size), run, details.requests if details else {})
             for call in list(chosen):
+                if call.method == "DELETE":
+                    # After the first request the record is gone, so a load test would measure only
+                    # "not found"; and the check below would delete what other endpoints read.
+                    chosen.remove(call)
+                    skipped.append(f"{call.endpoint}: deletes the record it is sent to")
+                    continue
                 status, _ = send(call, run.base_url)
                 if not 0 < status < 400:
                     # Every answer would count as a failure, so the test would only measure the error.

@@ -1,0 +1,128 @@
+{
+  "load": "results\\20261228-202342_load",
+  "settings": {
+    "size": 100000,
+    "repeats": 3,
+    "step_seconds": 60,
+    "settle_seconds": 5,
+    "targets": [
+      1,
+      2,
+      3,
+      5,
+      8,
+      12,
+      18,
+      27,
+      41,
+      62,
+      93,
+      140,
+      210,
+      315,
+      473
+    ],
+    "p95_limit_ms": 1000,
+    "error_rate_limit": 0.01,
+    "limits": {
+      "app": [
+        1.0,
+        "2g"
+      ],
+      "db": [
+        1.0,
+        "2g"
+      ],
+      "proxy": [
+        0.5,
+        "256m"
+      ],
+      "loadgen": [
+        1.0,
+        "2g"
+      ]
+    }
+  },
+  "endpoints": [
+    {
+      "endpoint": "GET /api/brand/{id}",
+      "predicted_rps": 890.563455562728,
+      "bottleneck": "app",
+      "measured": "held above 473",
+      "measured_over_predicted": null,
+      "within_2x": true
+    },
+    {
+      "endpoint": "GET /api/brand",
+      "predicted_rps": 0.0,
+      "bottleneck": "app",
+      "measured": "1 (spread 1-1)",
+      "measured_over_predicted": 1.0,
+      "within_2x": true
+    },
+    {
+      "endpoint": "GET /api/category/{id}",
+      "predicted_rps": 860.7831286035877,
+      "bottleneck": "app",
+      "measured": "held above 473",
+      "measured_over_predicted": null,
+      "within_2x": true
+    },
+    {
+      "endpoint": "GET /api/category",
+      "predicted_rps": 0.0,
+      "bottleneck": "app",
+      "measured": "1 (spread 1-1)",
+      "measured_over_predicted": 1.0,
+      "within_2x": true
+    },
+    {
+      "endpoint": "DELETE /api/product/{id}",
+      "predicted_rps": 584.4556113048736,
+      "bottleneck": "app",
+      "measured": "473 (spread 473-473)",
+      "measured_over_predicted": 0.8093001262216742,
+      "within_2x": true
+    },
+    {
+      "endpoint": "GET /api/product/{id}",
+      "predicted_rps": 987.4426720454408,
+      "bottleneck": "app",
+      "measured": "held above 473",
+      "measured_over_predicted": null,
+      "within_2x": true
+    },
+    {
+      "endpoint": "POST /api/product",
+      "predicted_rps": 612.3320707459708,
+      "bottleneck": "app",
+      "measured": "473 (spread 473-473)",
+      "measured_over_predicted": 0.7724566825705698,
+      "within_2x": true
+    },
+    {
+      "endpoint": "GET /api/product",
+      "predicted_rps": 0.0,
+      "bottleneck": "app",
+      "measured": "1 (spread 1-1)",
+      "measured_over_predicted": 1.0,
+      "within_2x": true
+    },
+    {
+      "endpoint": "DELETE /api/sell/{id}",
+      "predicted_rps": 620.8699091865676,
+      "bottleneck": "app",
+      "measured": "473 (spread 473-473)",
+      "measured_over_predicted": 0.7618343118282229,
+      "within_2x": true
+    },
+    {
+      "endpoint": "POST /api/sell",
+      "predicted_rps": 655.1707217750837,
+      "bottleneck": "app",
+      "measured": "473 (spread 473-473)",
+      "measured_over_predicted": 0.7219492328938015,
+      "within_2x": true
+    }
+  ]
+}

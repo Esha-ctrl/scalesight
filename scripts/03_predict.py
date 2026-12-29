@@ -1,9 +1,10 @@
 """Predict each endpoint's breaking point from a trace run; compare with a load-test run if given.
 
     python scripts/03_predict.py results/20261226-185022_trace
-    python scripts/03_predict.py results/A_trace results/B_trace --load results/20261226-210000_load
+    python scripts/03_predict.py results/A_trace results/B_trace --load results/C_load results/D_load
 
-With several trace folders, an app found in more than one is taken from the last.
+With several trace or load-test folders, an app found in more than one is taken from the last.
+DELETE endpoints are not compared: the load test skips them (scripts/05_load_test.py).
 
 Writes results/<timestamp>_predict/<app>/predictions.json: for every traced size, the prediction from
 that size's own trace, and (the growth-term ablation) from the smallest size with and without growth
@@ -30,10 +31,11 @@ def main() -> None:
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     parser.add_argument("traces", type=Path, nargs="+", help="results folders of trace runs")
-    parser.add_argument("--load", type=Path, help="results folder of a load-test run")
+    parser.add_argument("--load", type=Path, nargs="+", default=[], help="results folders of load-test runs")
     args = parser.parse_args()
     out = ROOT / "results" / f"{datetime.now():%Y%m%d-%H%M%S}_predict"
     apps = {p.name: p for run in args.traces for p in sorted(run.iterdir()) if (p / "traces.json").is_file()}
+    loads = {p.name: p for run in args.load for p in sorted(run.iterdir()) if (p / "summary.json").is_file()}
     for app_folder in apps.values():
         traces = [Trace(**t) for t in json.loads((app_folder / "traces.json").read_text())["traces"]]
         findings = [Finding(**f) for f in json.loads((app_folder / "findings.json").read_text())]
@@ -47,15 +49,15 @@ def main() -> None:
         folder.mkdir(parents=True)
         write(folder / "predictions.json", {"traces": str(app_folder), "predictions": predictions})
         print(f"{app_folder.name}: {len(predictions)} predictions -> {folder}")
-        load_summary = args.load / app_folder.name / "summary.json" if args.load else None
-        if load_summary and load_summary.is_file():
-            settings = json.loads((args.load / "settings.json").read_text())
+        load = loads.get(app_folder.name)
+        if load:
+            settings = json.loads((load.parent / "settings.json").read_text())
             own = {p.endpoint: p for p in predictions if p.from_size == p.data_size == settings["size"]}
-            measured = json.loads(load_summary.read_text())["endpoints"]
-            rows = [compare(own[e], m) for e, m in measured.items() if e in own]
-            write(
-                folder / "comparison.json", {"load": str(args.load), "settings": settings, "endpoints": rows}
-            )
+            measured = json.loads((load / "summary.json").read_text())["endpoints"]
+            rows = [
+                compare(own[e], m) for e, m in measured.items() if e in own and not e.startswith("DELETE ")
+            ]
+            write(folder / "comparison.json", {"load": str(load), "settings": settings, "endpoints": rows})
             for row in rows:
                 print(
                     f"  {row['endpoint']:30} predicted {row['predicted_rps']:7.1f}"

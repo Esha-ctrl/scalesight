@@ -1,0 +1,68 @@
+{
+  "endpoints": {
+    "GET /": {
+      "repeats": 3,
+      "never_broke": 3,
+      "median_rps": null,
+      "min_rps": null,
+      "max_rps": null
+    },
+    "GET /api/articles": {
+      "repeats": 3,
+      "never_broke": 0,
+      "median_rps": 2,
+      "min_rps": 2,
+      "max_rps": 2
+    },
+    "GET /api/articles/{slug}": {
+      "repeats": 3,
+      "never_broke": 0,
+      "median_rps": 473,
+      "min_rps": 315,
+      "max_rps": 473
+    },
+    "GET /api/articles/{slug}/comments": {
+      "repeats": 3,
+      "never_broke": 0,
+      "median_rps": 62,
+      "min_rps": 41,
+      "max_rps": 62
+    },
+    "GET /api/profiles/{username}": {
+      "repeats": 3,
+      "never_broke": 0,
+      "median_rps": 41,
+      "min_rps": 41,
+      "max_rps": 41
+    },
+    "GET /api/tags": {
+      "repeats": 3,
+      "never_broke": 0,
+      "median_rps": 5,
+      "min_rps": 5,
+      "max_rps": 5
+    },
+    "POST /api/users": {
+      "repeats": 3,
+      "never_broke": 0,
+      "median_rps": 1,
+      "min_rps": 1,
+      "max_rps": 1
+    }
+  },
+  "skipped": [
+    "POST /api/articles: changes data and the manifest gives no request for it",
+    "PUT /api/articles/{slug}: changes data and the manifest gives no request for it",
+    "DELETE /api/articles/{slug}: changes data and the manifest gives no request for it",
+    "POST /api/articles/{slug}/comments: changes data and the manifest gives no request for it",
+    "DELETE /api/articles/{slug}/comments/{id}: changes data and the manifest gives no request for it",
+    "POST /api/articles/{slug}/favorite: changes data and the manifest gives no request for it",
+    "DELETE /api/articles/{slug}/favorite: changes data and the manifest gives no request for it",
+    "POST /api/profiles/{username}/follow: changes data and the manifest gives no request for it",
+    "DELETE /api/profiles/{username}/follow: changes data and the manifest gives no request for it",
+    "PUT /api/user: changes data and the manifest gives no request for it",
+    "POST /api/users/login: changes data and the manifest gives no request for it",
+    "GET /api/articles/feed: answers 401 to a single request",
+    "GET /api/user: answers 401 to a single request"
+  ]
+}

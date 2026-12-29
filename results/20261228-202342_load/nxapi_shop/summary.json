@@ -1,0 +1,38 @@
+{
+  "endpoints": {
+    "POST /api/auth/register": {
+      "repeats": 3,
+      "never_broke": 0,
+      "median_rps": 1,
+      "min_rps": 1,
+      "max_rps": 1
+    },
+    "GET /api/products": {
+      "repeats": 3,
+      "never_broke": 0,
+      "median_rps": 41,
+      "min_rps": 41,
+      "max_rps": 41
+    },
+    "GET /api/products/all/{term}": {
+      "repeats": 3,
+      "never_broke": 0,
+      "median_rps": 2,
+      "min_rps": 2,
+      "max_rps": 2
+    }
+  },
+  "skipped": [
+    "POST /api/auth/login: changes data and the manifest gives no request for it",
+    "POST /api/files/product: changes data and the manifest gives no request for it",
+    "PUT /api/files/product/{imageName}: changes data and the manifest gives no request for it",
+    "DELETE /api/files/product/{imageName}: changes data and the manifest gives no request for it",
+    "POST /api/products: changes data and the manifest gives no request for it",
+    "PATCH /api/products/{id}: changes data and the manifest gives no request for it",
+    "DELETE /api/products/{id}: changes data and the manifest gives no request for it",
+    "GET /api/auth/check-status: answers 401 to a single request",
+    "GET /api/files/product: answers 500 to a single request",
+    "GET /api/files/product/{imageName}: answers 500 to a single request",
+    "GET /api/products/{id}: answers 404 to a single request"
+  ]
+}

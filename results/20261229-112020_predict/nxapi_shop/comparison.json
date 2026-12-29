@@ -1,0 +1,64 @@
+{
+  "load": "results\\20261228-202342_load",
+  "settings": {
+    "size": 100000,
+    "repeats": 3,
+    "step_seconds": 60,
+    "settle_seconds": 5,
+    "targets": [
+      1,
+      2,
+      3,
+      5,
+      8,
+      12,
+      18,
+      27,
+      41,
+      62,
+      93,
+      140,
+      210,
+      315,
+      473
+    ],
+    "p95_limit_ms": 1000,
+    "error_rate_limit": 0.01,
+    "limits": {
+      "app": [
+        1.0,
+        "2g"
+      ],
+      "db": [
+        1.0,
+        "2g"
+      ],
+      "proxy": [
+        0.5,
+        "256m"
+      ],
+      "loadgen": [
+        1.0,
+        "2g"
+      ]
+    }
+  },
+  "endpoints": [
+    {
+      "endpoint": "GET /api/products",
+      "predicted_rps": 26.833927782875737,
+      "bottleneck": "db",
+      "measured": "41 (spread 41-41)",
+      "measured_over_predicted": 1.527916462015838,
+      "within_2x": true
+    },
+    {
+      "endpoint": "GET /api/products/all/{term}",
+      "predicted_rps": 0.0,
+      "bottleneck": "app",
+      "measured": "2 (spread 2-2)",
+      "measured_over_predicted": 2.0,
+      "within_2x": true
+    }
+  ]
+}
