@@ -87,6 +87,8 @@ def compare(prediction: Prediction, measured: dict) -> dict:
         "predicted_rps": prediction.breaking_rps,
         "bottleneck": prediction.bottleneck,
         "measured": label,
+        "measured_rps": median,  # None: held above the top step (held_above) or mixed repeats
+        "held_above": measured["never_broke"] == measured["repeats"],
         "measured_over_predicted": ratio,
         "within_2x": within,  # None: cannot tell (censored or mixed repeats)
     }

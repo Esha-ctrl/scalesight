@@ -1,7 +1,9 @@
-"""Detection metrics: a reviewer's findings matched to the frozen labels by (problem, endpoint),
-pooled over apps, with bootstrap 95% confidence intervals that resample whole apps."""
+"""Detection metrics (a reviewer's findings matched to the frozen labels by (problem, endpoint),
+pooled over apps) and prediction metrics (predicted vs. measured breaking points), with bootstrap
+95% confidence intervals that resample whole apps."""
 
 import random
+import statistics
 from collections.abc import Callable
 
 from scalesight import config
@@ -30,16 +32,14 @@ def recall(c: dict[str, int]) -> float | None:
     return c["tp"] / (c["tp"] + c["fn"]) if c["tp"] + c["fn"] else None
 
 
-def interval(
-    apps: Apps, statistic: Callable[[dict[str, int]], float | None], problem: str | None = None
-) -> tuple[float, float] | None:
+def interval(apps: dict, statistic: Callable[[dict], float | None]) -> tuple[float, float] | None:
     """Percentile 95% interval of the statistic over resamples of whole apps (with replacement)."""
     names = sorted(apps)
     rng = random.Random(config.SEED)
     values = []
     for _ in range(config.BOOTSTRAP_RESAMPLES):
         sample = {str(i): apps[name] for i, name in enumerate(rng.choices(names, k=len(names)))}
-        value = statistic(counts(sample, problem))
+        value = statistic(sample)
         if value is not None:
             values.append(value)
     if not values:
@@ -52,7 +52,91 @@ def summary(apps: Apps, problem: str | None = None) -> dict:
     c = counts(apps, problem)
     return c | {
         "precision": precision(c),
-        "precision_95ci": interval(apps, precision, problem),
+        "precision_95ci": interval(apps, lambda sample: precision(counts(sample, problem))),
         "recall": recall(c),
-        "recall_95ci": interval(apps, recall, problem),
+        "recall_95ci": interval(apps, lambda sample: recall(counts(sample, problem))),
+    }
+
+
+Rows = dict[str, list[dict]]  # app -> comparison rows: predicted_rps, measured_rps, held_above, within_2x
+
+
+def resolved(row: dict) -> bool:
+    """Measured between the load test's first step and its top: neither floor nor ceiling."""
+    return row["measured_rps"] is not None and row["measured_rps"] > config.START_RPS
+
+
+def share_within_2x(apps: Rows, only_resolved: bool = False) -> float | None:
+    rows = [r for rs in apps.values() for r in rs if r["within_2x"] is not None]
+    rows = [r for r in rows if resolved(r)] if only_resolved else rows
+    return sum(r["within_2x"] for r in rows) / len(rows) if rows else None
+
+
+def median_ratio(apps: Rows) -> float | None:
+    """Median of measured / predicted over resolved rows; predictions below the first step count as it."""
+    ratios = [
+        r["measured_rps"] / max(r["predicted_rps"], config.START_RPS)
+        for rs in apps.values()
+        for r in rs
+        if resolved(r)
+    ]
+    return statistics.median(ratios) if ratios else None
+
+
+def _measured(row: dict) -> float:
+    return float("inf") if row["held_above"] else row["measured_rps"]
+
+
+def _known(rows: list[dict]) -> list[dict]:
+    return [r for r in rows if r["held_above"] or r["measured_rps"] is not None]  # drops mixed repeats
+
+
+def breaks_first(rows: list[dict]) -> bool | None:
+    """Is the endpoint predicted to break first among those measured to break first (ties included)?"""
+    rows = _known(rows)
+    if len(rows) < 2:
+        return None
+    lowest = min(map(_measured, rows))
+    first = min(rows, key=lambda r: r["predicted_rps"])
+    return _measured(first) == lowest
+
+
+def _ranks(values: list[float]) -> list[float]:
+    ordered = sorted(values)
+    return [ordered.index(v) + (ordered.count(v) - 1) / 2 for v in values]  # ties share their mean rank
+
+
+def spearman(rows: list[dict]) -> float | None:
+    """Rank correlation of predicted and measured capacity in one app; None below 3 endpoints or no spread."""
+    rows = _known(rows)
+    if len(rows) < 3:
+        return None
+    x, y = _ranks([r["predicted_rps"] for r in rows]), _ranks([_measured(r) for r in rows])
+    if len(set(x)) < 2 or len(set(y)) < 2:
+        return None
+    return statistics.correlation(x, y)
+
+
+def share(values: list) -> float | None:
+    known = [v for v in values if v is not None]
+    return sum(known) / len(known) if known else None
+
+
+def prediction_summary(apps: Rows) -> dict:
+    per_app_first = {a: breaks_first(rs) for a, rs in apps.items()}
+    per_app_rho = {a: spearman(rs) for a, rs in apps.items()}
+    rhos = [v for v in per_app_rho.values() if v is not None]
+    return {
+        "endpoints": sum(map(len, apps.values())),
+        "resolved_endpoints": sum(resolved(r) for rs in apps.values() for r in rs),
+        "within_2x": share_within_2x(apps),
+        "within_2x_95ci": interval(apps, share_within_2x),
+        "within_2x_resolved": share_within_2x(apps, only_resolved=True),
+        "within_2x_resolved_95ci": interval(apps, lambda sample: share_within_2x(sample, True)),
+        "median_measured_over_predicted": median_ratio(apps),
+        "median_ratio_95ci": interval(apps, median_ratio),
+        "breaks_first_correct": share(list(per_app_first.values())),
+        "breaks_first_per_app": per_app_first,
+        "spearman_median": statistics.median(rhos) if rhos else None,
+        "spearman_per_app": per_app_rho,
     }

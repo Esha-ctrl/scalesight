@@ -7,6 +7,8 @@ Each ScaleSight run is scored twice: on every finding, and on the confirmed and 
 A finding matches a label when both name the same problem and endpoint. Only apps that every given
 reviewer has a result for are scored, so the reviewers are compared on the same apps.
 Refuses to run unless the labels are frozen and unchanged. Writes results/<timestamp>_stats/detection.json.
+With --predict (a 03_predict.py run made with --load), also prediction.json: predicted vs. measured
+breaking points over every app with a comparison.
 """
 
 import argparse
@@ -59,6 +61,7 @@ def main() -> None:
     parser.add_argument("--code", type=Path, help="results folder of a code-only run")
     parser.add_argument("--trace", type=Path, help="results folder of a trace run")
     parser.add_argument("--baseline", type=Path, help="results folder of an LLM-only baseline run")
+    parser.add_argument("--predict", type=Path, help="results folder of a prediction run with comparisons")
     args = parser.parse_args()
     manifests = benchmark.every()
     benchmark.check_frozen(manifests)
@@ -85,6 +88,17 @@ def main() -> None:
     (out / "detection.json").write_text(
         json.dumps({"sources": sources, "reviewers": results}, indent=1), encoding="utf-8"
     )
+
+    if args.predict:
+        rows = {
+            path.parent.name: json.loads(path.read_text(encoding="utf-8"))["endpoints"]
+            for path in sorted(args.predict.glob("*/comparison.json"))
+        }
+        prediction = {"source": str(args.predict)} | metrics.prediction_summary(rows)
+        (out / "prediction.json").write_text(json.dumps(prediction, indent=1), encoding="utf-8")
+        print(
+            "prediction: " + ", ".join(f"{k} {v}" for k, v in prediction.items() if not isinstance(v, dict))
+        )
 
     def show(value, ci):
         return "n/a" if value is None else f"{value:.2f} ({ci[0]:.2f}-{ci[1]:.2f})"

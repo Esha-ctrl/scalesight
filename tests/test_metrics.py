@@ -33,3 +33,30 @@ def test_the_interval_is_reproducible_and_contains_the_point_estimate():
 def test_a_perfect_reviewer_has_no_spread():
     perfect = {name: (labelled, labelled) for name, (_, labelled) in APPS.items()}
     assert metrics.summary(perfect)["precision_95ci"] == (1.0, 1.0)
+
+
+def row(predicted, measured, held=False):
+    within = None if held else 0.5 <= measured / max(predicted, 1) <= 2
+    return {"predicted_rps": predicted, "measured_rps": measured, "held_above": held, "within_2x": within}
+
+
+PREDICTED = {
+    "a": [row(10, 12), row(100, 300), row(0.2, 1), row(900, None, held=True)],
+    "b": [row(50, 20), row(5, 30)],
+}
+
+
+def test_within_2x_counts_floor_rows_unless_only_resolved_ones_are_asked_for():
+    assert metrics.share_within_2x(PREDICTED) == pytest.approx(2 / 5)
+    assert metrics.share_within_2x(PREDICTED, only_resolved=True) == pytest.approx(1 / 4)
+
+
+def test_median_ratio_uses_resolved_rows_only():
+    assert metrics.median_ratio(PREDICTED) == pytest.approx((1.2 + 3) / 2)
+
+
+def test_breaks_first_and_rank_correlation():
+    assert metrics.breaks_first(PREDICTED["a"]) is True
+    assert metrics.breaks_first(PREDICTED["b"]) is False
+    assert metrics.spearman(PREDICTED["a"]) == pytest.approx(1.0)
+    assert metrics.spearman(PREDICTED["b"]) is None
