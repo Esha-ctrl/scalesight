@@ -1,0 +1,78 @@
+{
+  "load": "results\\20261229-112154_load\\prisma_next_ts",
+  "settings": {
+    "size": 100000,
+    "repeats": 3,
+    "step_seconds": 60,
+    "settle_seconds": 5,
+    "targets": [
+      1,
+      2,
+      3,
+      5,
+      8,
+      12,
+      18,
+      27,
+      41,
+      62,
+      93,
+      140,
+      210,
+      315,
+      473
+    ],
+    "p95_limit_ms": 1000,
+    "error_rate_limit": 0.01,
+    "limits": {
+      "app": [
+        1.0,
+        "2g"
+      ],
+      "db": [
+        1.0,
+        "2g"
+      ],
+      "proxy": [
+        0.5,
+        "256m"
+      ],
+      "loadgen": [
+        1.0,
+        "2g"
+      ]
+    }
+  },
+  "endpoints": [
+    {
+      "endpoint": "POST /api/v1/databases",
+      "predicted_rps": 240.80594093577338,
+      "bottleneck": "app",
+      "measured": "140 (spread 93-140)",
+      "measured_rps": 140,
+      "held_above": false,
+      "measured_over_predicted": 0.5813810052026089,
+      "within_2x": true
+    },
+    {
+      "endpoint": "GET /api/v1/users/{username}",
+      "predicted_rps": 954.108728714806,
+      "bottleneck": "app",
+      "measured": "held above 473",
+      "measured_rps": null,
+      "held_above": true,
+      "measured_over_predicted": null,
+      "within_2x": true
+    },
+    {
+      "endpoint": "GET /api/v1/users",
+      "predicted_rps": 0.0,
+      "bottleneck": "app",
+      "measured": "1 (spread 1-1)",
+      "measured_rps": 1,
+      "held_above": false,
+      "measured_over_predicted": 1.0,
+      "within_2x": true
+    }
+  ]
+}

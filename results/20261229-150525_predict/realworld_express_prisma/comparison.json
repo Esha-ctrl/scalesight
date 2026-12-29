@@ -1,0 +1,108 @@
+{
+  "load": "results\\20261228-202342_load\\realworld_express_prisma",
+  "settings": {
+    "size": 100000,
+    "repeats": 3,
+    "step_seconds": 60,
+    "settle_seconds": 5,
+    "targets": [
+      1,
+      2,
+      3,
+      5,
+      8,
+      12,
+      18,
+      27,
+      41,
+      62,
+      93,
+      140,
+      210,
+      315,
+      473
+    ],
+    "p95_limit_ms": 1000,
+    "error_rate_limit": 0.01,
+    "limits": {
+      "app": [
+        1.0,
+        "2g"
+      ],
+      "db": [
+        1.0,
+        "2g"
+      ],
+      "proxy": [
+        0.5,
+        "256m"
+      ],
+      "loadgen": [
+        1.0,
+        "2g"
+      ]
+    }
+  },
+  "endpoints": [
+    {
+      "endpoint": "GET /",
+      "predicted_rps": 4689.2348259069195,
+      "bottleneck": "app",
+      "measured": "held above 473",
+      "measured_rps": null,
+      "held_above": true,
+      "measured_over_predicted": null,
+      "within_2x": true
+    },
+    {
+      "endpoint": "GET /api/articles",
+      "predicted_rps": 0.4312796306572099,
+      "bottleneck": "db",
+      "measured": "2 (spread 2-2)",
+      "measured_rps": 2,
+      "held_above": false,
+      "measured_over_predicted": 2.0,
+      "within_2x": true
+    },
+    {
+      "endpoint": "GET /api/articles/{slug}",
+      "predicted_rps": 556.5918960323321,
+      "bottleneck": "app",
+      "measured": "473 (spread 315-473)",
+      "measured_rps": 473,
+      "held_above": false,
+      "measured_over_predicted": 0.8498147446482471,
+      "within_2x": true
+    },
+    {
+      "endpoint": "GET /api/articles/{slug}/comments",
+      "predicted_rps": 43.61543023054063,
+      "bottleneck": "db",
+      "measured": "62 (spread 41-62)",
+      "measured_rps": 62,
+      "held_above": false,
+      "measured_over_predicted": 1.4215152681581489,
+      "within_2x": true
+    },
+    {
+      "endpoint": "GET /api/profiles/{username}",
+      "predicted_rps": 28.386510744691304,
+      "bottleneck": "db",
+      "measured": "41 (spread 41-41)",
+      "measured_rps": 41,
+      "held_above": false,
+      "measured_over_predicted": 1.4443479992576265,
+      "within_2x": true
+    },
+    {
+      "endpoint": "GET /api/tags",
+      "predicted_rps": 3.473286616648684,
+      "bottleneck": "app",
+      "measured": "5 (spread 5-5)",
+      "measured_rps": 5,
+      "held_above": false,
+      "measured_over_predicted": 1.43955870961908,
+      "within_2x": true
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "load": "results\\20261229-112154_load\\demotivator_api",
+  "settings": {
+    "size": 100000,
+    "repeats": 3,
+    "step_seconds": 60,
+    "settle_seconds": 5,
+    "targets": [
+      1,
+      2,
+      3,
+      5,
+      8,
+      12,
+      18,
+      27,
+      41,
+      62,
+      93,
+      140,
+      210,
+      315,
+      473
+    ],
+    "p95_limit_ms": 1000,
+    "error_rate_limit": 0.01,
+    "limits": {
+      "app": [
+        1.0,
+        "2g"
+      ],
+      "db": [
+        1.0,
+        "2g"
+      ],
+      "proxy": [
+        0.5,
+        "256m"
+      ],
+      "loadgen": [
+        1.0,
+        "2g"
+      ]
+    }
+  },
+  "endpoints": [
+    {
+      "endpoint": "GET /quotes",
+      "predicted_rps": 50.50331471319823,
+      "bottleneck": "db",
+      "measured": "62 (spread 41-62)",
+      "measured_rps": 62,
+      "held_above": false,
+      "measured_over_predicted": 1.22764219244004,
+      "within_2x": true
+    },
+    {
+      "endpoint": "POST /quotes",
+      "predicted_rps": 1048.8206900451491,
+      "bottleneck": "app",
+      "measured": "held above 473",
+      "measured_rps": null,
+      "held_above": true,
+      "measured_over_predicted": null,
+      "within_2x": true
+    },
+    {
+      "endpoint": "GET /quotes/{id}",
+      "predicted_rps": 1262.0812082096802,
+      "bottleneck": "app",
+      "measured": "held above 473",
+      "measured_rps": null,
+      "held_above": true,
+      "measured_over_predicted": null,
+      "within_2x": true
+    }
+  ]
+}

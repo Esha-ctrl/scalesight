@@ -1,0 +1,28 @@
+{
+  "endpoints": {
+    "GET /quotes": {
+      "repeats": 3,
+      "never_broke": 0,
+      "median_rps": 62,
+      "min_rps": 41,
+      "max_rps": 62
+    },
+    "POST /quotes": {
+      "repeats": 3,
+      "never_broke": 3,
+      "median_rps": null,
+      "min_rps": null,
+      "max_rps": null
+    },
+    "GET /quotes/{id}": {
+      "repeats": 3,
+      "never_broke": 3,
+      "median_rps": null,
+      "min_rps": null,
+      "max_rps": null
+    }
+  },
+  "skipped": [
+    "DELETE /quotes/{id}: deletes the record it is sent to"
+  ]
+}

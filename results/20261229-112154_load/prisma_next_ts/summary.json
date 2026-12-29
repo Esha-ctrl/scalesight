@@ -1,0 +1,37 @@
+{
+  "endpoints": {
+    "POST /api/v1/databases": {
+      "repeats": 3,
+      "never_broke": 0,
+      "median_rps": 140,
+      "min_rps": 93,
+      "max_rps": 140
+    },
+    "GET /api/v1/users/{username}": {
+      "repeats": 3,
+      "never_broke": 3,
+      "median_rps": null,
+      "min_rps": null,
+      "max_rps": null
+    },
+    "GET /api/v1/users": {
+      "repeats": 3,
+      "never_broke": 0,
+      "median_rps": 1,
+      "min_rps": 1,
+      "max_rps": 1
+    },
+    "POST /api/v1/users": {
+      "repeats": 3,
+      "never_broke": 0,
+      "median_rps": 1,
+      "min_rps": 1,
+      "max_rps": 1
+    }
+  },
+  "skipped": [
+    "GET /api/v1/batches/{id}: answers 404 to a single request",
+    "DELETE /api/v1/batches/{id}: deletes the record it is sent to",
+    "DELETE /api/v1/users/{username}: deletes the record it is sent to"
+  ]
+}

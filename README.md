@@ -92,10 +92,18 @@ Two things to keep in mind. The labels were drafted by an LLM reading the code a
 
 | Metric | Value |
 |---|---|
-| Breaking point predicted within 2× of measured | TBD |
-| Median prediction error (measured ÷ predicted) | TBD |
-| Correct "breaks first" endpoint | TBD |
-| Rank correlation of endpoint capacity (Spearman) | TBD |
+| Breaking point predicted within 2× of measured | 1.00 (27 endpoints); 1.00 of the 12 that broke between the first and last step |
+| Median prediction error (measured ÷ predicted) | 1.43 (0.75–1.76) |
+| Correct "breaks first" endpoint | 1.00 (6 apps) |
+| Rank correlation of endpoint capacity (Spearman) | 0.97 (median over 5 apps) |
+
+7 apps at 100,000 rows, each endpoint load-tested 3 times (`results/20261229-150545_stats/prediction.json`; predictions in `results/20261229-150525_predict`). These numbers look better than they are, for three reasons:
+
+- **The test is coarse.** The load rises 1.5× a step, so "within 2×" means within about two steps.
+- **Many endpoints only bound the answer.** 15 of the 27 either broke at the first step, which the test cannot go below, or held to the top step (473 requests per second). For those, "within 2×" only says the prediction was on the right side. Of the 12 that broke in between, three sit exactly on the 2× edge: they were predicted below one request per second and broke at two.
+- **The sample is small.** It covers 27 endpoints in 7 apps, and endpoints behind a login or calling Cloudinary were not tested.
+
+The model was mostly cautious: endpoints usually held about 1.4× the predicted load. That is the opposite of the bias expected for database-heavy endpoints (ADR-010); a likely reason, not yet tested, is that these endpoints' database work is small next to their response size. Endpoints that delete records are not load-tested: after the first request there is nothing left to delete, so the test would measure only "not found".
 
 ### 3. Do the suggested fixes work?
 

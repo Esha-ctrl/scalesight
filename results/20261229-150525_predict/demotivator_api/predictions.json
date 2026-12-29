@@ -1,0 +1,341 @@
+{
+  "traces": "results\\20261228-173413_trace\\demotivator_api",
+  "predictions": [
+    {
+      "endpoint": "GET /quotes",
+      "data_size": 1000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 4.481799900531769,
+      "cpu_ms": {
+        "app": 1.0395256200238046,
+        "db": 0.6093322666238065,
+        "proxy": 0.16066270881654449
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 1.0395256200238046,
+      "breaking_rps": 958.9503060942138
+    },
+    {
+      "endpoint": "POST /quotes",
+      "data_size": 1000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 4.62815014179796,
+      "cpu_ms": {
+        "app": 0.9170194388039088,
+        "db": 0.41400114426784257,
+        "proxy": 0.1814442700147259
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 0.9170194388039088,
+      "breaking_rps": 1087.4600124922165
+    },
+    {
+      "endpoint": "GET /quotes/{id}",
+      "data_size": 1000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 3.256700118072331,
+      "cpu_ms": {
+        "app": 0.7954001192649054,
+        "db": 0.24826112223625085,
+        "proxy": 0.15783524736273047
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 0.7954001192649054,
+      "breaking_rps": 1254.210893550844
+    },
+    {
+      "endpoint": "GET /quotes",
+      "data_size": 100000,
+      "from_size": 100000,
+      "growth_terms": true,
+      "latency_ms": 13.948449864983559,
+      "cpu_ms": {
+        "app": 1.1322115294299055,
+        "db": 18.706643216217877,
+        "proxy": 0.13621087752079952
+      },
+      "cpu_from": "load",
+      "bottleneck": "db",
+      "service_ms": 18.706643216217877,
+      "breaking_rps": 50.50331471319823
+    },
+    {
+      "endpoint": "POST /quotes",
+      "data_size": 100000,
+      "from_size": 100000,
+      "growth_terms": true,
+      "latency_ms": 4.433150053955615,
+      "cpu_ms": {
+        "app": 0.9507077025938079,
+        "db": 0.400253373927668,
+        "proxy": 0.15327882555907563
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 0.9507077025938079,
+      "breaking_rps": 1048.8206900451491
+    },
+    {
+      "endpoint": "GET /quotes/{id}",
+      "data_size": 100000,
+      "from_size": 100000,
+      "growth_terms": true,
+      "latency_ms": 3.2743999036028977,
+      "cpu_ms": {
+        "app": 0.7904517228696141,
+        "db": 0.2474536147688985,
+        "proxy": 0.14353793825145447
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 0.7904517228696141,
+      "breaking_rps": 1262.0812082096802
+    },
+    {
+      "endpoint": "GET /quotes",
+      "data_size": 1000000,
+      "from_size": 1000000,
+      "growth_terms": true,
+      "latency_ms": 184.80835005175325,
+      "cpu_ms": {
+        "app": 1.9116449911211117,
+        "db": 181.257381264471,
+        "proxy": 0.2695261480582745
+      },
+      "cpu_from": "load",
+      "bottleneck": "db",
+      "service_ms": 181.257381264471,
+      "breaking_rps": 2.4890739258421086
+    },
+    {
+      "endpoint": "POST /quotes",
+      "data_size": 1000000,
+      "from_size": 1000000,
+      "growth_terms": true,
+      "latency_ms": 4.283000016584992,
+      "cpu_ms": {
+        "app": 0.9236687990291327,
+        "db": 0.4336447782837995,
+        "proxy": 0.16182879905626357
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 0.9236687990291327,
+      "breaking_rps": 1079.6129594722936
+    },
+    {
+      "endpoint": "GET /quotes/{id}",
+      "data_size": 1000000,
+      "from_size": 1000000,
+      "growth_terms": true,
+      "latency_ms": 3.239399986341596,
+      "cpu_ms": {
+        "app": 0.7733154861150053,
+        "db": 0.2519073663751472,
+        "proxy": 0.14790260137796943
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 0.7733154861150053,
+      "breaking_rps": 1290.115262942218
+    },
+    {
+      "endpoint": "GET /quotes",
+      "data_size": 100000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 183.62433885148317,
+      "cpu_ms": {
+        "app": 103.95256200238046,
+        "db": 60.93322666238065,
+        "proxy": 16.06627088165445
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 103.95256200238046,
+      "breaking_rps": 5.684878091104186
+    },
+    {
+      "endpoint": "GET /quotes",
+      "data_size": 100000,
+      "from_size": 1000,
+      "growth_terms": false,
+      "latency_ms": 4.481799900531769,
+      "cpu_ms": {
+        "app": 1.0395256200238046,
+        "db": 0.6093322666238065,
+        "proxy": 0.16066270881654449
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 1.0395256200238046,
+      "breaking_rps": 958.9503060942138
+    },
+    {
+      "endpoint": "GET /quotes",
+      "data_size": 1000000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 1812.1928747692232,
+      "cpu_ms": {
+        "app": 1039.5256200238045,
+        "db": 609.3322666238065,
+        "proxy": 160.6627088165445
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 1039.5256200238045,
+      "breaking_rps": 0.0
+    },
+    {
+      "endpoint": "GET /quotes",
+      "data_size": 1000000,
+      "from_size": 1000,
+      "growth_terms": false,
+      "latency_ms": 4.481799900531769,
+      "cpu_ms": {
+        "app": 1.0395256200238046,
+        "db": 0.6093322666238065,
+        "proxy": 0.16066270881654449
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 1.0395256200238046,
+      "breaking_rps": 958.9503060942138
+    },
+    {
+      "endpoint": "POST /quotes",
+      "data_size": 100000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 4.62815014179796,
+      "cpu_ms": {
+        "app": 0.9170194388039088,
+        "db": 0.41400114426784257,
+        "proxy": 0.1814442700147259
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 0.9170194388039088,
+      "breaking_rps": 1087.4600124922165
+    },
+    {
+      "endpoint": "POST /quotes",
+      "data_size": 100000,
+      "from_size": 1000,
+      "growth_terms": false,
+      "latency_ms": 4.62815014179796,
+      "cpu_ms": {
+        "app": 0.9170194388039088,
+        "db": 0.41400114426784257,
+        "proxy": 0.1814442700147259
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 0.9170194388039088,
+      "breaking_rps": 1087.4600124922165
+    },
+    {
+      "endpoint": "POST /quotes",
+      "data_size": 1000000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 4.62815014179796,
+      "cpu_ms": {
+        "app": 0.9170194388039088,
+        "db": 0.41400114426784257,
+        "proxy": 0.1814442700147259
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 0.9170194388039088,
+      "breaking_rps": 1087.4600124922165
+    },
+    {
+      "endpoint": "POST /quotes",
+      "data_size": 1000000,
+      "from_size": 1000,
+      "growth_terms": false,
+      "latency_ms": 4.62815014179796,
+      "cpu_ms": {
+        "app": 0.9170194388039088,
+        "db": 0.41400114426784257,
+        "proxy": 0.1814442700147259
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 0.9170194388039088,
+      "breaking_rps": 1087.4600124922165
+    },
+    {
+      "endpoint": "GET /quotes/{id}",
+      "data_size": 100000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 3.256700118072331,
+      "cpu_ms": {
+        "app": 0.7954001192649054,
+        "db": 0.24826112223625085,
+        "proxy": 0.15783524736273047
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 0.7954001192649054,
+      "breaking_rps": 1254.210893550844
+    },
+    {
+      "endpoint": "GET /quotes/{id}",
+      "data_size": 100000,
+      "from_size": 1000,
+      "growth_terms": false,
+      "latency_ms": 3.256700118072331,
+      "cpu_ms": {
+        "app": 0.7954001192649054,
+        "db": 0.24826112223625085,
+        "proxy": 0.15783524736273047
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 0.7954001192649054,
+      "breaking_rps": 1254.210893550844
+    },
+    {
+      "endpoint": "GET /quotes/{id}",
+      "data_size": 1000000,
+      "from_size": 1000,
+      "growth_terms": true,
+      "latency_ms": 3.256700118072331,
+      "cpu_ms": {
+        "app": 0.7954001192649054,
+        "db": 0.24826112223625085,
+        "proxy": 0.15783524736273047
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 0.7954001192649054,
+      "breaking_rps": 1254.210893550844
+    },
+    {
+      "endpoint": "GET /quotes/{id}",
+      "data_size": 1000000,
+      "from_size": 1000,
+      "growth_terms": false,
+      "latency_ms": 3.256700118072331,
+      "cpu_ms": {
+        "app": 0.7954001192649054,
+        "db": 0.24826112223625085,
+        "proxy": 0.15783524736273047
+      },
+      "cpu_from": "load",
+      "bottleneck": "app",
+      "service_ms": 0.7954001192649054,
+      "breaking_rps": 1254.210893550844
+    }
+  ]
+}
