@@ -60,3 +60,10 @@ def test_breaks_first_and_rank_correlation():
     assert metrics.breaks_first(PREDICTED["b"]) is False
     assert metrics.spearman(PREDICTED["a"]) == pytest.approx(1.0)
     assert metrics.spearman(PREDICTED["b"]) is None
+
+
+def test_sign_test_drops_ties_and_gives_the_exact_two_sided_p_value():
+    result = metrics.sign_test([(1, 0)] * 4 + [(0, 1), (0.5, 0.5)])
+    assert result == {"first_better": 4, "second_better": 1, "ties": 1, "p_value": 0.375}
+    assert metrics.sign_test([(1, 1)])["p_value"] is None
+    assert metrics.sign_test([(1, 0)] * 7)["p_value"] == pytest.approx(2 / 128)

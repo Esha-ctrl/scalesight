@@ -1,0 +1,40 @@
+{
+ "source": "results\\20261229-150525_predict",
+ "endpoints": 27,
+ "resolved_endpoints": 12,
+ "within_2x": 1.0,
+ "within_2x_95ci": [
+  1.0,
+  1.0
+ ],
+ "within_2x_resolved": 1.0,
+ "within_2x_resolved_95ci": [
+  1.0,
+  1.0
+ ],
+ "median_measured_over_predicted": 1.4305369888886146,
+ "median_ratio_95ci": [
+  0.7472029577321857,
+  1.7639582310079192
+ ],
+ "breaks_first_correct": 1.0,
+ "breaks_first_per_app": {
+  "demotivator_api": true,
+  "next_prisma_pg": true,
+  "nxapi_shop": true,
+  "prisma_next_ts": true,
+  "prisma_pg_nextjs": true,
+  "realworld_express_prisma": true,
+  "todo_backend_ts": null
+ },
+ "spearman_median": 0.9682458365518543,
+ "spearman_per_app": {
+  "demotivator_api": 0.8660254037844387,
+  "next_prisma_pg": 0.8888888888888888,
+  "nxapi_shop": null,
+  "prisma_next_ts": 1.0,
+  "prisma_pg_nextjs": 0.9682458365518543,
+  "realworld_express_prisma": 1.0,
+  "todo_backend_ts": null
+ }
+}

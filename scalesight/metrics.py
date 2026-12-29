@@ -2,6 +2,7 @@
 pooled over apps) and prediction metrics (predicted vs. measured breaking points), with bootstrap
 95% confidence intervals that resample whole apps."""
 
+import math
 import random
 import statistics
 from collections.abc import Callable
@@ -55,6 +56,19 @@ def summary(apps: Apps, problem: str | None = None) -> dict:
         "precision_95ci": interval(apps, lambda sample: precision(counts(sample, problem))),
         "recall": recall(c),
         "recall_95ci": interval(apps, lambda sample: recall(counts(sample, problem))),
+    }
+
+
+def sign_test(pairs: list[tuple[float, float]]) -> dict:
+    """Exact two-sided sign test on paired values (one pair per app); ties are dropped."""
+    first, second = sum(a > b for a, b in pairs), sum(a < b for a, b in pairs)
+    n = first + second
+    tail = sum(math.comb(n, i) for i in range(min(first, second) + 1)) / 2**n
+    return {
+        "first_better": first,
+        "second_better": second,
+        "ties": len(pairs) - n,
+        "p_value": min(1.0, 2 * tail) if n else None,
     }
 
 

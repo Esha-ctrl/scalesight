@@ -6,6 +6,8 @@
 Each ScaleSight run is scored twice: on every finding, and on the confirmed and likely ones only.
 A finding matches a label when both name the same problem and endpoint. Only apps that every given
 reviewer has a result for are scored, so the reviewers are compared on the same apps.
+With --baseline, each ScaleSight reviewer is also compared with the LLM-only review app by app
+(exact sign test on per-app precision and recall; apps where either value is undefined are dropped).
 Refuses to run unless the labels are frozen and unchanged. Writes results/<timestamp>_stats/detection.json.
 With --predict (a 03_predict.py run made with --load), also prediction.json: predicted vs. measured
 breaking points over every app with a comparison.
@@ -54,6 +56,15 @@ def score(reported: dict[str, set], labels: dict[str, set], common: set[str]) ->
     }
 
 
+def paired(first: dict, second: dict) -> dict:
+    """Sign tests of two scored reviewers on per-app precision and recall."""
+    tests = {}
+    for name, measure in (("precision", metrics.precision), ("recall", metrics.recall)):
+        values = [(measure(first["per_app"][a]), measure(second["per_app"][a])) for a in first["per_app"]]
+        tests[name] = metrics.sign_test([v for v in values if None not in v])
+    return tests
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
@@ -77,6 +88,11 @@ def main() -> None:
         reviewers["llm_only"] = found(args.baseline, "review.json")
     common = {app for app in labels if all(r[app] is not None for r in reviewers.values())}
     results = {name: score(reported, labels, common) for name, reported in reviewers.items()}
+    vs_llm = {
+        name: paired(results["llm_only"], result)
+        for name, result in results.items()
+        if "llm_only" in results and name != "llm_only"
+    }
     out = ROOT / "results" / f"{datetime.now():%Y%m%d-%H%M%S}_stats"
     out.mkdir(parents=True)
     sources = {
@@ -86,7 +102,8 @@ def main() -> None:
         "labels_sha256": benchmark.labels_digest(manifests),
     }
     (out / "detection.json").write_text(
-        json.dumps({"sources": sources, "reviewers": results}, indent=1), encoding="utf-8"
+        json.dumps({"sources": sources, "reviewers": results, "llm_only_vs": vs_llm}, indent=1),
+        encoding="utf-8",
     )
 
     if args.predict:
@@ -111,6 +128,8 @@ def main() -> None:
         o = result["overall"]
         p, r = show(o["precision"], o["precision_95ci"]), show(o["recall"], o["recall_95ci"])
         print(f"{name}: precision {p}, recall {r} [tp {o['tp']}, fp {o['fp']}, fn {o['fn']}]")
+    for name, tests in vs_llm.items():
+        print(f"llm_only vs {name}: " + "; ".join(f"{k} {v}" for k, v in tests.items()))
 
 
 if __name__ == "__main__":
