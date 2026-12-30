@@ -9,3 +9,8 @@ runOnSave = true
 
 [client]
 toolbarMode = "viewer"
+
+[theme]
+baseFontSize = 18
+baseRadius = "large"
+primaryColor = "#f47230"
