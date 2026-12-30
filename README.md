@@ -2,6 +2,8 @@
 
 **Reads an AI-built web app, predicts where its design will break under load, explains why in plain language — and then checks its own predictions with real load tests.**
 
+**[▶ Live dashboard](https://scalesight.streamlit.app/)**: what ScaleSight is, the results in plain words, and every finding per app.
+
 > **Status:** finished, as a study of eight open-source apps. Not done: a smoke test, apps generated from the prompts, paired variants with planted problems, and a review of the explanations by a person. A CI check (`scripts/check_readme_numbers.py`) fails the build if a number in the results section does not match a file in `results/`.
 >
 > *ScaleSight is a working name.*
@@ -164,6 +166,8 @@ Design decisions and the alternatives considered are recorded in [`docs/design.m
 
 ## Dashboard
 
+Live at **https://scalesight.streamlit.app/** (it may take ~30 s to wake up after a quiet spell). To run it locally:
+
 ```bash
 streamlit run app.py --server.address 127.0.0.1
 ```
@@ -172,7 +176,7 @@ streamlit run app.py --server.address 127.0.0.1
 - **Finding problems**, **Predicting load** and **Fixes** — one question per page, a chart, and how to read it.
 - **Explore an app** — each finding in an app, with its review verdicts, fix retest and, where the report run is on your machine, the explanation itself.
 
-It reads only files in `results/` (the same runs as this README, through `docs/readme_numbers.yaml`), runs nothing and sends no usage statistics.
+It reads only files in `results/` (the same runs as this README, through `docs/readme_numbers.yaml`), runs nothing and sends no usage statistics. `dashboard/streamlit_app.py` is the entry point for Streamlit Community Cloud; the hosted version has no explanations, as those quote the apps' code.
 
 ---
 
