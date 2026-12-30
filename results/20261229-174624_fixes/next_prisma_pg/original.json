@@ -1,0 +1,47 @@
+{
+ "ANY /api/post/{id}": [
+  200,
+  "NoneType"
+ ],
+ "ANY /api/post/create": [
+  201,
+  {
+   "content": "str",
+   "createdAt": "str",
+   "id": "str",
+   "published": "bool",
+   "title": "str",
+   "updatedAt": "str"
+  }
+ ],
+ "ANY /api/post/draft": [
+  201,
+  [
+   {
+    "content": "str",
+    "createdAt": "str",
+    "id": "str",
+    "published": "bool",
+    "title": "str",
+    "updatedAt": "str"
+   }
+  ]
+ ],
+ "ANY /api/post/published": [
+  201,
+  [
+   {
+    "content": "str",
+    "createdAt": "str",
+    "id": "str",
+    "published": "bool",
+    "title": "str",
+    "updatedAt": "str"
+   }
+  ]
+ ],
+ "ANY /api/post/publish/{id}": [
+  500,
+  "text"
+ ]
+}

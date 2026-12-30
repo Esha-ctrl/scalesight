@@ -2,7 +2,7 @@
 
 **Reads an AI-built web app, predicts where its design will break under load, explains why in plain language — and then checks its own predictions with real load tests.**
 
-> **Status:** work in progress. Detection and prediction results are in; fixes and explanations are still `TBD`. A CI check (`scripts/check_readme_numbers.py`) fails the build if a number in the results section does not match a file in `results/`.
+> **Status:** work in progress. Detection, prediction and fix results are in; explanations are still `TBD`. A CI check (`scripts/check_readme_numbers.py`) fails the build if a number in the results section does not match a file in `results/`.
 >
 > *ScaleSight is a working name.*
 
@@ -113,9 +113,17 @@ The model was mostly cautious: endpoints usually held about 1.4× the predicted 
 
 | Metric | Value |
 |---|---|
-| Fixes that raised the measured breaking point | TBD |
-| Median capacity gain after fix | TBD |
-| Fixes that broke a functional test | TBD |
+| Fixes that raised the measured breaking point | 14 of 15, 0.93 (0.89–1.00) |
+| Median capacity gain after fix | 210× |
+| Fixes that broke a functional test | 0.00 (0.00–0.00) |
+
+These are the fixes the LLM wrote as a diff for a finding that a load test can check, on an endpoint that broke below the top step (`results/20261229-174624_fixes`; method in `docs/design.md`, ADR-015). Each fix was applied to a copy of the app, its answers were compared with the original app's at 1,000 rows, and it was load-tested three times with the original settings. A fix counts as raising the breaking point only if every retest broke later than every original run. The row-limit and over-fetching fixes moved endpoints from the first step or two to well over a hundred requests per second; two fixes, both on the same endpoint, held to the top step. The caching fixes barely helped: two went from one request per second to two, and the third changed nothing.
+
+Read these numbers with care:
+
+- **The functional check is weak.** It passes a fix that drops fields or returns fewer list items, because dropping fields is the over-fetching fix. So it cannot tell a correct row limit from one that silently hides rows a client needs. Passing means the app still answers with the same structure, not that it behaves the same.
+- **The interval is too narrow.** It is resampled over apps, and the fixes come from only a few apps, so it understates the uncertainty.
+- **The gain is rough.** Most endpoints broke at the first step before the fix, so the "before" number is a ceiling, not a measurement.
 
 ### 4. Explanations
 

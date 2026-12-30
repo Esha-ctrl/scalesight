@@ -54,27 +54,40 @@ def check_frozen(manifests: list[Manifest]) -> None:
         )
 
 
+def patched_copy(base: Path, target: Path, patch: Path) -> str | None:
+    """Copy an app and apply a patch to the copy; None if it applied, else git's error. A copy the
+    patch did not apply to goes to _to_delete for review, so it is never run as if it were patched.
+    git refuses patches that reach outside the copy."""
+    shutil.copytree(
+        base,
+        target,
+        symlinks=True,  # copied as links, never followed out of the app
+        ignore=shutil.ignore_patterns(*EXCLUDED_DIRS, ".env*"),
+    )
+    applied = subprocess.run(
+        # Whitespace is ignored when matching the patch to the file: an LLM writing a fix cannot see it
+        # (a missing newline at the end of a file, say). Every other character must still match.
+        ["git", "apply", "--recount", "--ignore-whitespace", "-p1", str(patch)],
+        cwd=target,
+        capture_output=True,
+        text=True,
+    )
+    if not applied.returncode:
+        return None
+    aside = BENCHMARK.parent / "_to_delete" / f"{target.name}-{datetime.now():%Y%m%d-%H%M%S}"
+    aside.parent.mkdir(exist_ok=True)
+    shutil.move(target, aside)
+    return f"{applied.stderr.strip()} (copy moved to {aside})"
+
+
 def build_variant(variant: Manifest) -> None:
     """Copy the base app into benchmark/variants and apply the patch; an existing copy is left as it is."""
     target = folder(variant)
     if target.exists():
         return
-    shutil.copytree(
-        BENCHMARK / "apps" / variant.base,
-        target,
-        symlinks=True,  # copied as links, never followed out of the app
-        ignore=shutil.ignore_patterns(*EXCLUDED_DIRS, ".env*"),
-    )
-    patch = BENCHMARK / "patches" / variant.patch
-    applied = subprocess.run(["git", "apply", "-p1", str(patch)], cwd=target, capture_output=True, text=True)
-    if applied.returncode:
-        # A half-built copy would be traced as if it were the variant, so it goes aside for review.
-        aside = BENCHMARK.parent / "_to_delete" / f"{variant.app}-{datetime.now():%Y%m%d-%H%M%S}"
-        aside.parent.mkdir(exist_ok=True)
-        shutil.move(target, aside)
-        raise SystemExit(
-            f"{variant.patch} does not apply to {variant.base}; copy moved to {aside}:\n{applied.stderr}"
-        )
+    error = patched_copy(BENCHMARK / "apps" / variant.base, target, BENCHMARK / "patches" / variant.patch)
+    if error:
+        raise SystemExit(f"{variant.patch} does not apply to {variant.base}: {error}")
 
 
 def blockers(item: Manifest, app_dir: Path) -> list[str]:

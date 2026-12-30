@@ -1,0 +1,20 @@
+{
+ "app": "next_prisma_pg",
+ "finding": 5,
+ "problem": "over_fetching",
+ "endpoint": "ANY /api/post/published",
+ "applied": true,
+ "started": true,
+ "functional_passed": true,
+ "functional_problems": [],
+ "before": [
+  2,
+  2,
+  2
+ ],
+ "after": [
+  18,
+  18,
+  18
+ ]
+}

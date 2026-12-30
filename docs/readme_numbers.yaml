@@ -10,6 +10,8 @@ files:
   load: results/20261228-202342_load/settings.json
   trace_users: results/20261228-173413_trace/prisma_next_ts/traces.json
   trace_shop: results/20261228-173413_trace/prisma_pg_nextjs/traces.json
+  fixes: results/20261229-174624_fixes/summary.json
+  fix_settings: results/20261229-174624_fixes/settings.json
 
 # Settings and metric definitions, not results.
 definitions:
@@ -17,6 +19,7 @@ definitions:
   - 1.5× a step
   - 2× edge
   - ADR-010
+  - ADR-015
   - 95% CIs
 
 numbers:
@@ -128,3 +131,21 @@ numbers:
   - text: "held about 1.4× the predicted load"
     values:
       - {file: prediction, key: median_measured_over_predicted, format: .1f}
+  - text: "| Fixes that raised the measured breaking point | 14 of 15, 0.93 (0.89–1.00) |"
+    values:
+      - {file: fixes, key: raised, format: d}
+      - {file: fixes, key: fixes, format: d}
+      - {file: fixes, key: share_raised}
+      - {file: fixes, key: share_raised_95ci.0}
+      - {file: fixes, key: share_raised_95ci.1}
+  - text: "| Median capacity gain after fix | 210× |"
+    values:
+      - {file: fixes, key: median_gain, format: ".0f"}
+  - text: "| Fixes that broke a functional test | 0.00 (0.00–0.00) |"
+    values:
+      - {file: fixes, key: share_broke_functional_check}
+      - {file: fixes, key: share_broke_functional_check_95ci.0}
+      - {file: fixes, key: share_broke_functional_check_95ci.1}
+  - text: "compared with the original app's at 1,000 rows"
+    values:
+      - {file: fix_settings, key: functional_check_rows, format: ",d"}

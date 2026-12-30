@@ -70,6 +70,7 @@ MAX_RPS = 500
 LOAD_REPEATS = 3
 
 LOAD_DATA_SIZE = 100_000
+FIX_CHECK_ROWS = 1_000  # rows for the functional check of a fixed app: small answers, compared whole
 
 # A step that sends less than this share of its target with healthy latency is limited by the load
 # generator, not the app, and ends the test without a breaking point.

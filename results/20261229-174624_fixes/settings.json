@@ -1,0 +1,316 @@
+{
+ "report": "results\\20261229-174237_report",
+ "load_folders": {
+  "demotivator_api": "results\\20261229-112154_load\\demotivator_api",
+  "next_prisma_pg": "results\\20261228-202342_load\\next_prisma_pg",
+  "nxapi_shop": "results\\20261228-202342_load\\nxapi_shop",
+  "prisma_next_ts": "results\\20261229-112154_load\\prisma_next_ts",
+  "prisma_pg_nextjs": "results\\20261228-202342_load\\prisma_pg_nextjs",
+  "realworld_express_prisma": "results\\20261228-202342_load\\realworld_express_prisma",
+  "todo_backend_ts": "results\\20261228-202342_load\\todo_backend_ts"
+ },
+ "load": {
+  "demotivator_api": {
+   "size": 100000,
+   "repeats": 3,
+   "step_seconds": 60,
+   "settle_seconds": 5,
+   "targets": [
+    1,
+    2,
+    3,
+    5,
+    8,
+    12,
+    18,
+    27,
+    41,
+    62,
+    93,
+    140,
+    210,
+    315,
+    473
+   ],
+   "p95_limit_ms": 1000,
+   "error_rate_limit": 0.01,
+   "limits": {
+    "app": [
+     1.0,
+     "2g"
+    ],
+    "db": [
+     1.0,
+     "2g"
+    ],
+    "proxy": [
+     0.5,
+     "256m"
+    ],
+    "loadgen": [
+     1.0,
+     "2g"
+    ]
+   }
+  },
+  "next_prisma_pg": {
+   "size": 100000,
+   "repeats": 3,
+   "step_seconds": 60,
+   "settle_seconds": 5,
+   "targets": [
+    1,
+    2,
+    3,
+    5,
+    8,
+    12,
+    18,
+    27,
+    41,
+    62,
+    93,
+    140,
+    210,
+    315,
+    473
+   ],
+   "p95_limit_ms": 1000,
+   "error_rate_limit": 0.01,
+   "limits": {
+    "app": [
+     1.0,
+     "2g"
+    ],
+    "db": [
+     1.0,
+     "2g"
+    ],
+    "proxy": [
+     0.5,
+     "256m"
+    ],
+    "loadgen": [
+     1.0,
+     "2g"
+    ]
+   }
+  },
+  "nxapi_shop": {
+   "size": 100000,
+   "repeats": 3,
+   "step_seconds": 60,
+   "settle_seconds": 5,
+   "targets": [
+    1,
+    2,
+    3,
+    5,
+    8,
+    12,
+    18,
+    27,
+    41,
+    62,
+    93,
+    140,
+    210,
+    315,
+    473
+   ],
+   "p95_limit_ms": 1000,
+   "error_rate_limit": 0.01,
+   "limits": {
+    "app": [
+     1.0,
+     "2g"
+    ],
+    "db": [
+     1.0,
+     "2g"
+    ],
+    "proxy": [
+     0.5,
+     "256m"
+    ],
+    "loadgen": [
+     1.0,
+     "2g"
+    ]
+   }
+  },
+  "prisma_next_ts": {
+   "size": 100000,
+   "repeats": 3,
+   "step_seconds": 60,
+   "settle_seconds": 5,
+   "targets": [
+    1,
+    2,
+    3,
+    5,
+    8,
+    12,
+    18,
+    27,
+    41,
+    62,
+    93,
+    140,
+    210,
+    315,
+    473
+   ],
+   "p95_limit_ms": 1000,
+   "error_rate_limit": 0.01,
+   "limits": {
+    "app": [
+     1.0,
+     "2g"
+    ],
+    "db": [
+     1.0,
+     "2g"
+    ],
+    "proxy": [
+     0.5,
+     "256m"
+    ],
+    "loadgen": [
+     1.0,
+     "2g"
+    ]
+   }
+  },
+  "prisma_pg_nextjs": {
+   "size": 100000,
+   "repeats": 3,
+   "step_seconds": 60,
+   "settle_seconds": 5,
+   "targets": [
+    1,
+    2,
+    3,
+    5,
+    8,
+    12,
+    18,
+    27,
+    41,
+    62,
+    93,
+    140,
+    210,
+    315,
+    473
+   ],
+   "p95_limit_ms": 1000,
+   "error_rate_limit": 0.01,
+   "limits": {
+    "app": [
+     1.0,
+     "2g"
+    ],
+    "db": [
+     1.0,
+     "2g"
+    ],
+    "proxy": [
+     0.5,
+     "256m"
+    ],
+    "loadgen": [
+     1.0,
+     "2g"
+    ]
+   }
+  },
+  "realworld_express_prisma": {
+   "size": 100000,
+   "repeats": 3,
+   "step_seconds": 60,
+   "settle_seconds": 5,
+   "targets": [
+    1,
+    2,
+    3,
+    5,
+    8,
+    12,
+    18,
+    27,
+    41,
+    62,
+    93,
+    140,
+    210,
+    315,
+    473
+   ],
+   "p95_limit_ms": 1000,
+   "error_rate_limit": 0.01,
+   "limits": {
+    "app": [
+     1.0,
+     "2g"
+    ],
+    "db": [
+     1.0,
+     "2g"
+    ],
+    "proxy": [
+     0.5,
+     "256m"
+    ],
+    "loadgen": [
+     1.0,
+     "2g"
+    ]
+   }
+  },
+  "todo_backend_ts": {
+   "size": 100000,
+   "repeats": 3,
+   "step_seconds": 60,
+   "settle_seconds": 5,
+   "targets": [
+    1,
+    2,
+    3,
+    5,
+    8,
+    12,
+    18,
+    27,
+    41,
+    62,
+    93,
+    140,
+    210,
+    315,
+    473
+   ],
+   "p95_limit_ms": 1000,
+   "error_rate_limit": 0.01,
+   "limits": {
+    "app": [
+     1.0,
+     "2g"
+    ],
+    "db": [
+     1.0,
+     "2g"
+    ],
+    "proxy": [
+     0.5,
+     "256m"
+    ],
+    "loadgen": [
+     1.0,
+     "2g"
+    ]
+   }
+  }
+ },
+ "functional_check_rows": 1000
+}

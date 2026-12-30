@@ -1,0 +1,20 @@
+{
+ "app": "prisma_pg_nextjs",
+ "finding": 28,
+ "problem": "over_fetching",
+ "endpoint": "GET /api/product",
+ "applied": true,
+ "started": true,
+ "functional_passed": true,
+ "functional_problems": [],
+ "before": [
+  1,
+  1,
+  1
+ ],
+ "after": [
+  210,
+  210,
+  210
+ ]
+}

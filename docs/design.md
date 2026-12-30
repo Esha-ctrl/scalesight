@@ -152,3 +152,13 @@
 **Reason.** A generated lockfile would pick versions the authors never ran, so the traced app would not be the reviewed app. Pointing yarn at the npm registry keeps the one allowed package source. Building from source needs no new network access.
 
 **At 100× scale.** Detect the common cases (husky `prepare` scripts, dotenv wrappers) automatically instead of writing them per app.
+
+## ADR-015: Checking the suggested fixes
+
+**Decision.** A suggested fix is retested only when a load test can show its effect: the finding is verifiable by load and its endpoint broke below the top step in the original load test. Each fix goes alone into its own copy (`benchmark/variants/<app>__fix_<n>`), so its effect is measured without the others. The diff is applied with `git apply`, with whitespace ignored when matching it to the file, because the LLM cannot see whitespace such as a missing newline at the end of a file; every other character must match. A fix that does not apply, or whose copy does not start, counts as a fix that did not work. The functional check sends every endpoint one request at 1,000 rows, to the original and to the copy. An answer passes if it has the same status and keeps the original's JSON structure. Fields may be dropped, because that is what a fix for over-fetching does, but none may be added, renamed or retyped, and a list that had items may not come back empty. A fix that passes is load-tested with the original test's size, steps and repeats. It counts as raising the breaking point only if every retest broke later than every original run, that is, beyond the run-to-run spread.
+
+**Alternatives considered.** Applying all of an endpoint's fixes together; a stricter check requiring exactly the same structure; the check at 100,000 rows; letting the LLM fix diffs that do not apply.
+
+**Reason.** Applying fixes together would hide which one helped. A check requiring the same structure would fail every over-fetching fix by definition. At 100,000 rows some original answers are 30–140 MB, too large to compare whole. Letting the LLM repair its own diffs would test a second attempt, not the fix the report shows.
+
+**At 100× scale.** Run the app's own test suite as the functional check where it has one, and retest fixes in parallel on separate machines.

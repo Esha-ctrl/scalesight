@@ -67,3 +67,31 @@ def test_sign_test_drops_ties_and_gives_the_exact_two_sided_p_value():
     assert result == {"first_better": 4, "second_better": 1, "ties": 1, "p_value": 0.375}
     assert metrics.sign_test([(1, 1)])["p_value"] is None
     assert metrics.sign_test([(1, 0)] * 7)["p_value"] == pytest.approx(2 / 128)
+
+
+def fix(before, after, passed=True, applied=True):
+    return {
+        "applied": applied,
+        "started": applied,
+        "functional_passed": passed if applied else None,
+        "before": before,
+        "after": after,
+    }
+
+
+FIXES = {
+    "a": [fix([5, 5, 8], [12, 18, 12]), fix([5, 5, 8], [8, 8, 12]), fix([1, 1, 1], None, passed=False)],
+    "b": [fix([2, 2, 2], [None, None, None]), fix([2, 2, 2], None, applied=False)],
+}
+
+
+def test_a_fix_counts_only_if_it_works_and_every_retest_beats_every_original_run():
+    assert [metrics.raised(f) for f in FIXES["a"] + FIXES["b"]] == [True, False, False, True, False]
+
+
+def test_fix_summary_counts_failures_against_the_fixes_and_gains_over_the_load_tested_ones():
+    summary = metrics.fix_summary(FIXES)
+    assert summary["fixes"] == 5 and summary["applied"] == 4 and summary["load_tested"] == 3
+    assert summary["share_raised"] == 2 / 5
+    assert summary["share_broke_functional_check"] == 1 / 4
+    assert summary["median_gain"] == 12 / 5 and summary["no_longer_broke"] == 1

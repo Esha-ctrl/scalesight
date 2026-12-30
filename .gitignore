@@ -7,3 +7,8 @@ results/tmp/
 
 # Downloaded benchmark apps stay out of the repo; only their SOURCE.md (where to get them) is tracked
 benchmark/apps/*/
+
+# Copies of benchmark apps with a patch or a suggested fix applied: app code, so not tracked either
+benchmark/variants/
+# Suggested fixes quote the benchmark apps' code, which stays out of the repo.
+results/*_fixes/*/fix.diff

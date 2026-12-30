@@ -1,6 +1,7 @@
 """One request per endpoint and data size, recording the queries, plans and connections it caused."""
 
 import http.client
+import io
 import json
 import re
 import statistics
@@ -9,7 +10,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
-from typing import NamedTuple
+from collections.abc import Callable
+from typing import Any, NamedTuple
 
 from tqdm import tqdm
 
@@ -161,19 +163,21 @@ def measure_load(run: Run, call: Call, rate: int) -> HeldLoad | None:
     )
 
 
-def send(call: Call, base_url: str) -> tuple[int, int]:
+def send(call: Call, base_url: str, read: Callable | None = None) -> tuple[int, Any]:
     """(status, response size in bytes). Error statuses are results too; 0 means no answer at all
-    (connection dropped or timed out). The body is counted in chunks, never held whole."""
+    (connection dropped or timed out). The body is counted in chunks, never held whole, unless `read`
+    (given the response) says otherwise."""
+    read = read or _count
     data = json.dumps(call.body).encode() if call.body is not None else None
     headers = {"content-type": "application/json"} | call.headers
     request = urllib.request.Request(base_url + call.path, data=data, method=call.method, headers=headers)
     try:
         with urllib.request.urlopen(request, timeout=config.REQUEST_TIMEOUT_S) as response:
-            return response.status, _count(response)
+            return response.status, read(response)
     except urllib.error.HTTPError as error:
-        return error.code, _count(error)
+        return error.code, read(error)
     except (urllib.error.URLError, ConnectionError, TimeoutError, http.client.HTTPException):
-        return 0, 0
+        return 0, read(io.BytesIO())
 
 
 def _count(response) -> int:

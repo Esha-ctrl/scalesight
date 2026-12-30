@@ -1,0 +1,164 @@
+{
+ "ANY /api": [
+  403,
+  "str"
+ ],
+ "GET /api/brand/{id}": [
+  200,
+  []
+ ],
+ "POST /api/brand": [
+  201,
+  {
+   "id": "str",
+   "name": "str",
+   "image": "NoneType",
+   "createdAt": "str",
+   "updatedAt": "str"
+  }
+ ],
+ "GET /api/brand": [
+  200,
+  [
+   {
+    "id": "str",
+    "name": "str",
+    "image": "str",
+    "createdAt": "str",
+    "updatedAt": "str"
+   }
+  ]
+ ],
+ "GET /api/category/{id}": [
+  200,
+  []
+ ],
+ "POST /api/category": [
+  201,
+  {
+   "id": "str",
+   "name": "str",
+   "image": "NoneType",
+   "createdAt": "str",
+   "updatedAt": "str"
+  }
+ ],
+ "GET /api/category": [
+  200,
+  [
+   {
+    "id": "str",
+    "name": "str",
+    "image": "str",
+    "createdAt": "str",
+    "updatedAt": "str"
+   }
+  ]
+ ],
+ "GET /api/login/{id}": [
+  401,
+  "text"
+ ],
+ "GET /api/login": [
+  403,
+  {
+   "error": "str"
+  }
+ ],
+ "PUT /api/product/{id}": [
+  500,
+  "text"
+ ],
+ "GET /api/product/{id}": [
+  200,
+  []
+ ],
+ "POST /api/product": [
+  201,
+  {
+   "id": "str",
+   "image": "NoneType",
+   "title": "str",
+   "description": [],
+   "quantity": "int",
+   "price": "float",
+   "authenticity": "NoneType",
+   "returnPolicy": "NoneType",
+   "warranty": "NoneType",
+   "createdAt": "str",
+   "updatedAt": "str"
+  }
+ ],
+ "GET /api/product": [
+  200,
+  [
+   {
+    "id": "str",
+    "image": "str",
+    "title": "str",
+    "description": [],
+    "quantity": "int",
+    "price": "float",
+    "authenticity": "int",
+    "returnPolicy": "int",
+    "warranty": "int",
+    "createdAt": "str",
+    "updatedAt": "str"
+   }
+  ]
+ ],
+ "PUT /api/sell/{id}": [
+  500,
+  "text"
+ ],
+ "GET /api/sell/{id}": [
+  401,
+  "text"
+ ],
+ "POST /api/sell": [
+  201,
+  {
+   "id": "str",
+   "userId": "NoneType",
+   "address": "NoneType",
+   "price": "float",
+   "status": "NoneType",
+   "sold": [],
+   "createdAt": "str",
+   "updatedAt": "str"
+  }
+ ],
+ "GET /api/sell": [
+  401,
+  "text"
+ ],
+ "PUT /api/user/{id}": [
+  500,
+  "text"
+ ],
+ "GET /api/user/{id}": [
+  401,
+  "text"
+ ],
+ "POST /api/user": [
+  201,
+  {
+   "id": "str",
+   "password": "str",
+   "phone": "NoneType",
+   "name": "str",
+   "surname": "str",
+   "email": "str",
+   "emailVerified": "NoneType",
+   "image": "NoneType",
+   "createdAt": "str",
+   "updatedAt": "str"
+  }
+ ],
+ "GET /api/user": [
+  403,
+  {
+   "error": "str"
+  }
+ ]
+}

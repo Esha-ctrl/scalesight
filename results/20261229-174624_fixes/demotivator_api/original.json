@@ -1,0 +1,41 @@
+{
+ "GET /quotes": [
+  200,
+  {
+   "data": [
+    {
+     "id": "int",
+     "author": "str",
+     "text": "str"
+    }
+   ],
+   "pagination": {
+    "totalRecords": "int",
+    "totalPages": "int",
+    "currentPage": "int",
+    "nextPage": "int",
+    "prevPage": "NoneType"
+   },
+   "success": "bool"
+  }
+ ],
+ "POST /quotes": [
+  201,
+  {
+   "data": "int",
+   "success": "bool",
+   "message": "str"
+  }
+ ],
+ "GET /quotes/{id}": [
+  200,
+  {
+   "data": {
+    "id": "int",
+    "author": "str",
+    "text": "str"
+   },
+   "success": "bool"
+  }
+ ]
+}

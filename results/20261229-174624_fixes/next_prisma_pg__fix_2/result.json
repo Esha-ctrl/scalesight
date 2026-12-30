@@ -1,0 +1,20 @@
+{
+ "app": "next_prisma_pg",
+ "finding": 2,
+ "problem": "unbounded_query",
+ "endpoint": "ANY /api/post/draft",
+ "applied": true,
+ "started": true,
+ "functional_passed": true,
+ "functional_problems": [],
+ "before": [
+  1,
+  1,
+  1
+ ],
+ "after": [
+  140,
+  140,
+  140
+ ]
+}

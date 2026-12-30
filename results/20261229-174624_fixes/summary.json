@@ -1,0 +1,20 @@
+{
+ "fixes": 15,
+ "applied": 15,
+ "started": 15,
+ "functional_checked": 15,
+ "load_tested": 15,
+ "raised": 14,
+ "share_raised": 0.9333333333333333,
+ "share_raised_95ci": [
+  0.8888888888888888,
+  1.0
+ ],
+ "share_broke_functional_check": 0.0,
+ "share_broke_functional_check_95ci": [
+  0.0,
+  0.0
+ ],
+ "median_gain": 210.0,
+ "no_longer_broke": 2
+}

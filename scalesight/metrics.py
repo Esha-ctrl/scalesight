@@ -154,3 +154,57 @@ def prediction_summary(apps: Rows) -> dict:
         "spearman_median": statistics.median(rhos) if rhos else None,
         "spearman_per_app": per_app_rho,
     }
+
+
+Fixes = dict[str, list[dict]]  # app -> fix results: applied, started, functional_passed, before, after
+
+
+def _capacities(breaking: list[int | None]) -> list[float]:
+    return [float("inf") if rps is None else rps for rps in breaking]  # None: never broke
+
+
+def raised(fix: dict) -> bool:
+    """Works and raised the breaking point beyond the run-to-run spread: every retest above every original."""
+    if not fix["functional_passed"] or not fix["after"]:
+        return False
+    return min(_capacities(fix["after"])) > max(_capacities(fix["before"]))
+
+
+def gain(fix: dict) -> float:
+    """Median breaking point after the fix over the median before; inf if it no longer broke."""
+    return statistics.median(_capacities(fix["after"])) / statistics.median(_capacities(fix["before"]))
+
+
+def _every(apps: Fixes) -> list[dict]:
+    return [fix for fixes in apps.values() for fix in fixes]
+
+
+def share_raised(apps: Fixes) -> float | None:
+    fixes = _every(apps)
+    return sum(map(raised, fixes)) / len(fixes) if fixes else None
+
+
+def share_broke_check(apps: Fixes) -> float | None:
+    checked = [f for f in _every(apps) if f["functional_passed"] is not None]
+    return sum(not f["functional_passed"] for f in checked) / len(checked) if checked else None
+
+
+def fix_summary(apps: Fixes) -> dict:
+    """Fix metrics over every fix with a diff; one that does not apply or start counts as not raising."""
+    fixes = _every(apps)
+    tested = [f for f in fixes if f["functional_passed"] and f["after"]]
+    gains = [gain(f) for f in tested]
+    return {
+        "fixes": len(fixes),
+        "applied": sum(f["applied"] for f in fixes),
+        "started": sum(bool(f["started"]) for f in fixes),
+        "functional_checked": sum(f["functional_passed"] is not None for f in fixes),
+        "load_tested": len(tested),
+        "raised": sum(map(raised, fixes)),
+        "share_raised": share_raised(apps),
+        "share_raised_95ci": interval(apps, share_raised),
+        "share_broke_functional_check": share_broke_check(apps),
+        "share_broke_functional_check_95ci": interval(apps, share_broke_check),
+        "median_gain": statistics.median(gains) if gains else None,
+        "no_longer_broke": sum(g == float("inf") for g in gains),
+    }

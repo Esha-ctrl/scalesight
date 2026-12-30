@@ -1,0 +1,20 @@
+{
+ "app": "prisma_pg_nextjs",
+ "finding": 34,
+ "problem": "no_cache",
+ "endpoint": "GET /api/category",
+ "applied": true,
+ "started": true,
+ "functional_passed": true,
+ "functional_problems": [],
+ "before": [
+  1,
+  1,
+  1
+ ],
+ "after": [
+  2,
+  2,
+  2
+ ]
+}
