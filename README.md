@@ -2,7 +2,7 @@
 
 **Reads an AI-built web app, predicts where its design will break under load, explains why in plain language — and then checks its own predictions with real load tests.**
 
-> **Status:** work in progress. Detection, prediction and fix results are in; explanations are still `TBD`. A CI check (`scripts/check_readme_numbers.py`) fails the build if a number in the results section does not match a file in `results/`.
+> **Status:** finished, as a study of eight open-source apps. Not done: the dashboard, a smoke test, apps generated from the prompts, paired variants with planted problems, and a manual review of the explanations. A CI check (`scripts/check_readme_numbers.py`) fails the build if a number in the results section does not match a file in `results/`.
 >
 > *ScaleSight is a working name.*
 
@@ -39,8 +39,6 @@ Problems marked ⚠️ or ❌ are reported separately and never counted as load-
 
 TypeScript or JavaScript back ends on **Node.js (Next.js API routes, Next.js route handlers or Express) with PostgreSQL**, accessed through Prisma, Drizzle or `pg`. Apps using the Supabase client are not supported yet, because running Supabase locally needs non-official Docker images. Other stacks are out of scope for v1 and are reported as unsupported rather than analysed badly.
 
-*Demo GIF: TBD*
-
 ---
 
 ## How the predictions are checked
@@ -52,18 +50,17 @@ TypeScript or JavaScript back ends on **Node.js (Next.js API routes, Next.js rou
 | **LLM-only review** | A frontier LLM reads the code and lists scalability problems. No traces, no measurements. |
 | **Code analysis only** | ScaleSight's code analysers, no running app. |
 | **Code + trace** | Code analysers plus one traced request per endpoint. |
-| **Full ScaleSight** | Code + trace + capacity prediction. |
+| **Full ScaleSight** | Code + trace + capacity prediction. It reports the same findings as code + trace and adds a breaking point for each endpoint. |
 | **Ground truth** | Stepped load tests on the local copy, plus manual labelling of every app. |
 
 ### Benchmark
 
-About 30 small apps (bookings, shop, blog, team to-do list, AI chat with a paid API), built with Cursor, Claude Code and Bolt from fixed prompts stored in `benchmark/prompts/`, plus open-source repos whose licence allows it. Each app has:
+The plan was about 30 small apps built with AI coding tools from fixed prompts, plus paired variants (the same app with and without a planted problem). What was actually run is smaller: eight open-source Node.js apps whose licence allows it, each with a `SOURCE.md` saying where to get it (the apps' code is not in this repo). Each app has:
 
-- a manifest with its endpoints and manually confirmed problems,
-- a seeded data generator at three sizes (1k, 100k, 1M rows), because many problems only appear with data,
-- paired variants: the same app **with and without** a problem, so the effect of each problem can be measured on its own.
+- a manifest with its endpoints and manually confirmed problems, frozen before any results were computed,
+- seeded data at three sizes (1k, 100k, 1M rows), because many problems only appear with data.
 
-Planted problems and naturally occurring problems are reported separately.
+No apps were generated from the prompts and no problems were planted, so every label is a problem that occurred naturally.
 
 ### Load tests
 
@@ -73,22 +70,21 @@ All load tests run on one laptop (4 cores, 32 GB RAM) in Docker with fixed CPU a
 
 ## Results
 
-*Numbers come from `results/`; anything not run yet is TBD.*
+*Every number comes from `results/`.*
 
 ### 1. Finding the problems
 
-| Reviewer | Precision | Recall | Recall, planted | Recall, natural |
-|---|---|---|---|---|
-| LLM-only review | 0.88 (0.77–0.95) | 0.62 (0.42–0.96) | TBD | 0.62 |
-| Code analysis only | 0.38 (0.31–0.75) | 0.24 (0.07–0.67) | TBD | 0.24 |
-| Code + trace | 0.38 (0.31–0.75) | 0.24 (0.07–0.67) | TBD | 0.24 |
-| Full ScaleSight | TBD | TBD | TBD | TBD |
+| Reviewer | Precision | Recall |
+|---|---|---|
+| LLM-only review | 0.88 (0.77–0.95) | 0.62 (0.42–0.96) |
+| Code analysis only | 0.38 (0.31–0.75) | 0.24 (0.07–0.67) |
+| Code + trace | 0.38 (0.31–0.75) | 0.24 (0.07–0.67) |
 
-![Precision and recall per reviewer, with bootstrap intervals](results/20261229-172450_stats/detection.png)
+![Precision and recall per reviewer, with bootstrap intervals](results/20261230-120445_stats/detection.png)
 
-So far: 7 open-source apps, 84 labelled problems, all natural (`results/20261229-172450_stats`). An eighth app has no lockfile, so it could not be traced and is left out of this table so that every reviewer is scored on the same apps; with it, the code-only and LLM-only numbers are similar (`results/20261228-161510_stats`). **Overall, the LLM-only review did much better than ScaleSight's code analysis**, at about $1.13 for all eight apps. App by app the picture is less certain: the LLM-only review had the higher recall in 4 apps, the lower in 1, and tied in 2 (exact sign test, p = 0.38); for precision it was 4 apps to 3 (p = 1.00). Most of the gap comes from two apps with many labels. With seven apps, a sign test can only show a difference when one reviewer wins in every app. ScaleSight's analysers missed most of the problems in three apps: an Express app whose helpers load each user with every related record (1 of 38 found), a shop whose image endpoints call Cloudinary (2 of 17), and a to-do app that opens a database connection inside a helper (1 of 8). It also raised 25 false alarms on one app, mostly over-fetching. Likely reasons, not yet tested: the rules only look for some query shapes, and outside services are recognised from a fixed list of SDKs.
+So far: 7 open-source apps, 84 labelled problems, all natural (`results/20261230-120445_stats`). An eighth app has no lockfile, so it could not be traced and is left out of this table so that every reviewer is scored on the same apps; with it, the code-only and LLM-only numbers are similar (`results/20261228-161510_stats`). **Overall, the LLM-only review did much better than ScaleSight's code analysis**, at about $1.13 for all eight apps. App by app the picture is less certain: the LLM-only review had the higher recall in 4 apps, the lower in 1, and tied in 2 (exact sign test, p = 0.38); for precision it was 4 apps to 3 (p = 1.00). Most of the gap comes from two apps with many labels. With seven apps, a sign test can only show a difference when one reviewer wins in every app. ScaleSight's analysers missed most of the problems in three apps: an Express app whose helpers load each user with every related record (1 of 38 found), a shop whose image endpoints call Cloudinary (2 of 17), and a to-do app that opens a database connection inside a helper (1 of 8). It also raised 25 false alarms on one app, mostly over-fetching. Likely reasons, not yet tested: the rules only look for some query shapes, and outside services are recognised from a fixed list of SDKs.
 
-Two things to keep in mind. The labels were drafted by an LLM reading the code and then checked by me, so they may lean towards what an LLM notices, which would favour the LLM-only review. And the analysers were not changed after these results: improving them and scoring again on the same apps would only measure how well they fit these eight. Adding traces did not change which problems ScaleSight reports, since the trace adds evidence to the code's findings rather than finding new ones; it raised more of them to "confirmed". What the trace does show is how endpoints behave as data grows: two unbounded list endpoints went from about 0.3 MB and 1 MB of response at 1,000 rows to 33 MB and 37 MB at 100,000 rows, and failed at 1,000,000 (`results/20261228-173413_trace`). Endpoints behind a login or calling Cloudinary could not be measured offline. Whether those measurements predict real breaking points is the job of the load tests, still to come.
+Two things to keep in mind. The labels were drafted by an LLM reading the code and then checked by me, so they may lean towards what an LLM notices, which would favour the LLM-only review. And the analysers were not changed after these results: improving them and scoring again on the same apps would only measure how well they fit these eight. Adding traces did not change which problems ScaleSight reports, since the trace adds evidence to the code's findings rather than finding new ones; it raised more of them to "confirmed". What the trace does show is how endpoints behave as data grows: two unbounded list endpoints went from about 0.3 MB and 1 MB of response at 1,000 rows to 33 MB and 37 MB at 100,000 rows, and failed at 1,000,000 (`results/20261228-173413_trace`). Endpoints behind a login or calling Cloudinary could not be measured offline. Whether those measurements predict real breaking points is checked by the load tests below. Full ScaleSight has no row here because the capacity prediction adds breaking points, not findings.
 
 ### 2. Predicting where it breaks
 
@@ -99,9 +95,9 @@ Two things to keep in mind. The labels were drafted by an LLM reading the code a
 | Correct "breaks first" endpoint | 1.00 (6 apps) |
 | Rank correlation of endpoint capacity (Spearman) | 0.97 (median over 5 apps) |
 
-![Predicted vs. measured breaking point per endpoint](results/20261229-172450_stats/prediction.png)
+![Predicted vs. measured breaking point per endpoint](results/20261230-120445_stats/prediction.png)
 
-7 apps at 100,000 rows, each endpoint load-tested 3 times (`results/20261229-172450_stats/prediction.json`; predictions in `results/20261229-150525_predict`). These numbers look better than they are, for three reasons:
+7 apps at 100,000 rows, each endpoint load-tested 3 times (`results/20261230-120445_stats/prediction.json`; predictions in `results/20261229-150525_predict`). These numbers look better than they are, for three reasons:
 
 - **The test is coarse.** The load rises 1.5× a step, so "within 2×" means within about two steps.
 - **Many endpoints only bound the answer.** 15 of the 27 either broke at the first step, which the test cannot go below, or held to the top step (473 requests per second). For those, "within 2×" only says the prediction was on the right side. Of the 12 that broke in between, three sit exactly on the 2× edge: they were predicted below one request per second and broke at two.
@@ -129,14 +125,19 @@ Read these numbers with care:
 
 | Metric | Value |
 |---|---|
-| Explanations judged correct (manual review) | TBD |
-| Claims linked to code and evidence | TBD |
+| Explanations judged correct (manual review) | not reviewed |
+| Sentences citing only code and evidence the model was sent | 1.00 (260 sentences in 56 explanations) |
+
+Every finding was explained by `claude-opus-5-5`, for $1.23 in all (`results/20261229-174237_report`; summary in `results/20261230-120445_stats/explanations.json`). No sentence failed the grounding check, but that check is mechanical: it confirms that each cited code line or evidence field was in what the model was sent, not that it supports the sentence. Whether the explanations are right was not reviewed by hand, so their accuracy is unknown. A review sheet that puts each explanation next to the code and evidence it was given is ready (`scripts/09_review_sheet.py`) but has not been filled in.
 
 Intervals are bootstrap 95% CIs over apps; reviewer comparisons use paired tests on the same apps.
 
 ### What this shows
 
-*TBD — written after the results are in. Negative or surprising results are reported as they are.*
+- **For finding problems, the LLM-only review was better.** On these seven apps an LLM reading the code found far more of the labelled problems than ScaleSight's rule-based analysers, with fewer false alarms. The idea I set out to test, that measuring the running app makes a better reviewer, did not hold for detection: the traces added evidence to findings but found no new ones.
+- **For saying how much a problem matters, the measurements helped.** From one traced request per endpoint, the capacity model put every tested endpoint's breaking point within 2× of the load test and picked the endpoint that breaks first in every app where that could be checked. The load test is coarse and many endpoints only bound the answer, so this is weaker than it looks.
+- **The suggested fixes mostly worked under load.** Fixes that limit rows or fetch fewer fields raised breaking points a lot; caching fixes barely did. Whether those fixes keep each endpoint's behaviour was only checked loosely.
+- **So:** an LLM is the better tool for spotting problems, and measurements are what say how much each one matters and whether a fix helps. With seven apps, none of this is strong evidence; it is a direction worth testing on more apps.
 
 ---
 
@@ -144,7 +145,7 @@ Intervals are bootstrap 95% CIs over apps; reviewer comparisons use paired tests
 
 **Measure first, then predict.** Reading code alone misses problems that depend on data (an index that only matters at 100k rows). Each endpoint is called once with realistic data and the database's own statistics, so predictions start from measured query counts and times, not guesses.
 
-**A simple, explainable capacity model.** Capacity is estimated from measured time per request and the resources available (database connections, CPU), with per-problem growth terms (e.g. N+1 cost grows with result size). A simple model whose errors can be explained beats a black box nobody can check. *Ablation: with vs. without growth terms — TBD.*
+**A simple, explainable capacity model.** Capacity is estimated from measured time per request and the resources available (database connections, CPU), with per-problem growth terms (e.g. N+1 cost grows with result size). A simple model whose errors can be explained beats a black box nobody can check. The predictions with and without growth terms are saved by `scripts/03_predict.py`, but that comparison was not summarised.
 
 **The LLM explains, it does not decide.** Findings come from analysers and measurements. The LLM turns them into plain language and suggests fixes, and each explanation must cite the code lines and the evidence it is based on.
 
@@ -153,18 +154,6 @@ Intervals are bootstrap 95% CIs over apps; reviewer comparisons use paired tests
 **Local only.** ScaleSight runs apps in isolated local Docker containers and load-tests only those. It cannot point a load test at a public URL.
 
 Design decisions and the alternatives considered are recorded in [`docs/design.md`](docs/design.md).
-
----
-
-## Dashboard
-
-```bash
-streamlit run app.py
-```
-
-- **📊 Results** — the tables above with confidence intervals.
-- **🔎 App explorer** — pick a benchmark app and see its endpoints, findings, explanations and evidence.
-- **📈 Predicted vs. measured** — predicted and measured breaking points per endpoint, before and after fixes.
 
 ---
 
@@ -177,10 +166,10 @@ python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env                       # LLM API key for explanations
 
-python scripts/08_smoke_test.py            # one small app, all stages, a few minutes
-
-scalesight review path/to/app              # analyse + trace + predict + explain → report
-scalesight verify path/to/app              # also run the load test
+python scripts/02_trace.py path/to/app                     # analyse + trace
+python scripts/03_predict.py results/<trace folder>          # predict breaking points
+python -m scalesight.cli review path/to/app --trace results/<trace folder> \
+    --predict results/<predict folder> --explain            # report with explanations
 
 python scripts/01_prepare_benchmark.py
 python scripts/02_trace.py
@@ -189,6 +178,7 @@ python scripts/04_llm_review_baseline.py
 python scripts/05_load_test.py
 python scripts/06_fix_and_retest.py
 python scripts/07_stats_and_plots.py
+python scripts/09_review_sheet.py --report results/<report folder>
 ```
 
 ---
@@ -197,7 +187,7 @@ python scripts/07_stats_and_plots.py
 
 ```
 scalesight/
-  cli.py            review / verify commands
+  cli.py            review command: report per app
   config.py         settings, thresholds, resource limits, seeds
   discover/         endpoints, database schema, data access layer
   analyze/          one module per design problem
@@ -211,11 +201,10 @@ benchmark/
   prompts/          prompts used to generate apps
   apps/             benchmark apps (with licence notes)
   manifests/        endpoints and confirmed problems per app
-scripts/            01–07 pipeline, 08 smoke test, check_readme_numbers.py
+scripts/            01–07 pipeline, 09 review sheet, check_readme_numbers.py
 tests/
 results/            metrics, plots, reports
 docs/               design.md, figures
-app.py              Streamlit dashboard
 ```
 
 ---
@@ -225,7 +214,9 @@ app.py              Streamlit dashboard
 - **Relative, not absolute.** Laptop load tests rank designs and endpoints; they do not predict production capacity on other hardware.
 - **Optimistic for database-heavy endpoints.** Docker's 1-CPU limit is a quota spread across all cores, so a busy database stalls in bursts and slows down well before it is fully used. The capacity model's single-server queue does not include this, so it overestimates endpoints where the database does most of the work (`docs/design.md`, ADR-010).
 - **One stack.** v1 supports Node.js + PostgreSQL back ends only.
-- **Benchmark size.** About 30 apps, partly with planted problems; results may not cover every way AI tools write code.
+- **Benchmark size.** Eight open-source apps (seven scored), all with natural problems only. Every interval in the results is wide for this reason, and the apps may not reflect how AI tools write code.
+- **No paired variants.** No problem was planted into an app that lacked it, so the effect of each problem on its own was not measured.
+- **Explanations not reviewed.** Their grounding was checked mechanically; their accuracy was not checked by hand.
 - **Ground truth for design-level flags** (backups, retries) comes from manual review, not measurement.
 - **The LLM-only baseline** depends on the model and prompt used; both are fixed and recorded.
 - **Labels drafted with an LLM.** Candidate labels were drafted by an LLM reading the code without ScaleSight's output, then confirmed by hand. They may share the LLM-only reviewer's blind spots and strengths.

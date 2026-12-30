@@ -12,3 +12,4 @@ benchmark/apps/*/
 benchmark/variants/
 # Suggested fixes quote the benchmark apps' code, which stays out of the repo.
 results/*_fixes/*/fix.diff
+results/*_review/sheet.md

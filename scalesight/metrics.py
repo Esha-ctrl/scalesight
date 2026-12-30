@@ -208,3 +208,17 @@ def fix_summary(apps: Fixes) -> dict:
         "median_gain": statistics.median(gains) if gains else None,
         "no_longer_broke": sum(g == float("inf") for g in gains),
     }
+
+
+def grounding(explanations: list[dict]) -> dict:
+    """How many explanation and impact sentences cite only code lines or evidence fields that were sent.
+    This checks that each cited source exists, not that it supports the sentence."""
+    answered = [e for e in explanations if e["output"]]
+    sentences = sum(len(e["output"]["explanation"]) + len(e["output"]["impact"]) for e in answered)
+    ungrounded = sum(len(e["ungrounded"]) for e in answered)
+    return {
+        "explained": len(answered),
+        "sentences": sentences,
+        "ungrounded": ungrounded,
+        "share_grounded": (sentences - ungrounded) / sentences if sentences else None,
+    }

@@ -4,13 +4,15 @@
 # `count: known` the number that are not null; `scale` multiplies before formatting (default format .2f).
 
 files:
-  stats: results/20261229-172450_stats/detection.json
-  prediction: results/20261229-172450_stats/prediction.json
+  stats: results/20261230-120445_stats/detection.json
+  prediction: results/20261230-120445_stats/prediction.json
   baseline: results/20261228-161315_baseline/run.json
   load: results/20261228-202342_load/settings.json
   trace_users: results/20261228-173413_trace/prisma_next_ts/traces.json
   trace_shop: results/20261228-173413_trace/prisma_pg_nextjs/traces.json
   fixes: results/20261229-174624_fixes/summary.json
+  explanations: results/20261230-120445_stats/explanations.json
+  report_run: results/20261229-174237_report/run.json
   fix_settings: results/20261229-174624_fixes/settings.json
 
 # Settings and metric definitions, not results.
@@ -23,7 +25,7 @@ definitions:
   - 95% CIs
 
 numbers:
-  - text: "| LLM-only review | 0.88 (0.77–0.95) | 0.62 (0.42–0.96) | TBD | 0.62 |"
+  - text: "| LLM-only review | 0.88 (0.77–0.95) | 0.62 (0.42–0.96) |"
     values:
       - {file: stats, key: reviewers.llm_only.overall.precision}
       - {file: stats, key: reviewers.llm_only.overall.precision_95ci.0}
@@ -31,8 +33,7 @@ numbers:
       - {file: stats, key: reviewers.llm_only.overall.recall}
       - {file: stats, key: reviewers.llm_only.overall.recall_95ci.0}
       - {file: stats, key: reviewers.llm_only.overall.recall_95ci.1}
-      - {file: stats, key: reviewers.llm_only.overall.recall}
-  - text: "| Code analysis only | 0.38 (0.31–0.75) | 0.24 (0.07–0.67) | TBD | 0.24 |"
+  - text: "| Code analysis only | 0.38 (0.31–0.75) | 0.24 (0.07–0.67) |"
     values:
       - {file: stats, key: reviewers.code_all.overall.precision}
       - {file: stats, key: reviewers.code_all.overall.precision_95ci.0}
@@ -40,8 +41,7 @@ numbers:
       - {file: stats, key: reviewers.code_all.overall.recall}
       - {file: stats, key: reviewers.code_all.overall.recall_95ci.0}
       - {file: stats, key: reviewers.code_all.overall.recall_95ci.1}
-      - {file: stats, key: reviewers.code_all.overall.recall}
-  - text: "| Code + trace | 0.38 (0.31–0.75) | 0.24 (0.07–0.67) | TBD | 0.24 |"
+  - text: "| Code + trace | 0.38 (0.31–0.75) | 0.24 (0.07–0.67) |"
     values:
       - {file: stats, key: reviewers.trace_all.overall.precision}
       - {file: stats, key: reviewers.trace_all.overall.precision_95ci.0}
@@ -49,7 +49,6 @@ numbers:
       - {file: stats, key: reviewers.trace_all.overall.recall}
       - {file: stats, key: reviewers.trace_all.overall.recall_95ci.0}
       - {file: stats, key: reviewers.trace_all.overall.recall_95ci.1}
-      - {file: stats, key: reviewers.trace_all.overall.recall}
   - text: "So far: 7 open-source apps, 84 labelled problems"
     values:
       - {file: stats, key: reviewers.llm_only.apps_scored, count: all, format: d}
@@ -149,3 +148,11 @@ numbers:
   - text: "compared with the original app's at 1,000 rows"
     values:
       - {file: fix_settings, key: functional_check_rows, format: ",d"}
+  - text: "| 1.00 (260 sentences in 56 explanations) |"
+    values:
+      - {file: explanations, key: share_grounded}
+      - {file: explanations, key: sentences, format: d}
+      - {file: explanations, key: explained, format: d}
+  - text: "for $1.23 in all"
+    values:
+      - {file: report_run, key: cost_usd}

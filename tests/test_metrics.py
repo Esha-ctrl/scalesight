@@ -95,3 +95,19 @@ def test_fix_summary_counts_failures_against_the_fixes_and_gains_over_the_load_t
     assert summary["share_raised"] == 2 / 5
     assert summary["share_broke_functional_check"] == 1 / 4
     assert summary["median_gain"] == 12 / 5 and summary["no_longer_broke"] == 1
+
+
+def test_grounding_counts_sentences_of_answered_explanations_only():
+    two = {"explanation": [{}, {}], "impact": [{}]}
+    explanations = [
+        {"output": two, "ungrounded": ["one"]},
+        {"output": two, "ungrounded": []},
+        {"output": None, "ungrounded": []},
+    ]
+    assert metrics.grounding(explanations) == {
+        "explained": 2,
+        "sentences": 6,
+        "ungrounded": 1,
+        "share_grounded": 5 / 6,
+    }
+    assert metrics.grounding([])["share_grounded"] is None

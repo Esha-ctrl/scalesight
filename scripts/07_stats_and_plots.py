@@ -10,7 +10,9 @@ With --baseline, each ScaleSight reviewer is also compared with the LLM-only rev
 (exact sign test on per-app precision and recall; apps where either value is undefined are dropped).
 Refuses to run unless the labels are frozen and unchanged. Writes results/<timestamp>_stats/detection.json.
 With --predict (a 03_predict.py run made with --load), also prediction.json: predicted vs. measured
-breaking points over every app with a comparison. Plots go in the same folder as PNG files.
+breaking points over every app with a comparison. With --report (an explained report run), also
+explanations.json: how many explanation sentences cite only code and evidence that was sent.
+Plots go in the same folder as PNG files.
 """
 
 import argparse
@@ -187,6 +189,7 @@ def main() -> None:
     parser.add_argument("--trace", type=Path, help="results folder of a trace run")
     parser.add_argument("--baseline", type=Path, help="results folder of an LLM-only baseline run")
     parser.add_argument("--predict", type=Path, help="results folder of a prediction run with comparisons")
+    parser.add_argument("--report", type=Path, help="results folder of a report run with explanations")
     args = parser.parse_args()
     manifests = benchmark.every()
     benchmark.check_frozen(manifests)
@@ -232,6 +235,16 @@ def main() -> None:
         print(
             "prediction: " + ", ".join(f"{k} {v}" for k, v in prediction.items() if not isinstance(v, dict))
         )
+
+    if args.report:
+        explained = [
+            item
+            for path in sorted(args.report.glob("*/explanations.json"))
+            for item in json.loads(path.read_text(encoding="utf-8"))
+        ]
+        grounding = {"source": str(args.report)} | metrics.grounding(explained)
+        (out / "explanations.json").write_text(json.dumps(grounding, indent=1), encoding="utf-8")
+        print(f"explanations: {grounding}")
 
     def show(value, ci):
         return "n/a" if value is None else f"{value:.2f} ({ci[0]:.2f}-{ci[1]:.2f})"
