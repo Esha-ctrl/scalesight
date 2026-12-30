@@ -8,6 +8,7 @@ pytest==9.2.0
 python-dotenv==1.2.5
 pyyaml==6.0.5
 ruff==0.17.8
+streamlit==1.69.0
 tqdm==4.70.2
 tree-sitter-typescript==0.23.2
 tree-sitter==0.27.0

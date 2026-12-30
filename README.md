@@ -2,7 +2,7 @@
 
 **Reads an AI-built web app, predicts where its design will break under load, explains why in plain language — and then checks its own predictions with real load tests.**
 
-> **Status:** finished, as a study of eight open-source apps. Not done: the dashboard, a smoke test, apps generated from the prompts, paired variants with planted problems, and a review of the explanations by a person. A CI check (`scripts/check_readme_numbers.py`) fails the build if a number in the results section does not match a file in `results/`.
+> **Status:** finished, as a study of eight open-source apps. Not done: a smoke test, apps generated from the prompts, paired variants with planted problems, and a review of the explanations by a person. A CI check (`scripts/check_readme_numbers.py`) fails the build if a number in the results section does not match a file in `results/`.
 >
 > *ScaleSight is a working name.*
 
@@ -162,6 +162,20 @@ Design decisions and the alternatives considered are recorded in [`docs/design.m
 
 ---
 
+## Dashboard
+
+```bash
+streamlit run app.py
+```
+
+- **Results** — the tables above, with their intervals.
+- **App explorer** — pick an app and see each finding with its review verdicts, fix retest and, where the report run is on your machine, the explanation itself.
+- **Predicted vs. measured** — predicted and measured breaking points per endpoint, and each fix's breaking point before and after.
+
+It reads only files in `results/` (the same runs as this README, through `docs/readme_numbers.yaml`), runs nothing and sends no usage statistics.
+
+---
+
 ## Run it
 
 Requirements: Python 3.11, Docker (on Windows via WSL2).
@@ -210,6 +224,7 @@ scripts/            01–07 pipeline, 09 review sheet, check_readme_numbers.py
 tests/
 results/            metrics, plots, reports
 docs/               design.md, figures
+app.py              Streamlit dashboard
 ```
 
 ---
