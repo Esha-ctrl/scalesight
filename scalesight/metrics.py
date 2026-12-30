@@ -5,6 +5,7 @@ pooled over apps) and prediction metrics (predicted vs. measured breaking points
 import math
 import random
 import statistics
+from collections import Counter
 from collections.abc import Callable
 
 from scalesight import config
@@ -221,4 +222,26 @@ def grounding(explanations: list[dict]) -> dict:
         "sentences": sentences,
         "ungrounded": ungrounded,
         "share_grounded": (sentences - ungrounded) / sentences if sentences else None,
+    }
+
+
+def _verdicts(apps: dict[str, list[dict]], column: str) -> list[str]:
+    return [row[column] for rows in apps.values() for row in rows if row[column] != "none"]
+
+
+def share_judged(apps: dict[str, list[dict]], column: str, verdict: str) -> float | None:
+    verdicts = _verdicts(apps, column)
+    return verdicts.count(verdict) / len(verdicts) if verdicts else None
+
+
+def review_summary(apps: dict[str, list[dict]]) -> dict:
+    """Counts of each verdict on the explanations and on their fixes ("none" rows have no fix), and the
+    share judged correct or working, from a review sheet's verdicts grouped by app."""
+    return {
+        "explanations": dict(Counter(_verdicts(apps, "explanation"))),
+        "fixes": dict(Counter(_verdicts(apps, "fix"))),
+        "share_correct": share_judged(apps, "explanation", "correct"),
+        "share_correct_95ci": interval(apps, lambda sample: share_judged(sample, "explanation", "correct")),
+        "share_fix_works": share_judged(apps, "fix", "works"),
+        "share_fix_works_95ci": interval(apps, lambda sample: share_judged(sample, "fix", "works")),
     }

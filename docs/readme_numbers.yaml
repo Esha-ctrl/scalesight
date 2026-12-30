@@ -4,15 +4,16 @@
 # `count: known` the number that are not null; `scale` multiplies before formatting (default format .2f).
 
 files:
-  stats: results/20261230-120445_stats/detection.json
-  prediction: results/20261230-120445_stats/prediction.json
+  stats: results/20261230-122025_stats/detection.json
+  prediction: results/20261230-122025_stats/prediction.json
   baseline: results/20261228-161315_baseline/run.json
   load: results/20261228-202342_load/settings.json
   trace_users: results/20261228-173413_trace/prisma_next_ts/traces.json
   trace_shop: results/20261228-173413_trace/prisma_pg_nextjs/traces.json
   fixes: results/20261229-174624_fixes/summary.json
-  explanations: results/20261230-120445_stats/explanations.json
+  explanations: results/20261230-122025_stats/explanations.json
   report_run: results/20261229-174237_report/run.json
+  review: results/20261230-122025_stats/review.json
   fix_settings: results/20261229-174624_fixes/settings.json
 
 # Settings and metric definitions, not results.
@@ -156,3 +157,29 @@ numbers:
   - text: "for $1.23 in all"
     values:
       - {file: report_run, key: cost_usd}
+  - text: "| 0.84 (0.64–0.90): 47 of 56 |"
+    values:
+      - {file: review, key: share_correct}
+      - {file: review, key: share_correct_95ci.0}
+      - {file: review, key: share_correct_95ci.1}
+      - {file: review, key: explanations.correct, format: d}
+      - {file: review, key: [explanations.correct, explanations.partly], format: d}
+  - text: "| 0.22 (0.11–1.00): 8 of 37 |"
+    values:
+      - {file: review, key: share_fix_works}
+      - {file: review, key: share_fix_works_95ci.0}
+      - {file: review, key: share_fix_works_95ci.1}
+      - {file: review, key: fixes.works, format: d}
+      - {file: review, key: [fixes.works, fixes.flawed, fixes.wrong], format: d}
+  - text: "The 9 judged only partly right"
+    values:
+      - {file: review, key: explanations.partly, format: d}
+  - text: "19 cap the number of rows"
+    values:
+      - {file: review, key: fixes.flawed, format: d}
+  - text: "10 do the same for over-fetching findings"
+    values:
+      - {file: review, key: fixes.wrong, format: d}
+  - text: "The 8 that work"
+    values:
+      - {file: review, key: fixes.works, format: d}

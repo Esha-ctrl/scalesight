@@ -111,3 +111,17 @@ def test_grounding_counts_sentences_of_answered_explanations_only():
         "share_grounded": 5 / 6,
     }
     assert metrics.grounding([])["share_grounded"] is None
+
+
+def test_review_summary_counts_verdicts_and_leaves_rows_without_a_fix_out_of_the_fix_share():
+    apps = {
+        "a": [{"explanation": "correct", "fix": "works"}, {"explanation": "partly", "fix": "none"}],
+        "b": [{"explanation": "correct", "fix": "flawed"}, {"explanation": "correct", "fix": "none"}],
+    }
+    result = metrics.review_summary(apps)
+    assert result["explanations"] == {"correct": 3, "partly": 1}
+    assert result["fixes"] == {"works": 1, "flawed": 1}
+    assert result["share_correct"] == 0.75
+    assert result["share_fix_works"] == 0.5
+    low, high = result["share_correct_95ci"]
+    assert low <= 0.75 <= high

@@ -11,11 +11,13 @@ With --baseline, each ScaleSight reviewer is also compared with the LLM-only rev
 Refuses to run unless the labels are frozen and unchanged. Writes results/<timestamp>_stats/detection.json.
 With --predict (a 03_predict.py run made with --load), also prediction.json: predicted vs. measured
 breaking points over every app with a comparison. With --report (an explained report run), also
-explanations.json: how many explanation sentences cite only code and evidence that was sent.
+explanations.json: how many explanation sentences cite only code and evidence that was sent. With
+--review (a 09_review_sheet.py folder whose verdicts.csv is filled in), also review.json: the verdicts.
 Plots go in the same folder as PNG files.
 """
 
 import argparse
+import csv
 import json
 import sys
 from collections import Counter
@@ -190,6 +192,7 @@ def main() -> None:
     parser.add_argument("--baseline", type=Path, help="results folder of an LLM-only baseline run")
     parser.add_argument("--predict", type=Path, help="results folder of a prediction run with comparisons")
     parser.add_argument("--report", type=Path, help="results folder of a report run with explanations")
+    parser.add_argument("--review", type=Path, help="results folder of a filled-in review sheet")
     args = parser.parse_args()
     manifests = benchmark.every()
     benchmark.check_frozen(manifests)
@@ -245,6 +248,15 @@ def main() -> None:
         grounding = {"source": str(args.report)} | metrics.grounding(explained)
         (out / "explanations.json").write_text(json.dumps(grounding, indent=1), encoding="utf-8")
         print(f"explanations: {grounding}")
+
+    if args.review:
+        by_app = {}
+        with (args.review / "verdicts.csv").open(encoding="utf-8") as file:
+            for row in csv.DictReader(file):
+                by_app.setdefault(row["app"], []).append(row)
+        review = {"source": str(args.review)} | metrics.review_summary(by_app)
+        (out / "review.json").write_text(json.dumps(review, indent=1), encoding="utf-8")
+        print(f"review: {review}")
 
     def show(value, ci):
         return "n/a" if value is None else f"{value:.2f} ({ci[0]:.2f}-{ci[1]:.2f})"

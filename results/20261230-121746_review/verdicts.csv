@@ -1,0 +1,57 @@
+id,app,problem,endpoint,explanation,fix,note
+demotivator_api#0,demotivator_api,unbounded_query,GET /quotes,partly,works,says load testing found the bottleneck; the bottleneck is the capacity model's prediction; fix: adds a short cache correctly; results can be up to the cache time out of date
+demotivator_api#1,demotivator_api,over_fetching,GET /quotes,correct,none,
+demotivator_api#2,demotivator_api,no_cache,GET /quotes,correct,works,adds a short cache correctly; results can be up to the cache time out of date
+demotivator_api#3,demotivator_api,no_backup,(whole app),correct,none,
+next_prisma_pg#0,next_prisma_pg,missing_index,ANY /api/post/draft,partly,none,"implies an index would help, but the filter matches about half the table, where Postgres would still scan"
+next_prisma_pg#1,next_prisma_pg,missing_index,ANY /api/post/published,partly,none,"implies an index would help, but the filter matches about half the table, where Postgres would still scan"
+next_prisma_pg#2,next_prisma_pg,unbounded_query,ANY /api/post/draft,correct,flawed,caps the list; callers that need every row silently get fewer
+next_prisma_pg#3,next_prisma_pg,unbounded_query,ANY /api/post/published,correct,flawed,caps the list; callers that need every row silently get fewer
+next_prisma_pg#4,next_prisma_pg,over_fetching,ANY /api/post/draft,partly,wrong,"explains over-fetching as the number of rows growing, which is the unbounded-query problem, not extra columns; fix limits rows instead of selecting fewer columns, so the over-fetching stays; it also truncates the list"
+next_prisma_pg#5,next_prisma_pg,over_fetching,ANY /api/post/published,correct,wrong,"limits rows instead of selecting fewer columns, so the over-fetching stays; it also truncates the list"
+next_prisma_pg#6,next_prisma_pg,no_backup,(whole app),correct,none,
+nxapi_shop#0,nxapi_shop,no_cache,GET /api/products,partly,none,says load testing found the bottleneck; the bottleneck is the capacity model's prediction
+nxapi_shop#1,nxapi_shop,slow_external_call,GET /api/files/product/{imageName},correct,works,timeout on the download; the Cloudinary lookup before it still has none
+nxapi_shop#2,nxapi_shop,no_backup,(whole app),correct,none,
+prisma_next_ts#0,prisma_next_ts,no_backup,(whole app),correct,none,
+prisma_pg_nextjs#0,prisma_pg_nextjs,unbounded_query,PUT /api/brand/{id},correct,flawed,caps the list; callers that need every row silently get fewer
+prisma_pg_nextjs#1,prisma_pg_nextjs,unbounded_query,PUT /api/brand/{id},correct,flawed,caps the list; callers that need every row silently get fewer
+prisma_pg_nextjs#2,prisma_pg_nextjs,unbounded_query,GET /api/brand/{id},correct,flawed,caps the list; callers that need every row silently get fewer
+prisma_pg_nextjs#3,prisma_pg_nextjs,unbounded_query,GET /api/brand,correct,flawed,"adds paging, but existing callers silently get only the first page"
+prisma_pg_nextjs#4,prisma_pg_nextjs,unbounded_query,PUT /api/category/{id},correct,flawed,caps the list; callers that need every row silently get fewer
+prisma_pg_nextjs#5,prisma_pg_nextjs,unbounded_query,PUT /api/category/{id},correct,flawed,caps the list; callers that need every row silently get fewer
+prisma_pg_nextjs#6,prisma_pg_nextjs,unbounded_query,GET /api/category/{id},correct,flawed,caps the list; callers that need every row silently get fewer
+prisma_pg_nextjs#7,prisma_pg_nextjs,unbounded_query,GET /api/category,correct,flawed,"adds paging, but existing callers silently get only the first page"
+prisma_pg_nextjs#8,prisma_pg_nextjs,unbounded_query,PUT /api/login/{id},correct,flawed,caps the list; callers that need every row silently get fewer
+prisma_pg_nextjs#9,prisma_pg_nextjs,unbounded_query,PUT /api/product/{id},correct,flawed,caps the list; callers that need every row silently get fewer
+prisma_pg_nextjs#10,prisma_pg_nextjs,unbounded_query,GET /api/product/{id},correct,flawed,caps the list; callers that need every row silently get fewer
+prisma_pg_nextjs#11,prisma_pg_nextjs,unbounded_query,GET /api/product,correct,flawed,"adds paging, but existing callers silently get only the first page"
+prisma_pg_nextjs#12,prisma_pg_nextjs,unbounded_query,PUT /api/sell/{id},correct,flawed,caps the list; callers that need every row silently get fewer
+prisma_pg_nextjs#13,prisma_pg_nextjs,unbounded_query,GET /api/sell/{id},correct,flawed,caps the list; callers that need every row silently get fewer
+prisma_pg_nextjs#14,prisma_pg_nextjs,unbounded_query,GET /api/sell,correct,flawed,"adds paging, but existing callers silently get only the first page"
+prisma_pg_nextjs#15,prisma_pg_nextjs,unbounded_query,PUT /api/user/{id},correct,flawed,caps the list; callers that need every row silently get fewer
+prisma_pg_nextjs#16,prisma_pg_nextjs,unbounded_query,GET /api/user,correct,flawed,caps the list; callers that need every row silently get fewer
+prisma_pg_nextjs#17,prisma_pg_nextjs,over_fetching,PUT /api/brand/{id},correct,none,
+prisma_pg_nextjs#18,prisma_pg_nextjs,over_fetching,PUT /api/brand/{id},correct,none,
+prisma_pg_nextjs#19,prisma_pg_nextjs,over_fetching,GET /api/brand/{id},partly,wrong,"explains over-fetching as the number of rows growing, which is the unbounded-query problem, not extra columns; fix limits rows instead of selecting fewer columns, so the over-fetching stays; it also truncates the list"
+prisma_pg_nextjs#20,prisma_pg_nextjs,over_fetching,GET /api/brand,partly,wrong,"explains over-fetching as the number of rows growing, which is the unbounded-query problem, not extra columns; fix limits rows instead of selecting fewer columns, so the over-fetching stays; it also truncates the list"
+prisma_pg_nextjs#21,prisma_pg_nextjs,over_fetching,PUT /api/category/{id},correct,none,
+prisma_pg_nextjs#22,prisma_pg_nextjs,over_fetching,PUT /api/category/{id},correct,none,
+prisma_pg_nextjs#23,prisma_pg_nextjs,over_fetching,GET /api/category/{id},partly,wrong,"explains over-fetching as the number of rows growing, which is the unbounded-query problem, not extra columns; fix limits rows instead of selecting fewer columns, so the over-fetching stays; it also truncates the list"
+prisma_pg_nextjs#24,prisma_pg_nextjs,over_fetching,GET /api/category,partly,wrong,"explains over-fetching as the number of rows growing, which is the unbounded-query problem, not extra columns; fix limits rows instead of selecting fewer columns, so the over-fetching stays; it also truncates the list"
+prisma_pg_nextjs#25,prisma_pg_nextjs,over_fetching,PUT /api/login/{id},correct,works,"drops the password field, which callers should never get; also flags the leak"
+prisma_pg_nextjs#26,prisma_pg_nextjs,over_fetching,PUT /api/product/{id},correct,none,
+prisma_pg_nextjs#27,prisma_pg_nextjs,over_fetching,GET /api/product/{id},correct,wrong,"limits rows instead of selecting fewer columns, so the over-fetching stays; it also truncates the list"
+prisma_pg_nextjs#28,prisma_pg_nextjs,over_fetching,GET /api/product,correct,wrong,"limits rows instead of selecting fewer columns, so the over-fetching stays; it also truncates the list"
+prisma_pg_nextjs#29,prisma_pg_nextjs,over_fetching,PUT /api/sell/{id},correct,none,
+prisma_pg_nextjs#30,prisma_pg_nextjs,over_fetching,GET /api/sell/{id},correct,wrong,"limits rows instead of selecting fewer columns, so the over-fetching stays; it also truncates the list"
+prisma_pg_nextjs#31,prisma_pg_nextjs,over_fetching,GET /api/sell,correct,wrong,"limits rows instead of selecting fewer columns, so the over-fetching stays; it also truncates the list"
+prisma_pg_nextjs#32,prisma_pg_nextjs,over_fetching,PUT /api/user/{id},correct,works,"drops the password field, which callers should never get; also flags the leak"
+prisma_pg_nextjs#33,prisma_pg_nextjs,no_cache,GET /api/brand,correct,works,"adds a short cache correctly; results can be up to the cache time out of date; barely helped under load, as the cost is in sending the whole list"
+prisma_pg_nextjs#34,prisma_pg_nextjs,no_cache,GET /api/category,correct,works,"adds a short cache correctly; results can be up to the cache time out of date; barely helped under load, as the cost is in sending the whole list"
+prisma_pg_nextjs#35,prisma_pg_nextjs,no_cache,GET /api/product,correct,works,"adds a short cache correctly; results can be up to the cache time out of date; did not help under load, as the cost is in sending the whole list"
+prisma_pg_nextjs#36,prisma_pg_nextjs,no_cache,GET /api/sell,correct,none,
+prisma_pg_nextjs#37,prisma_pg_nextjs,no_cache,GET /api/user,correct,none,
+prisma_pg_nextjs#38,prisma_pg_nextjs,no_backup,(whole app),correct,none,
+realworld_express_prisma#0,realworld_express_prisma,no_backup,(whole app),correct,none,
+todo_backend_ts#0,todo_backend_ts,no_backup,(whole app),correct,none,

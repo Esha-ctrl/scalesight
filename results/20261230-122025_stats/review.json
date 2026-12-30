@@ -1,0 +1,22 @@
+{
+ "source": "results\\20261230-121746_review",
+ "explanations": {
+  "partly": 9,
+  "correct": 47
+ },
+ "fixes": {
+  "works": 8,
+  "flawed": 19,
+  "wrong": 10
+ },
+ "share_correct": 0.8392857142857143,
+ "share_correct_95ci": [
+  0.64,
+  0.89937106918239
+ ],
+ "share_fix_works": 0.21621621621621623,
+ "share_fix_works_95ci": [
+  0.1111111111111111,
+  1.0
+ ]
+}
