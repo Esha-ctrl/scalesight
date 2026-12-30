@@ -77,6 +77,11 @@ def read(path: str | Path) -> dict | list:
     return json.loads((ROOT / path).read_text(encoding="utf-8"))
 
 
+def source(record: dict) -> Path:
+    """The run folder a results file was made from; runs on Windows wrote it with backslashes."""
+    return ROOT / record["source"].replace("\\", "/")
+
+
 def percent(value: float) -> str:
     return f"{value:.0%}"
 
@@ -87,7 +92,7 @@ def load() -> dict:
     stats = Path(files["stats"]).parent
     prediction, review = read(stats / "prediction.json"), read(stats / "review.json")
     explanations = read(stats / "explanations.json")
-    with (ROOT / review["source"] / "verdicts.csv").open(encoding="utf-8") as file:
+    with (source(review) / "verdicts.csv").open(encoding="utf-8") as file:
         verdicts = list(csv.DictReader(file))
     return {
         "detection": read(stats / "detection.json")["reviewers"],
@@ -98,11 +103,11 @@ def load() -> dict:
             for p in sorted((ROOT / Path(files["fixes"]).parent).glob("*/result.json"))
         ],
         "review": review,
-        "report": ROOT / explanations["source"],
+        "report": source(explanations),
         "verdicts": verdicts,
         "endpoints": {
             p.parent.name: read(p.relative_to(ROOT))["endpoints"]
-            for p in sorted((ROOT / prediction["source"]).glob("*/comparison.json"))
+            for p in sorted(source(prediction).glob("*/comparison.json"))
         },
     }
 
