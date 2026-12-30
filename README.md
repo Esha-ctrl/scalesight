@@ -168,9 +168,9 @@ Design decisions and the alternatives considered are recorded in [`docs/design.m
 streamlit run app.py
 ```
 
-- **Results** — the tables above, with their intervals.
-- **App explorer** — pick an app and see each finding with its review verdicts, fix retest and, where the report run is on your machine, the explanation itself.
-- **Predicted vs. measured** — predicted and measured breaking points per endpoint, and each fix's breaking point before and after.
+- **What is ScaleSight** — what the tool does, its five steps, and the four headline results in plain words.
+- **Finding problems**, **Predicting load** and **Fixes** — one question per page, a chart, and how to read it.
+- **Explore an app** — each finding in an app, with its review verdicts, fix retest and, where the report run is on your machine, the explanation itself.
 
 It reads only files in `results/` (the same runs as this README, through `docs/readme_numbers.yaml`), runs nothing and sends no usage statistics.
 

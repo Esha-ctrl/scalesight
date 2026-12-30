@@ -17,12 +17,33 @@ import yaml
 ROOT = Path(__file__).resolve().parent
 MUTED = "#666666"
 SERIES = ["#257de0", "#f47230", "#00b894"]
+TOP_STEP = 473
 REVIEWERS = {
-    "llm_only": "LLM-only review",
-    "code_all": "Code analysis only",
-    "code_confident": "Code analysis, confirmed and likely only",
-    "trace_all": "Code + trace",
-    "trace_confident": "Code + trace, confirmed and likely only",
+    "llm_only": "LLM reads the code",
+    "code_all": "ScaleSight: code rules",
+    "trace_all": "ScaleSight: code + trace",
+}
+PROBLEMS = {
+    "n_plus_one": ("One query per item in a list", "The database is asked once for every item shown."),
+    "missing_index": ("Missing index", "The database reads the whole table to find a few rows."),
+    "unbounded_query": ("List with no limit", "Every row is sent back, however big the table gets."),
+    "over_fetching": ("Fetches more than it needs", "Whole records are read when a few fields would do."),
+    "no_cache": ("Same read repeated", "The same database read runs again for every visitor."),
+    "connection_per_request": (
+        "New connection per request",
+        "A fresh database connection for every request.",
+    ),
+    "slow_external_call": ("Waits on an outside service", "Calls another service with no time limit."),
+    "no_rate_limit": ("No limit on paid calls", "One user can run up a paid API bill."),
+    "no_retry": ("No retry on failure", "One outside service down takes the feature down."),
+    "no_backup": ("No backups found", "Nothing in the code backs up the database."),
+}
+VERDICTS = {
+    "correct": ("green", "Explanation correct"),
+    "partly": ("orange", "Explanation partly right"),
+    "wrong": ("red", "Explanation wrong"),
+    "works": ("green", "Fix works"),
+    "flawed": ("orange", "Fix flawed"),
 }
 
 
@@ -30,28 +51,27 @@ def read(path: str | Path) -> dict | list:
     return json.loads((ROOT / path).read_text(encoding="utf-8"))
 
 
-def with_ci(value: float | None, ci: list | None) -> str:
-    return "n/a" if value is None else f"{value:.2f} ({ci[0]:.2f}–{ci[1]:.2f})"
+def percent(value: float) -> str:
+    return f"{value:.0%}"
 
 
 @st.cache_data
 def load() -> dict:
     files = yaml.safe_load((ROOT / "docs" / "readme_numbers.yaml").read_text(encoding="utf-8"))["files"]
     stats = Path(files["stats"]).parent
-    detection, prediction = read(stats / "detection.json"), read(stats / "prediction.json")
-    review = read(stats / "review.json")
+    prediction, review = read(stats / "prediction.json"), read(stats / "review.json")
     explanations = read(stats / "explanations.json")
-    fix_folder = Path(files["fixes"]).parent
     with (ROOT / review["source"] / "verdicts.csv").open(encoding="utf-8") as file:
         verdicts = list(csv.DictReader(file))
     return {
-        "stats": stats,
-        "detection": detection,
+        "detection": read(stats / "detection.json")["reviewers"],
         "prediction": prediction,
         "fixes": read(files["fixes"]),
-        "fix_results": [read(p.relative_to(ROOT)) for p in sorted((ROOT / fix_folder).glob("*/result.json"))],
+        "fix_results": [
+            read(p.relative_to(ROOT))
+            for p in sorted((ROOT / Path(files["fixes"]).parent).glob("*/result.json"))
+        ],
         "review": review,
-        "grounding": explanations,
         "report": ROOT / explanations["source"],
         "verdicts": verdicts,
         "endpoints": {
@@ -61,138 +81,200 @@ def load() -> dict:
     }
 
 
-def results_tab(data: dict) -> None:
-    st.subheader("Finding the problems")
-    rows = [
-        {
-            "Reviewer": label,
-            "Precision": with_ci(o["precision"], o["precision_95ci"]),
-            "Recall": with_ci(o["recall"], o["recall_95ci"]),
-            "Found": o["tp"],
-            "False alarms": o["fp"],
-            "Missed": o["fn"],
-        }
-        for name, label in REVIEWERS.items()
-        if (o := data["detection"]["reviewers"].get(name, {}).get("overall"))
+def median_capacity(breaking: list[int | None]) -> int:
+    return sorted(TOP_STEP if b is None else b for b in breaking)[len(breaking) // 2]
+
+
+def intro_page(data: dict) -> None:
+    st.title("ScaleSight")
+    st.markdown("#### Will an app built with AI coding tools cope when more people use it?")
+    st.write(
+        "AI tools can build a web app that works for ten test users. Whether it still works for a thousand "
+        "depends on design choices nobody reviewed: a list that sends every row, a database search with no "
+        "index, the same slow read repeated for every visitor. ScaleSight reads such an app, says where it "
+        "is likely to break as traffic grows and why, and then checks itself by load-testing a local copy."
+    )
+
+    st.subheader("How it works")
+    steps = [
+        ("1. Read", "Finds the app's endpoints and the design problems in its code."),
+        ("2. Measure", "Runs the app in Docker with realistic data and times one request per endpoint."),
+        ("3. Predict", "Estimates how many requests per second each endpoint can take before it breaks."),
+        ("4. Explain", "An AI model explains each problem in plain words and suggests a fix."),
+        ("5. Check", "Load-tests the local copy to see where each endpoint really breaks."),
     ]
-    st.dataframe(pd.DataFrame(rows), hide_index=True)
-    st.image(str(ROOT / data["stats"] / "detection.png"))
+    for column, (title, text) in zip(st.columns(len(steps)), steps, strict=True):
+        with column.container(border=True):
+            st.markdown(f"**{title}**")
+            st.caption(text)
 
-    p, f, r, g = data["prediction"], data["fixes"], data["review"], data["grounding"]
-    st.subheader("Predicting where it breaks")
-    st.dataframe(
-        pd.DataFrame(
-            [
-                ("Predicted within 2× of measured", with_ci(p["within_2x"], p["within_2x_95ci"])),
-                (
-                    "Median measured ÷ predicted",
-                    with_ci(p["median_measured_over_predicted"], p["median_ratio_95ci"]),
-                ),
-                ("Correct 'breaks first' endpoint", f"{p['breaks_first_correct']:.2f}"),
-                ("Rank correlation (median Spearman)", f"{p['spearman_median']:.2f}"),
-            ],
-            columns=["Metric", "Value"],
+    st.subheader("What we found")
+    llm, rules = data["detection"]["llm_only"]["overall"], data["detection"]["code_all"]["overall"]
+    labels = llm["tp"] + llm["fn"]
+    p, f, r = data["prediction"], data["fixes"], data["review"]
+    fixes_judged = sum(r["fixes"].values())
+    cards = [
+        (
+            "Finding problems",
+            percent(llm["recall"]),
+            f"of {labels} known problems were found by an AI model simply reading the code.",
+            f"ScaleSight's own rules found {percent(rules['recall'])}.",
         ),
-        hide_index=True,
-    )
-    st.subheader("Suggested fixes and explanations")
-    st.dataframe(
-        pd.DataFrame(
-            [
-                ("Fixes that raised the breaking point", f"{f['raised']} of {f['fixes']}"),
-                ("Median capacity gain", f"{f['median_gain']:.0f}×"),
-                (
-                    "Explanations judged correct (by Claude)",
-                    with_ci(r["share_correct"], r["share_correct_95ci"]),
-                ),
-                (
-                    "Fixes judged to work (by Claude)",
-                    with_ci(r["share_fix_works"], r["share_fix_works_95ci"]),
-                ),
-                ("Sentences citing only what the model was sent", f"{g['share_grounded']:.2f}"),
-            ],
-            columns=["Metric", "Value"],
+        (
+            "Predicting load",
+            f"{round(p['within_2x'] * p['endpoints'])} of {p['endpoints']}",
+            "endpoints broke within a factor of two of the predicted load.",
+            "The load test is coarse, so this is weaker than it looks.",
         ),
-        hide_index=True,
+        (
+            "Fixes under load",
+            f"{f['raised']} of {f['fixes']}",
+            "suggested fixes let the endpoint take more load.",
+            f"But only {r['fixes']['works']} of {fixes_judged} fixes were safe to apply as written.",
+        ),
+        (
+            "Explanations",
+            f"{r['explanations']['correct']} of {sum(r['explanations'].values())}",
+            "plain-language explanations were judged correct.",
+            "Judged by Claude, the model that wrote them, not by a person.",
+        ),
+    ]
+    for column, (title, number, text, caveat) in zip(st.columns(len(cards)), cards, strict=True):
+        with column.container(border=True):
+            st.caption(title)
+            st.markdown(f"## {number}")
+            st.write(text)
+            st.caption(caveat)
+
+    st.subheader("In short")
+    st.markdown(
+        "- **To spot problems, an AI model reading the code did better** than ScaleSight's "
+        "rule-based checks.\n"
+        "- **To say how much a problem matters, measuring helped:** predictions from one timed request per "
+        "endpoint landed close to the load tests.\n"
+        "- **The suggested fixes made endpoints faster, mostly by sending less data,** which would change "
+        "what the app returns. A faster endpoint is not the same as a working fix."
     )
-    st.caption(
-        "Intervals are bootstrap 95% intervals over apps. The review was done by Claude, the model that "
-        "wrote the explanations, not by a person. See the README for what each number does and does not show."
+    apps = len(data["detection"]["llm_only"]["apps_scored"])
+    st.info(
+        f"Tested on {apps} open-source apps on one laptop, so the numbers compare designs; they are not "
+        "production capacity. With this few apps, treat every result as a direction, not a proof. Use the "
+        "tabs above for the detail."
     )
 
 
-def app_tab(data: dict) -> None:
-    apps = sorted({row["app"] for row in data["verdicts"]})
-    app = st.selectbox("App", apps)
-    fixes = {f["finding"]: f for f in data["fix_results"] if f["app"] == app}
+def bar_chart(frame: pd.DataFrame, measure: str, title: str) -> alt.LayerChart:
+    y = alt.Y("Reviewer:N", sort=list(REVIEWERS.values()), title=None, axis=alt.Axis(labelLimit=260))
+    base = alt.Chart(frame).encode(y=y)
+    x = alt.X(
+        f"{measure}:Q", scale=alt.Scale(domain=[0, 1]), axis=alt.Axis(format="%", tickCount=5), title=None
+    )
+    bars = base.mark_bar(color=SERIES[0], cornerRadiusEnd=4, height=18).encode(
+        x=x, tooltip=["Reviewer", alt.Tooltip(f"{measure}:Q", format=".0%")]
+    )
+    spread = base.mark_rule(color="#9a9a9a", strokeWidth=2).encode(
+        x=f"{measure}_low:Q", x2=f"{measure}_high:Q"
+    )
+    ink = "#e6e6e6" if st.context.theme.type == "dark" else "#191919"
+    labels = base.mark_text(align="left", dx=8, fontWeight="bold", color=ink).encode(
+        x=f"{measure}_high:Q", text=alt.Text(f"{measure}:Q", format=".0%")
+    )
+    return alt.layer(bars, spread, labels).properties(title=title, height=170)
+
+
+def detection_page(data: dict) -> None:
+    llm = data["detection"]["llm_only"]["overall"]
+    labels = llm["tp"] + llm["fn"]
+    st.header("Which reviewer finds the real problems?")
+    st.write(
+        f"Before any results were computed, {labels} design problems were labelled by hand in the test apps. "
+        "Each reviewer then looked at the same apps, and its reports were compared with those labels."
+    )
     rows = []
-    for row in (r for r in data["verdicts"] if r["app"] == app):
-        index = int(row["id"].split("#")[1])
-        fix = fixes.get(index)
+    for name, label in REVIEWERS.items():
+        o = data["detection"][name]["overall"]
         rows.append(
             {
-                "#": index,
-                "Problem": row["problem"],
-                "Endpoint": row["endpoint"],
-                "Explanation": row["explanation"],
-                "Fix": row["fix"],
-                "Broke at before → after (rps)": (
-                    f"{fix['before']} → {[a if a else 'held' for a in fix['after']]}" if fix else ""
-                ),
-                "Review note": row["note"],
+                "Reviewer": label,
+                "Found": o["recall"],
+                "Found_low": o["recall_95ci"][0],
+                "Found_high": o["recall_95ci"][1],
+                "Real": o["precision"],
+                "Real_low": o["precision_95ci"][0],
+                "Real_high": o["precision_95ci"][1],
             }
         )
-    st.dataframe(pd.DataFrame(rows), hide_index=True)
-    path = data["report"] / app / "explanations.json"
-    if not path.is_file():
-        st.info(
-            "The explanations themselves are only on the machine that ran them (they quote the app's code)."
-        )
-        return
-    for index, explained in enumerate(json.loads(path.read_text(encoding="utf-8"))):
-        finding, output = explained["finding"], explained["output"]
-        with st.expander(f"#{index} {finding['problem']} on {finding['endpoint']}"):
-            if output is None:
-                st.write(f"No explanation: {explained['error']}")
-                continue
-            st.markdown("\n".join(f"- {s['text']}" for s in output["explanation"]))
-            st.markdown("**Impact**\n\n" + "\n".join(f"- {s['text']}" for s in output["impact"]))
-            if output["fix_diff"]:
-                st.code(output["fix_diff"], language="diff")
+    frame = pd.DataFrame(rows)
+    left, right = st.columns(2)
+    left.altair_chart(
+        bar_chart(frame, "Found", f"How many of the {labels} problems did it find?"), width="stretch"
+    )
+    right.altair_chart(
+        bar_chart(frame, "Real", "How many of its reports were real problems?"), width="stretch"
+    )
+    st.caption(
+        "The grey line across each bar is the range the result could plausibly take with a different set of "
+        "apps (a 95% bootstrap interval). Wide lines mean few apps."
+    )
+    for name, label in REVIEWERS.items():
+        o = data["detection"][name]["overall"]
+        st.markdown(f"**{label}:** found {o['tp']}, missed {o['fn']}, and raised {o['fp']} false alarms.")
+    st.write(
+        "Adding the trace did not change which problems ScaleSight reported: it adds measurements to what "
+        "the code rules find, not new findings. Its value shows up in the predictions."
+    )
 
 
-def prediction_tab(data: dict) -> None:
-    top = max(r["predicted_rps"] for rows in data["endpoints"].values() for r in rows)
+def prediction_page(data: dict) -> None:
+    p = data["prediction"]
+    st.header("Can it predict when an endpoint breaks?")
+    st.write(
+        "An endpoint counts as broken once its slowest 1 in 20 requests take more than a second, or more "
+        "than 1 in 100 fail. ScaleSight predicted, for each endpoint, how many requests per second it could "
+        "take before that happens. The load test then raised the traffic step by step until it did."
+    )
+    a, b, c = st.columns(3)
+    a.metric(
+        "Within a factor of two", f"{round(p['within_2x'] * p['endpoints'])} of {p['endpoints']} endpoints"
+    )
+    b.metric("First endpoint to break named correctly", f"{percent(p['breaks_first_correct'])} of apps")
+    c.metric(
+        "Endpoints held, compared with the prediction", f"{p['median_measured_over_predicted']:.1f}× as much"
+    )
+
     points = []
     for app, rows in data["endpoints"].items():
-        for r in rows:
-            if r["held_above"]:
-                kind, measured = "held to the top step", 473
-            elif r["measured_rps"] == 1:
-                kind, measured = "broke at the first step", 1
+        for row in rows:
+            if row["held_above"]:
+                kind, measured = "never broke in the test", TOP_STEP
+            elif row["measured_rps"] == 1:
+                kind, measured = "broke at the lowest load", 1
             else:
-                kind, measured = "broke in between", r["measured_rps"]
-            predicted = max(r["predicted_rps"], 0.5)  # a prediction of 0 rps cannot sit on a log axis
+                kind, measured = "broke in between", row["measured_rps"]
+            predicted = max(row["predicted_rps"], 0.5)  # a prediction of 0 rps cannot sit on a log axis
             points.append(
                 {
                     "App": app,
-                    "Endpoint": r["endpoint"],
+                    "Endpoint": row["endpoint"],
                     "Predicted": predicted,
                     "Measured": measured,
                     "Result": kind,
                 }
             )
     frame = pd.DataFrame(points)
-    scale = alt.Scale(type="log", domain=[0.4, max(top, 473) * 1.5])
-    kinds = ["broke in between", "broke at the first step", "held to the top step"]
+    edge = max(frame["Predicted"].max(), TOP_STEP) * 1.5
+    scale = alt.Scale(type="log", domain=[0.4, edge], nice=False)
+    kinds = ["broke in between", "broke at the lowest load", "never broke in the test"]
     dots = (
         alt.Chart(frame)
-        .mark_point(size=90, filled=True, opacity=0.85, stroke="white", strokeWidth=2)
+        .mark_point(size=110, filled=True, opacity=0.9, stroke="white", strokeWidth=2)
         .encode(
-            x=alt.X("Predicted:Q", scale=scale, title="Predicted breaking point (requests per second)"),
-            y=alt.Y("Measured:Q", scale=scale, title="Measured breaking point (requests per second)"),
+            x=alt.X("Predicted:Q", scale=scale, title="Predicted: requests per second it can take"),
+            y=alt.Y("Measured:Q", scale=scale, title="Measured: requests per second it took"),
             color=alt.Color(
-                "Result:N", scale=alt.Scale(domain=kinds, range=SERIES), legend=alt.Legend(orient="top")
+                "Result:N",
+                scale=alt.Scale(domain=kinds, range=SERIES),
+                legend=alt.Legend(orient="top", title=None),
             ),
             shape=alt.Shape(
                 "Result:N", scale=alt.Scale(domain=kinds, range=["circle", "square", "triangle-up"])
@@ -200,70 +282,132 @@ def prediction_tab(data: dict) -> None:
             tooltip=["App", "Endpoint", alt.Tooltip("Predicted:Q", format=".1f"), "Measured", "Result"],
         )
     )
-    band = pd.DataFrame({"x": [0.4, max(top, 473) * 1.5]})
-    lines = [
-        alt.Chart(band.assign(y=band.x * factor))
-        .mark_line(color=MUTED, strokeDash=dash, strokeWidth=1)
-        .encode(x="x:Q", y="y:Q")
-        for factor, dash in ((1, []), (2, [4, 4]), (0.5, [4, 4]))
-    ]
-    st.altair_chart(alt.layer(*lines, dots).properties(height=480), width="stretch")
-    st.caption(
-        "Solid line: prediction equals measurement; dashed: within 2×. Endpoints that broke at the first "
-        "step or held to the top step only bound the true breaking point. Predictions of 0 rps are drawn "
-        "at 0.5."
+    band = pd.DataFrame({"x": [0.4, edge]})
+    band = band.assign(low=band.x / 2, high=band.x * 2, same=band.x)
+    shade = alt.Chart(band).mark_area(color=SERIES[0], opacity=0.08).encode(x="x:Q", y="low:Q", y2="high:Q")
+    line = alt.Chart(band).mark_line(color=MUTED, strokeWidth=1).encode(x="x:Q", y="same:Q")
+    st.altair_chart(alt.layer(shade, line, dots).properties(height=460), width="stretch")
+    st.markdown(
+        "**How to read this:** each dot is one endpoint. On the grey line the prediction was exact; inside "
+        "the shaded band it was within a factor of two. Dots above the line took more load than predicted. "
+        f"Squares broke at the lowest load tested and triangles never broke up to {TOP_STEP} requests per "
+        "second, so for those the test only shows the prediction was on the right side."
     )
 
-    st.subheader("Fixes: breaking point before and after")
+
+def fixes_page(data: dict) -> None:
+    st.header("Do the suggested fixes help?")
+    st.write(
+        "For each problem, the AI model suggested a code change. Each change that a load test could check "
+        "was applied to a copy of the app and load-tested again, and every change was also read against "
+        "the code."
+    )
+    st.subheader("Under load: how much traffic the endpoint took, before and after")
     rows = []
-    for f in data["fix_results"]:
-        name = f"{f['app']} #{f['finding']} {f['problem']}"
-        for when, values in (("before", f["before"]), ("after", f["after"])):
-            capacities = sorted(473 if v is None else v for v in values)
-            rows.append({"Fix": name, "Endpoint": f["endpoint"], "When": when, "Median": capacities[1]})
-    fixes = pd.DataFrame(rows)
-    chart = (
-        alt.Chart(fixes)
-        .mark_point(size=90, filled=True, stroke="white", strokeWidth=2)
+    for fix in data["fix_results"]:
+        name = f"{PROBLEMS[fix['problem']][0]}: {fix['endpoint']} ({fix['app']})"
+        rows += [
+            {"Fix": name, "When": "before the fix", "Requests per second": median_capacity(fix["before"])},
+            {"Fix": name, "When": "after the fix", "Requests per second": median_capacity(fix["after"])},
+        ]
+    frame = pd.DataFrame(rows)
+    y = alt.Y("Fix:N", title=None, sort=None, axis=alt.Axis(labelLimit=420))
+    x = alt.X(
+        "Requests per second:Q",
+        scale=alt.Scale(type="log", domain=[0.8, 600], nice=False),
+        title="Requests per second (log scale)",
+    )
+    link = (
+        alt.Chart(frame)
+        .mark_rule(color=MUTED)
+        .encode(x="min(Requests per second):Q", x2="max(Requests per second):Q", y=y)
+    )
+    dots = (
+        alt.Chart(frame)
+        .mark_point(size=110, filled=True, opacity=1, stroke="white", strokeWidth=2)
         .encode(
-            x=alt.X(
-                "Median:Q",
-                scale=alt.Scale(type="log", domain=[0.8, 600]),
-                title="Median breaking point (requests per second; 473 = held to the top step)",
-            ),
-            y=alt.Y("Fix:N", title=None, sort=None),
+            x=x,
+            y=y,
             color=alt.Color(
                 "When:N",
-                scale=alt.Scale(domain=["before", "after"], range=SERIES[:2]),
-                legend=alt.Legend(orient="top"),
+                scale=alt.Scale(domain=["before the fix", "after the fix"], range=SERIES[:2]),
+                legend=alt.Legend(orient="top", title=None),
             ),
-            tooltip=["Fix", "Endpoint", "When", "Median"],
+            tooltip=["Fix", "When", "Requests per second"],
         )
     )
-    rule = (
-        alt.Chart(fixes)
-        .mark_rule(color=MUTED)
-        .encode(x="min(Median):Q", x2="max(Median):Q", y=alt.Y("Fix:N", sort=None))
+    st.altair_chart(alt.layer(link, dots).properties(height=32 * frame["Fix"].nunique()), width="stretch")
+    st.caption(f"Medians of three runs. {TOP_STEP} means the endpoint never broke in the test.")
+
+    r = data["review"]
+    st.subheader("Read against the code: would the fix be safe to apply?")
+    verdicts = [
+        ("works", "Works", "fixes the problem without changing what the app returns"),
+        ("flawed", "Flawed", "caps the list, so anyone who needs every row silently gets fewer"),
+        ("wrong", "Wrong", "caps the list for a problem that is about extra fields, so the problem stays"),
+    ]
+    for column, (key, title, text) in zip(st.columns(len(verdicts)), verdicts, strict=True):
+        with column.container(border=True):
+            st.markdown(f"## {r['fixes'].get(key, 0)}")
+            st.markdown(f"**{title}**")
+            st.caption(text)
+    st.warning(
+        "Most fixes made endpoints faster by sending back less data. That is why the load test looks good "
+        "while most fixes would not be safe to ship as written. These verdicts were made by Claude, the "
+        "model that wrote the fixes, not by a person."
     )
-    st.altair_chart((rule + chart).properties(height=30 * fixes["Fix"].nunique()), width="stretch")
-    st.caption(
-        "A higher breaking point is not the same as a working fix: most row caps return less data "
-        "(see the review)."
-    )
+
+
+def explorer_page(data: dict) -> None:
+    st.header("Explore an app")
+    apps = sorted({row["app"] for row in data["verdicts"]})
+    app = st.selectbox("Choose an app", apps)
+    findings = [row for row in data["verdicts"] if row["app"] == app]
+    fixes = {fix["finding"]: fix for fix in data["fix_results"] if fix["app"] == app}
+    path = data["report"] / app / "explanations.json"
+    explained = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
+    st.write(f"ScaleSight reported {len(findings)} problems in this app.")
+    for row in findings:
+        index = int(row["id"].split("#")[1])
+        name, meaning = PROBLEMS[row["problem"]]
+        with st.container(border=True):
+            st.markdown(f"**{name}** on `{row['endpoint']}`")
+            st.caption(meaning)
+            badges = [
+                f":{VERDICTS[v][0]}-badge[{VERDICTS[v][1]}]"
+                for v in (row["explanation"], row["fix"])
+                if v in VERDICTS
+            ]
+            if row["fix"] == "wrong":
+                badges.append(":red-badge[Fix wrong]")
+            st.markdown(" ".join(badges) or ":gray-badge[No fix suggested]")
+            if fix := fixes.get(index):
+                st.write(
+                    f"Load test: broke at {median_capacity(fix['before'])} requests per second before the "
+                    f"fix, {median_capacity(fix['after'])} after."
+                )
+            if row["note"]:
+                st.caption(f"Review note: {row['note']}")
+            if explained and (output := explained[index]["output"]):
+                with st.expander("Read the explanation"):
+                    st.markdown("\n".join(f"- {s['text']}" for s in output["explanation"] + output["impact"]))
+                    if output["fix_diff"]:
+                        st.code(output["fix_diff"], language="diff")
+    if explained is None:
+        st.caption(
+            "The explanations themselves are only on the machine that ran them, as they quote the app's code."
+        )
 
 
 def main() -> None:
-    st.set_page_config(page_title="ScaleSight results", layout="wide")
-    st.title("ScaleSight results")
-    st.caption("Seven open-source apps at 100,000 rows. Every figure is read from results/.")
+    st.set_page_config(page_title="ScaleSight", layout="wide")
     data = load()
-    results, explorer, predicted = st.tabs(["Results", "App explorer", "Predicted vs. measured"])
-    with results:
-        results_tab(data)
-    with explorer:
-        app_tab(data)
-    with predicted:
-        prediction_tab(data)
+    pages = st.tabs(["What is ScaleSight", "Finding problems", "Predicting load", "Fixes", "Explore an app"])
+    for tab, page in zip(
+        pages, (intro_page, detection_page, prediction_page, fixes_page, explorer_page), strict=True
+    ):
+        with tab:
+            page(data)
 
 
 main()
