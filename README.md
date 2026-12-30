@@ -165,7 +165,7 @@ Design decisions and the alternatives considered are recorded in [`docs/design.m
 ## Dashboard
 
 ```bash
-streamlit run app.py
+streamlit run app.py --server.address 127.0.0.1
 ```
 
 - **What is ScaleSight** — what the tool does, its five steps, and the four headline results in plain words.

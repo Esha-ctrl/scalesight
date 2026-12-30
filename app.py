@@ -1,4 +1,4 @@
-"""Dashboard over the results the README reports: streamlit run app.py
+"""Dashboard over the results the README reports: streamlit run app.py --server.address 127.0.0.1
 
 Reads only files in results/, found through docs/readme_numbers.yaml so it shows the same runs as the
 README. It runs nothing and spends nothing. Explanations are shown where the report run is present
